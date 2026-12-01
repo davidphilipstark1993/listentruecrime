@@ -72,6 +72,9 @@ const nextConfig = {
       { source: '/best/murder-mystery', destination: '/blog/best-murder-mystery-podcasts', permanent: true },
       // 23 Nov 2026: same title as the beginners guide, which is the page we want ranking.
       { source: '/best/beginners', destination: '/blog/best-true-crime-podcasts-for-beginners', permanent: true },
+      // 1 Dec 2026: duplicate podcast profiles merged — see MERGE plans in au-profiles/.
+      { source: '/podcasts/crime-interrupted', destination: '/podcasts/casefile-presents-crime-interrupted', permanent: true },
+      { source: '/podcasts/australian-true-crime-meshel-laurie', destination: '/podcasts/australian-true-crime', permanent: true },
     ]
   },
 }
