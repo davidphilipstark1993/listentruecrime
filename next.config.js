@@ -75,6 +75,8 @@ const nextConfig = {
       // 1 Dec 2026: duplicate podcast profiles merged — see MERGE plans in au-profiles/.
       { source: '/podcasts/crime-interrupted', destination: '/podcasts/casefile-presents-crime-interrupted', permanent: true },
       { source: '/podcasts/australian-true-crime-meshel-laurie', destination: '/podcasts/australian-true-crime', permanent: true },
+      // 2 Dec 2026: Uncover duplicate merged into the older, fuller uncover-cbc profile.
+      { source: '/podcasts/uncover', destination: '/podcasts/uncover-cbc', permanent: true },
     ]
   },
 }
