@@ -361,6 +361,74 @@ const SETS = {
     alt: 'Illustration of a Sydney beachfront at dusk with apartment lights and a lone figure on the sand',
     sceneAlt: 'Illustration of a trading chart on a screen with prices falling',
   },
+  'love-scam-aur-dhokha-netflix-sukesh-chandrashekhar': {
+    cover: (w, h) => {
+      let bricks = ''; for (let y = 0; y < h; y += 44) for (let x = (y / 44) % 2 ? -50 : 0; x < w; x += 100) bricks += `<rect x="${x + 2}" y="${y + 2}" width="96" height="40" fill="#1a1416" stroke="#0c0a0c" stroke-width="3"/>`
+      let bars = ''; for (let i = 0; i < 6; i++) bars += `<rect x="${f(w * 0.36 + i * w * 0.056)}" y="${h * 0.22}" width="12" height="${h * 0.42}" fill="#2a2a30"/>`
+      return frame(w, h, `${bricks}<rect x="${w * 0.35}" y="${h * 0.22}" width="${w * 0.3}" height="${h * 0.42}" fill="#05060a"/>
+        <rect x="${w * 0.47}" y="${h * 0.36}" width="${w * 0.06}" height="${h * 0.2}" rx="10" fill="#1e293b"/><rect x="${w * 0.476}" y="${h * 0.375}" width="${w * 0.048}" height="${h * 0.15}" rx="4" fill="#7dd3fc" opacity="0.9"/>
+        <ellipse cx="${w * 0.5}" cy="${h * 0.45}" rx="${w * 0.12}" ry="${h * 0.16}" fill="#38bdf8" opacity="0.25" filter="url(#blur30)"/>${bars}`, { kicker: 'THE SUKESH CHANDRASHEKHAR CASE', sky: ['#07060a', '#141018'], glow: { x: 0.5, y: 0.45, r: 0.4, c: '#38bdf8', o: 0.12 } })
+    },
+    scene: (w, h) => {
+      let cols = ''; for (let i = 0; i < 6; i++) cols += `<rect x="${f(w * 0.3 + i * w * 0.08)}" y="${h * 0.3}" width="${w * 0.03}" height="${h * 0.38}" fill="#3f3a44"/>`
+      let files = ''; for (let i = 0; i < 5; i++) for (let j = 0; j < 4 - (i % 2); j++) files += `<rect x="${f(w * 0.12 + i * 46)}" y="${f(h * 0.84 - j * 16)}" width="40" height="14" fill="${j % 2 ? '#d6c7a1' : '#c2b28a'}"/>`
+      return frame(w, h, `<path d="M${w * 0.26} ${h * 0.3} L${w * 0.5} ${h * 0.14} L${w * 0.74} ${h * 0.3} Z" fill="#2c2731"/><rect x="${w * 0.26}" y="${h * 0.68}" width="${w * 0.48}" height="${h * 0.06}" fill="#2c2731"/>${cols}
+        <rect y="${h * 0.74}" width="${w}" height="${h * 0.26}" fill="#17141a"/>${files}`, { sky: ['#0b0912', '#3a2233'], glow: { x: 0.5, y: 0.2, r: 0.6, c: '#f59e0b', o: 0.14 } })
+    },
+    alt: 'Illustration of a prison wall at night with a single mobile phone screen glowing behind a barred window',
+    sceneAlt: 'Illustration of a courthouse at dusk with stacks of case files on the steps',
+  },
+  'hannah-kobayashi-vanity-fair-notorious-what-happened': {
+    cover: (w, h) => {
+      let seats = ''; for (let i = 0; i < 9; i++) seats += `<rect x="${f(w * 0.08 + i * w * 0.1)}" y="${h * 0.74}" width="${w * 0.08}" height="${h * 0.06}" rx="6" fill="#0d1018"/><rect x="${f(w * 0.08 + i * w * 0.1)}" y="${h * 0.68}" width="${w * 0.08}" height="${h * 0.07}" rx="6" fill="#121622"/>`
+      let mullions = ''; for (let i = 1; i < 5; i++) mullions += `<rect x="${f(w * i * 0.2 - 4)}" y="${h * 0.12}" width="8" height="${h * 0.5}" fill="#0a0c12"/>`
+      return frame(w, h, `<rect x="0" y="${h * 0.12}" width="${w}" height="${h * 0.5}" fill="#1b2a4a"/>${stars(w, h, 30, 251, 0.3)}
+        <rect y="${h * 0.48}" width="${w}" height="${h * 0.14}" fill="#0f172a"/>
+        <g fill="#cbd5e1" opacity="0.85"><ellipse cx="${w * 0.55}" cy="${h * 0.45}" rx="${w * 0.2}" ry="${h * 0.035}"/><path d="M${w * 0.5} ${h * 0.45} L${w * 0.42} ${h * 0.56} L${w * 0.47} ${h * 0.56} L${w * 0.6} ${h * 0.45} Z"/><path d="M${w * 0.72} ${h * 0.44} L${w * 0.75} ${h * 0.34} L${w * 0.77} ${h * 0.34} L${w * 0.76} ${h * 0.45} Z"/></g>
+        <circle cx="${w * 0.36}" cy="${h * 0.45}" r="5" fill="${C.goldLight}"/><circle cx="${w * 0.76}" cy="${h * 0.35}" r="4" fill="#f43f5e"/>
+        ${mullions}<rect y="${h * 0.62}" width="${w}" height="${h * 0.38}" fill="#0b0d14"/>${seats}`, { kicker: 'THE HANNAH KOBAYASHI CASE', sky: ['#06070c', '#111827'], glow: { x: 0.5, y: 0.4, r: 0.5, c: '#93c5fd', o: 0.1 } })
+    },
+    scene: (w, h) => {
+      let lights = ''; for (let i = 0; i < 5; i++) { const x = w * (0.15 + i * 0.18); lights += `<line x1="${f(x)}" y1="${h * 0.86}" x2="${f(x)}" y2="${h * 0.2}" stroke="#1f2937" stroke-width="6"/><rect x="${f(x - 18)}" y="${h * 0.18}" width="36" height="12" fill="#fef9c3"/><path d="M${f(x - 18)} ${h * 0.2} L${f(x - 90)} ${h * 0.86} L${f(x + 90)} ${h * 0.86} L${f(x + 18)} ${h * 0.2} Z" fill="#fef9c3" opacity="0.06"/>` }
+      let fence = ''; for (let x = 0; x < w; x += 22) fence += `<line x1="${x}" y1="${h * 0.55}" x2="${x}" y2="${h * 0.86}" stroke="#0f172a" stroke-width="5"/>`
+      return frame(w, h, `<rect y="${h * 0.86}" width="${w}" height="${h * 0.14}" fill="#1c1917"/>${lights}${fence}
+        <g fill="${C.ink950}"><circle cx="${w * 0.62}" cy="${h * 0.74}" r="9"/><rect x="${w * 0.614}" y="${h * 0.755}" width="16" height="44" rx="6"/><rect x="${w * 0.632}" y="${h * 0.8}" width="22" height="26" rx="3"/></g>`, { sky: ['#05060b', '#1e1b2e'], glow: { x: 0.5, y: 0.3, r: 0.6, c: '#fef9c3', o: 0.08 } })
+    },
+    alt: 'Illustration of an empty airport departure gate at night with a plane lit up beyond the window',
+    sceneAlt: 'Illustration of a border crossing at night with a single pedestrian walkway lit by floodlights',
+  },
+  'mushroom-murders-paramount-true-story-erin-patterson': {
+    cover: (w, h) => frame(w, h, `<rect y="${h * 0.62}" width="${w}" height="${h * 0.38}" fill="#1c140d"/>
+      <line x1="${w * 0.5}" y1="0" x2="${w * 0.5}" y2="${h * 0.2}" stroke="#111" stroke-width="4"/><path d="M${w * 0.44} ${h * 0.26} L${w * 0.47} ${h * 0.2} L${w * 0.53} ${h * 0.2} L${w * 0.56} ${h * 0.26} Z" fill="#1f1a14"/>
+      <path d="M${w * 0.44} ${h * 0.26} L${w * 0.2} ${h * 0.7} L${w * 0.8} ${h * 0.7} L${w * 0.56} ${h * 0.26} Z" fill="${C.goldLight}" opacity="0.08"/>
+      <ellipse cx="${w * 0.5}" cy="${h * 0.66}" rx="${w * 0.34}" ry="${h * 0.07}" fill="#3b2a1c"/>
+      <ellipse cx="${w * 0.5}" cy="${h * 0.62}" rx="${w * 0.12}" ry="${h * 0.03}" fill="#e7e5e4"/><path d="M${w * 0.4} ${h * 0.62} Q${w * 0.5} ${h * 0.44} ${w * 0.6} ${h * 0.62} Z" fill="#a8a29e"/><circle cx="${w * 0.5}" cy="${h * 0.5}" r="7" fill="#78716c"/>
+      ${[0.22, 0.32, 0.68, 0.78].map(x => `<ellipse cx="${w * x}" cy="${h * 0.65}" rx="${w * 0.035}" ry="${h * 0.012}" fill="#d6d3d1" opacity="0.7"/>`).join('')}`, { kicker: 'THE ERIN PATTERSON CASE', sky: ['#07060a', '#1b1410'], glow: { x: 0.5, y: 0.3, r: 0.45, c: C.goldLight, o: 0.2 } }),
+    scene: (w, h) => {
+      const van = (x, dir) => `<g fill="#e2e8f0" opacity="0.85"><rect x="${x}" y="${h * 0.66}" width="${w * 0.12}" height="${h * 0.12}" rx="8"/><circle cx="${x + w * 0.025}" cy="${h * 0.79}" r="12" fill="#0f172a"/><circle cx="${x + w * 0.095}" cy="${h * 0.79}" r="12" fill="#0f172a"/><line x1="${x + w * 0.06}" y1="${h * 0.66}" x2="${x + w * 0.06 + dir * 30}" y2="${h * 0.52}" stroke="#94a3b8" stroke-width="4"/><circle cx="${x + w * 0.06 + dir * 30}" cy="${h * 0.5}" r="16" fill="#94a3b8"/></g>`
+      return frame(w, h, `${ridge(w, h, h * 0.5, 20, 261, '#2a2532', 1, 80)}<rect x="${w * 0.35}" y="${h * 0.32}" width="${w * 0.3}" height="${h * 0.46}" fill="#3a3340"/><rect x="${w * 0.35}" y="${h * 0.28}" width="${w * 0.3}" height="${h * 0.05}" fill="#4a4250"/>
+        ${[0, 1, 2, 3].map(i => `<rect x="${w * (0.38 + i * 0.07)}" y="${h * 0.4}" width="${w * 0.03}" height="${h * 0.1}" fill="#fde68a" opacity="0.6"/>`).join('')}
+        <rect y="${h * 0.78}" width="${w}" height="${h * 0.22}" fill="#1f1d24"/>${van(w * 0.08, 1)}${van(w * 0.78, -1)}`, { sky: ['#1e1b3a', '#f59e0b'], glow: { x: 0.5, y: 0.6, r: 0.6, c: '#fbbf24', o: 0.18 } })
+    },
+    alt: 'Illustration of a country kitchen table set for lunch with a covered dish under a single pendant light',
+    sceneAlt: 'Illustration of a regional courthouse at dawn with television vans parked outside',
+  },
+  'trial-of-mavis-eccleston-itv-true-story': {
+    cover: (w, h) => frame(w, h, `${stars(w, h, 20, 271, 0.3)}${ridge(w, h, h * 0.6, 20, 272, '#1b1a24', 1, 70)}
+      <rect y="${h * 0.72}" width="${w}" height="${h * 0.28}" fill="#141a14"/>
+      <g fill="${C.ink900}"><rect x="${w * 0.24}" y="${h * 0.44}" width="${w * 0.52}" height="${h * 0.3}"/><path d="M${w * 0.21} ${h * 0.46} L${w * 0.5} ${h * 0.3} L${w * 0.79} ${h * 0.46} Z"/></g>
+      <rect x="${w * 0.36}" y="${h * 0.5}" width="${w * 0.28}" height="${h * 0.16}" fill="#fcd34d" opacity="0.85"/>
+      <g fill="#7c2d12" opacity="0.9"><rect x="${w * 0.39}" y="${h * 0.57}" width="${w * 0.07}" height="${h * 0.09}" rx="10"/><rect x="${w * 0.385}" y="${h * 0.54}" width="${w * 0.08}" height="${h * 0.05}" rx="10"/><rect x="${w * 0.54}" y="${h * 0.57}" width="${w * 0.07}" height="${h * 0.09}" rx="10"/><rect x="${w * 0.535}" y="${h * 0.54}" width="${w * 0.08}" height="${h * 0.05}" rx="10"/></g>
+      <rect x="${w * 0.4995}" y="${h * 0.5}" width="6" height="${h * 0.16}" fill="${C.ink900}"/><rect x="${w * 0.34}" y="${h * 0.66}" width="${w * 0.32}" height="${h * 0.05}" fill="#fcd34d" opacity="0.15" filter="url(#blur12)"/>`, { kicker: 'THE MAVIS ECCLESTON CASE', sky: ['#0a0a14', '#3b2f4a'], glow: { x: 0.5, y: 0.6, r: 0.4, c: '#fcd34d', o: 0.14 } }),
+    scene: (w, h) => {
+      let wins = ''; for (let i = 0; i < 4; i++) wins += `<rect x="${f(w * 0.14 + i * w * 0.2)}" y="${h * 0.08}" width="${w * 0.12}" height="${h * 0.4}" rx="${w * 0.06}" fill="#cbd5e1" opacity="0.18"/>`
+      let benches = ''; for (let i = 0; i < 3; i++) benches += `<rect x="${w * 0.06}" y="${f(h * 0.62 + i * h * 0.1)}" width="${w * 0.36}" height="${h * 0.05}" fill="#3b2a1c"/>`
+      return frame(w, h, `<rect width="${w}" height="${h}" fill="#1c1712"/>${wins}<rect y="${h * 0.55}" width="${w}" height="${h * 0.45}" fill="#140f0b"/>${benches}
+        <rect x="${w * 0.55}" y="${h * 0.56}" width="${w * 0.34}" height="${h * 0.3}" fill="#2b1f15" stroke="#4a3727" stroke-width="6"/><rect x="${w * 0.55}" y="${h * 0.48}" width="${w * 0.34}" height="${h * 0.08}" fill="none" stroke="#4a3727" stroke-width="4"/>`, { sky: ['#0e0b08', '#1c1712'], glow: { x: 0.4, y: 0.2, r: 0.6, c: '#e2e8f0', o: 0.1 } })
+    },
+    alt: 'Illustration of a bungalow at dusk with two armchairs visible through a softly lit window',
+    sceneAlt: 'Illustration of an empty Crown Court dock and jury benches under tall windows',
+  },
 }
 
 // ---------- shared section art ----------
