@@ -147,8 +147,8 @@ export function getPostsByTag(tag: string): BlogPost[] {
   )
 }
 
-/** Tags that put a post in the Netflix & TV documentaries section (/true-crime-documentaries). Scripted dramas use them too; `screen` says which it is. */
-export const DOCUMENTARY_TAGS = ['Netflix', 'TV documentary']
+/** Tags that put a post in the Netflix & TV documentaries section (/true-crime-documentaries). Non-Netflix scripted dramas use 'TV drama'; `screen` says which it is. */
+export const DOCUMENTARY_TAGS = ['Netflix', 'TV documentary', 'TV drama']
 
 /** Case guides built around a Netflix or TV documentary, newest first. */
 export function getDocumentaryPosts(): BlogPost[] {
