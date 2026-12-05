@@ -302,6 +302,65 @@ const SETS = {
     alt: 'Illustration of a Mediterranean street at night with a street lamp and palm tree',
     sceneAlt: 'Illustration of harbour lights reflected in the sea at night',
   },
+  'what-happened-to-todd-stermer-overkill-hulu': {
+    cover: (w, h) => {
+      const r = rng(211); let embers = ''
+      for (let i = 0; i < 90; i++) embers += `<circle cx="${f(w * (0.48 + (r() - 0.5) * 0.3))}" cy="${f(h * (0.15 + r() * 0.45))}" r="${f(1 + r() * 3)}" fill="${r() > 0.5 ? C.goldLight : '#fb923c'}" opacity="${f(0.3 + r() * 0.6)}"/>`
+      return frame(w, h, `${ridge(w, h, h * 0.62, 30, 212, C.ink800, 0.9, 60)}
+        <rect y="${h * 0.72}" width="${w}" height="${h * 0.28}" fill="#16120f"/>
+        <path d="M${w * 0.5} ${h} L${w * 0.47} ${h * 0.72} L${w * 0.53} ${h * 0.72} L${w * 0.62} ${h} Z" fill="#2a2017" opacity="0.8"/>
+        <ellipse cx="${w * 0.5}" cy="${h * 0.45}" rx="${w * 0.2}" ry="${h * 0.3}" fill="#f97316" opacity="0.28" filter="url(#blur30)"/>
+        <g fill="${C.ink950}"><rect x="${w * 0.38}" y="${h * 0.48}" width="${w * 0.24}" height="${h * 0.24}"/><path d="M${w * 0.36} ${h * 0.49} L${w * 0.5} ${h * 0.33} L${w * 0.64} ${h * 0.49} Z"/><rect x="${w * 0.56}" y="${h * 0.36}" width="${w * 0.025}" height="${h * 0.1}"/></g>
+        <rect x="${w * 0.42}" y="${h * 0.54}" width="${w * 0.04}" height="${h * 0.06}" fill="#fb923c"/><rect x="${w * 0.53}" y="${h * 0.54}" width="${w * 0.04}" height="${h * 0.06}" fill="${C.goldLight}"/>
+        <path d="M${w * 0.4} ${h * 0.47} q ${w * 0.03} -${h * 0.12} ${w * 0.06} -${h * 0.04} q ${w * 0.02} -${h * 0.1} ${w * 0.05} 0 q ${w * 0.03} -${h * 0.08} ${w * 0.05} 0" fill="#f97316" opacity="0.75" filter="url(#blur4)"/>
+        ${embers}`, { kicker: 'THE TODD STERMER CASE', sky: ['#07060a', '#2a1610'], glow: { x: 0.5, y: 0.45, r: 0.5, c: '#f97316', o: 0.22 } })
+    },
+    scene: (w, h) => frame(w, h, `<rect y="${h * 0.55}" width="${w}" height="${h * 0.45}" fill="#14110d"/>
+      <path d="M${w * 0.18} ${h * 0.62} L${w} ${h * 0.4} L${w} ${h * 0.9} Z" fill="#fef3c7" opacity="0.09" filter="url(#blur12)"/>
+      <g fill="${C.ink950}"><rect x="${w * 0.06}" y="${h * 0.48}" width="${w * 0.16}" height="${h * 0.2}" rx="14"/><rect x="${w * 0.08}" y="${h * 0.42}" width="${w * 0.11}" height="${h * 0.09}" rx="8"/><circle cx="${w * 0.09}" cy="${h * 0.69}" r="${h * 0.05}"/><circle cx="${w * 0.19}" cy="${h * 0.69}" r="${h * 0.05}"/></g>
+      <circle cx="${w * 0.215}" cy="${h * 0.6}" r="10" fill="#fef3c7"/>
+      <ellipse cx="${w * 0.6}" cy="${h * 0.3}" rx="${w * 0.4}" ry="${h * 0.12}" fill="#94a3b8" opacity="0.12" filter="url(#blur30)"/>
+      <ellipse cx="${w * 0.75}" cy="${h * 0.2}" rx="${w * 0.25}" ry="${h * 0.08}" fill="#cbd5e1" opacity="0.08" filter="url(#blur30)"/>`, { sky: ['#08070a', '#1c1612'], glow: { x: 0.8, y: 0.3, r: 0.5, c: '#fb923c', o: 0.12 } }),
+    alt: 'Illustration of a farmhouse on fire at the end of a muddy driveway at dusk',
+    sceneAlt: "Illustration of a van's headlights in a muddy farmyard with smoke drifting across",
+  },
+  'murder-of-jonbenet-ramsey-netflix-series-true-story': {
+    cover: (w, h) => frame(w, h, `${stars(w, h, 50, 221, 0.35)}
+      <rect y="${h * 0.74}" width="${w}" height="${h * 0.26}" fill="#cbd5e1" opacity="0.1"/>
+      <g fill="${C.ink900}"><rect x="${w * 0.3}" y="${h * 0.4}" width="${w * 0.4}" height="${h * 0.34}"/><path d="M${w * 0.27} ${h * 0.42} L${w * 0.4} ${h * 0.2} L${w * 0.53} ${h * 0.42} Z"/><path d="M${w * 0.47} ${h * 0.42} L${w * 0.6} ${h * 0.24} L${w * 0.73} ${h * 0.42} Z"/><rect x="${w * 0.62}" y="${h * 0.22}" width="${w * 0.03}" height="${h * 0.12}"/></g>
+      <g stroke="${C.ink700}" stroke-width="6" opacity="0.8"><line x1="${w * 0.34}" y1="${h * 0.42}" x2="${w * 0.34}" y2="${h * 0.74}"/><line x1="${w * 0.44}" y1="${h * 0.42}" x2="${w * 0.44}" y2="${h * 0.74}"/><line x1="${w * 0.56}" y1="${h * 0.42}" x2="${w * 0.56}" y2="${h * 0.74}"/><line x1="${w * 0.66}" y1="${h * 0.42}" x2="${w * 0.66}" y2="${h * 0.74}"/><line x1="${w * 0.3}" y1="${h * 0.56}" x2="${w * 0.7}" y2="${h * 0.56}"/></g>
+      <rect x="${w * 0.47}" y="${h * 0.71}" width="${w * 0.06}" height="${h * 0.035}" fill="${C.goldLight}" opacity="0.9"/>
+      <rect x="${w * 0.45}" y="${h * 0.7}" width="${w * 0.1}" height="${h * 0.08}" fill="${C.goldLight}" opacity="0.2" filter="url(#blur12)"/>
+      ${snow(w, h, 380, 222)}`, { kicker: 'THE JONBENÉT RAMSEY CASE', sky: ['#05060b', '#1a1f30'], glow: { x: 0.5, y: 0.75, r: 0.35, c: C.goldLight, o: 0.12 } }),
+    scene: (w, h) => {
+      let steps = ''; for (let i = 0; i < 8; i++) steps += `<rect x="${f(w * 0.1 + i * w * 0.07)}" y="${f(h * 0.85 - i * h * 0.08)}" width="${f(w * 0.07)}" height="${f(h * 0.08 + i * h * 0.08)}" fill="${i % 2 ? '#2a1d14' : '#24190f'}"/>`
+      let lines = ''; for (let i = 0; i < 9; i++) lines += `<line x1="${f(w * 0.41)}" y1="${f(h * 0.36 + i * 14)}" x2="${f(w * (0.55 - (i % 3) * 0.02))}" y2="${f(h * 0.36 + i * 14)}" stroke="#334155" stroke-width="3"/>`
+      return frame(w, h, `${steps}<g transform="rotate(-6 ${w * 0.48} ${h * 0.45})"><rect x="${w * 0.39}" y="${h * 0.3}" width="${w * 0.18}" height="${h * 0.36}" fill="#e7e5e4" opacity="0.92"/>${lines}</g>
+        ${streetLamp(w * 0.82, h * 0.95, 360)}`, { sky: ['#07060a', '#1b1510'], glow: { x: 0.8, y: 0.3, r: 0.5, c: C.goldLight, o: 0.16 } })
+    },
+    alt: 'Illustration of a large Tudor-style house in snow at night with one basement window lit',
+    sceneAlt: 'Illustration of a handwritten note on a wooden staircase lit by a single lamp',
+  },
+  'who-the-hell-is-hamish-true-story-hamish-mclaren': {
+    cover: (w, h) => {
+      const r = rng(231); let towers = ''
+      let x = w * 0.05; while (x < w * 0.95) { const bw = 50 + r() * 70, bh = h * (0.12 + r() * 0.25); towers += towerBlock(x, h * 0.55 - bh, bw, bh, Math.max(3, Math.round(bh / 26)), 3, Math.round(r() * 1000), 0.4); x += bw + 10 }
+      return frame(w, h, `${stars(w, h, 30, 232, 0.3)}${towers}
+        <rect y="${h * 0.55}" width="${w}" height="${h * 0.12}" fill="#2b2a24" opacity="0.6"/>
+        <rect y="${h * 0.67}" width="${w}" height="${h * 0.33}" fill="#0b1324"/>
+        ${waves(w, h * 0.7, 10, 233, '#93c5fd')}
+        ${palm(w * 0.1, h * 0.6, 220)}${palm(w * 0.88, h * 0.6, 260, C.ink950, -1)}
+        <g fill="${C.ink950}"><circle cx="${w * 0.6}" cy="${h * 0.555}" r="8"/><rect x="${w * 0.594}" y="${h * 0.562}" width="12" height="34" rx="5"/></g>`, { kicker: 'THE HAMISH MCLAREN CASE', sky: ['#0b0a14', '#3b2340'], glow: { x: 0.5, y: 0.55, r: 0.55, c: '#f472b6', o: 0.16 } })
+    },
+    scene: (w, h) => {
+      const r = rng(241); let candles = ''; let y = h * 0.3
+      for (let i = 0; i < 22; i++) { const x = w * 0.2 + i * w * 0.028, dy = (r() * 0.6 + 0.2) * 30, up = r() > 0.7; const top = up ? y - dy : y; const bh = dy + 10; candles += `<line x1="${f(x + 7)}" y1="${f(top - 12)}" x2="${f(x + 7)}" y2="${f(top + bh + 12)}" stroke="${up ? '#34d399' : '#f43f5e'}" stroke-width="2"/><rect x="${f(x)}" y="${f(top)}" width="14" height="${f(bh)}" fill="${up ? '#34d399' : '#f43f5e'}" opacity="0.9"/>`; y = up ? top : top + bh }
+      return frame(w, h, `<rect x="${w * 0.15}" y="${h * 0.15}" width="${w * 0.7}" height="${h * 0.7}" rx="18" fill="#0d1117" stroke="#1f2937" stroke-width="8"/>${candles}
+        <rect x="${w * 0.15}" y="${h * 0.15}" width="${w * 0.7}" height="${h * 0.7}" rx="18" fill="#f43f5e" opacity="0.05"/>`, { sky: ['#05050a', '#111827'], glow: { x: 0.5, y: 0.5, r: 0.5, c: '#f43f5e', o: 0.12 } })
+    },
+    alt: 'Illustration of a Sydney beachfront at dusk with apartment lights and a lone figure on the sand',
+    sceneAlt: 'Illustration of a trading chart on a screen with prices falling',
+  },
 }
 
 // ---------- shared section art ----------
