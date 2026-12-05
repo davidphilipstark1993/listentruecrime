@@ -348,6 +348,10 @@ export const CASES: CaseData[] = [
         q: 'What happened to the JonBenét Ramsey case?',
         a: 'JonBenét Ramsey was murdered in Boulder, Colorado, on 25 December 1996. Her parents were cleared by DNA in 2008. The case remains open. Boulder police continue to investigate when new information becomes available.',
       },
+      {
+        q: 'Is there a Netflix series about JonBenét Ramsey?',
+        a: 'Two. Cold Case: Who Killed JonBenét Ramsey (November 2024) is a three-part documentary by Joe Berlinger with a new interview with John Ramsey. The Murder of JonBenét Ramsey (10 December 2026) is a scripted drama starring Melissa McCarthy and Clive Owen as Patsy and John Ramsey, not a documentary.',
+      },
     ],
   },
   {

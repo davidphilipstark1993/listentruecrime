@@ -47,6 +47,8 @@ export interface BlogPost {
   faqs?: BlogFAQ[]
   books?: BlogBook[]
   podcasts?: BlogPodcast[]
+  /** What the screen title is, shown as a badge on cards, e.g. "Netflix documentary" or "Netflix drama". */
+  screen?: string
   content: string
   readingTime: string
   wordCount: number
@@ -85,6 +87,7 @@ export function getAllPosts(): BlogPost[] {
         faqs: data.faqs ?? [],
         books: data.books ?? [],
         podcasts: data.podcasts ?? [],
+        screen: typeof data.screen === 'string' ? data.screen : undefined,
         content,
         readingTime: rt.text,
         wordCount: rt.words,
@@ -125,6 +128,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     faqs: data.faqs ?? [],
     books: data.books ?? [],
     podcasts: data.podcasts ?? [],
+    screen: typeof data.screen === 'string' ? data.screen : undefined,
     content,
     readingTime: rt.text,
     wordCount: rt.words,
@@ -143,7 +147,7 @@ export function getPostsByTag(tag: string): BlogPost[] {
   )
 }
 
-/** Tags that put a post in the Netflix & TV documentaries section (/true-crime-documentaries). */
+/** Tags that put a post in the Netflix & TV documentaries section (/true-crime-documentaries). Scripted dramas use them too; `screen` says which it is. */
 export const DOCUMENTARY_TAGS = ['Netflix', 'TV documentary']
 
 /** Case guides built around a Netflix or TV documentary, newest first. */

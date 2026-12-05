@@ -64,9 +64,11 @@ export default function DocumentariesPage() {
               True Crime Documentaries: Netflix and TV Case Guides
             </h1>
             <p className="text-stone-muted leading-relaxed mb-3">
-              A documentary is one telling of a case. Each guide here starts from a Netflix or TV true crime
-              documentary and sets out the real case behind it: what happened, what the courts decided, what
-              the film adds and what it leaves out, where things stand now, and the podcasts worth hearing next.
+              A documentary is one telling of a case, and a scripted drama is a dramatised one. Each guide here
+              starts from a Netflix, streaming or TV true crime title and sets out the real case behind it: what
+              happened, what the courts decided, what the screen version adds and what it leaves out, where things
+              stand now, and the podcasts worth hearing next. Each card says whether the title is a documentary
+              or a drama.
             </p>
             <p className="text-sm text-stone-subtle leading-relaxed">
               Facts are checked against court records and reputable reporting, and we separate what was proved

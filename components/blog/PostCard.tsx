@@ -36,6 +36,11 @@ export function PostCard({ post, featured = false }: { post: BlogPost; featured?
           <span className="text-2xs font-semibold uppercase tracking-widest text-crimson">
             {post.category}
           </span>
+          {post.screen && (
+            <span className={cn('text-2xs px-1.5 py-0.5 rounded border', /drama/i.test(post.screen) ? 'bg-violet-500/10 text-violet-300 border-violet-400/20' : 'bg-sky-500/10 text-sky-300 border-sky-400/20')}>
+              {post.screen}
+            </span>
+          )}
           {post.featured && (
             <span className="text-2xs px-1.5 py-0.5 rounded bg-gold/10 text-gold-light border border-gold/20">
               Featured

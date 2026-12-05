@@ -356,13 +356,13 @@ export default async function CasePage({ params }: Props) {
                 <div className="card p-5 border-crimson/25 bg-crimson/5">
                   <h3 className="font-serif text-sm text-stone mb-3 uppercase tracking-wide">Blog series</h3>
                   <p className="text-stone-muted text-xs mb-3 leading-relaxed">
-                    {seriesTag.count} in-depth articles on this case, from the original investigation to the latest developments.
+                    {seriesTag.count === 1 ? 'An in-depth article on this case and the latest screen version of it.' : `${seriesTag.count} in-depth articles on this case, from the original investigation to the latest developments.`}
                   </p>
                   <Link
                     href={`/blog/tag/${seriesTag.slug}`}
                     className="inline-flex items-center gap-1 text-xs text-crimson hover:underline font-medium"
                   >
-                    Read the full series <ArrowRight size={11} />
+                    {seriesTag.count === 1 ? 'Read the guide' : 'Read the full series'} <ArrowRight size={11} />
                   </Link>
                 </div>
               )}
