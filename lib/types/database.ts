@@ -394,6 +394,7 @@ export const PLATFORMS = [
   'Pocket Casts',
   'Overcast',
   'Patreon',
+  'YouTube',
   'RSS',
   'NPR',
   'BBC Sounds',
