@@ -148,7 +148,7 @@ export function getPodcastNarrative(podcast: Podcast, stats: RatingStats | null)
 
   // Format note
   if (podcast.format_type === 'Serialized') {
-    parts.push(`It follows a serialized format — each season covers one case in depth, building suspense across episodes.`)
+    parts.push(`It follows a serialized format, covering one case in depth across episodes.`)
   }
 
   return parts.join(' ')
