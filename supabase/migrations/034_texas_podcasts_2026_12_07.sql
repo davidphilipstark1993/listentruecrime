@@ -12,6 +12,11 @@
 -- skip a row if its slug, or a podcast with the same title
 -- (ignoring case and punctuation), already exists.
 -- Insert-only; nothing existing is updated or deleted.
+-- Guard also skips a row whose Apple collection id already
+-- exists. Added 7 Dec 2026: Gone Cold - Texas True Crime
+-- (id 1214679007) is already published as slug 'gone-cold'
+-- ("Gone Cold"), so that row is skipped and the Texas guide
+-- links to /podcasts/gone-cold. Net effect: 4 new rows.
 -- Rating differs from 033: these shows are NOT rated by
 -- Daveo — rating NULL, rating_is_provisional false,
 -- quick_verdict NULL. is_published true, is_featured false.
@@ -197,6 +202,8 @@ where not exists (
   select 1 from public.podcasts p
   where p.slug = r.slug
      or regexp_replace(lower(p.title), '[^a-z0-9]', '', 'g') = regexp_replace(lower(r.title), '[^a-z0-9]', '', 'g')
+     or (r.apple_collection_id is not null
+         and p.apple_collection_id::text = r.apple_collection_id::text)
 );
 
 -- Show what this migration added (or that it had already run).
