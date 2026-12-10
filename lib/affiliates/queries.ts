@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { AffiliateProduct } from '@/lib/types/database'
-import { AUDIOBOOK_SLUG_SUFFIX, type AffiliatePageType } from '@/lib/affiliates/providers'
+import { AUDIOBOOK_SLUG_SUFFIX, type AffiliateMarketplace, type AffiliatePageType } from '@/lib/affiliates/providers'
 
 // Public-page reads. A product is only ever returned when it is active AND
 // has an affiliate URL — so products added in admin without a real link
@@ -16,6 +16,8 @@ type PublicRow = Pick<
 
 export type PublicAffiliateProduct = PublicRow & {
   affiliate_url: string
+  /** Marketplace the resolved affiliate_url belongs to ('uk' unless a link exists for the visitor's marketplace). */
+  marketplace: AffiliateMarketplace
   /** Live audiobook edition of this book, when one exists (see AUDIOBOOK_SLUG_SUFFIX). */
   audiobook?: PublicAffiliateProduct
 }
@@ -30,7 +32,38 @@ function isRenderable<T extends Pick<AffiliateProduct, 'affiliate_url'>>(p: T): 
   return Boolean(p.affiliate_url)
 }
 
-async function fetchLiveBySlugs(slugs: string[]): Promise<PublicAffiliateProduct[]> {
+/**
+ * Swaps in the visitor's marketplace link where one exists (migration
+ * 039). The UK affiliate_url stays the default: with no link for the
+ * requested marketplace, the product keeps its UK URL and marketplace
+ * 'uk'. Fails soft — if the links table isn't there yet (migration
+ * not applied), everything renders exactly as before.
+ */
+async function resolveMarketplaceLinks(
+  products: PublicRow[],
+  marketplace: AffiliateMarketplace,
+): Promise<PublicAffiliateProduct[]> {
+  const base = products.filter(isRenderable).map(p => ({ ...p, marketplace: 'uk' as AffiliateMarketplace }))
+  if (marketplace === 'uk' || base.length === 0) return base
+  try {
+    const supabase = createAdminClient()
+    const { data, error } = await supabase
+      .from('affiliate_product_links')
+      .select('product_id, affiliate_url')
+      .in('product_id', base.map(p => p.id))
+      .eq('marketplace', marketplace)
+    if (error || !data) return base
+    const byProduct = new Map((data as { product_id: string; affiliate_url: string }[]).map(l => [l.product_id, l.affiliate_url]))
+    return base.map(p => {
+      const url = byProduct.get(p.id)
+      return url ? { ...p, affiliate_url: url, marketplace } : p
+    })
+  } catch {
+    return base
+  }
+}
+
+async function fetchLiveBySlugs(slugs: string[], marketplace: AffiliateMarketplace): Promise<PublicAffiliateProduct[]> {
   if (!slugs.length) return []
   const supabase = createAdminClient()
   const { data, error } = await supabase
@@ -40,7 +73,7 @@ async function fetchLiveBySlugs(slugs: string[]): Promise<PublicAffiliateProduct
     .eq('active', true)
     .not('affiliate_url', 'is', null)
   if (error || !data) return []
-  return (data as unknown as PublicRow[]).filter(isRenderable)
+  return resolveMarketplaceLinks(data as unknown as PublicRow[], marketplace)
 }
 
 /**
@@ -48,9 +81,9 @@ async function fetchLiveBySlugs(slugs: string[]): Promise<PublicAffiliateProduct
  * audiobook from the list when its book is already shown (it appears as
  * the book's "Prefer to listen?" line instead).
  */
-async function withAudiobooks(products: PublicAffiliateProduct[]): Promise<PublicAffiliateProduct[]> {
+async function withAudiobooks(products: PublicAffiliateProduct[], marketplace: AffiliateMarketplace): Promise<PublicAffiliateProduct[]> {
   const books = products.filter(p => !p.slug.endsWith(AUDIOBOOK_SLUG_SUFFIX))
-  const audiobooks = await fetchLiveBySlugs(books.map(b => b.slug + AUDIOBOOK_SLUG_SUFFIX))
+  const audiobooks = await fetchLiveBySlugs(books.map(b => b.slug + AUDIOBOOK_SLUG_SUFFIX), marketplace)
   const bySlug = new Map(audiobooks.map(a => [a.slug, a]))
   const bookSlugs = new Set(books.map(b => b.slug))
 
@@ -62,7 +95,11 @@ async function withAudiobooks(products: PublicAffiliateProduct[]): Promise<Publi
     })
 }
 
-export async function getAffiliateProductsForPage(pageType: AffiliatePageType, pageKey: string): Promise<PageAffiliates> {
+export async function getAffiliateProductsForPage(
+  pageType: AffiliatePageType,
+  pageKey: string,
+  marketplace: AffiliateMarketplace = 'uk',
+): Promise<PageAffiliates> {
   const supabase = createAdminClient()
   const { data, error } = await supabase
     .from('affiliate_placements')
@@ -74,13 +111,16 @@ export async function getAffiliateProductsForPage(pageType: AffiliatePageType, p
     .order('position', { ascending: true })
 
   if (error || !data) return { products: [], note: null }
-  const products = data.map(row => row.product as unknown as PublicRow).filter(isRenderable)
+  const products = await resolveMarketplaceLinks(data.map(row => row.product as unknown as PublicRow), marketplace)
   const note = data.map(row => row.note as string | null).find(Boolean) ?? null
-  return { products: await withAudiobooks(products), note }
+  return { products: await withAudiobooks(products, marketplace), note }
 }
 
-export async function getAffiliateProductsBySlugs(slugs: string[]): Promise<Map<string, PublicAffiliateProduct>> {
-  const products = await withAudiobooks(await fetchLiveBySlugs(slugs))
+export async function getAffiliateProductsBySlugs(
+  slugs: string[],
+  marketplace: AffiliateMarketplace = 'uk',
+): Promise<Map<string, PublicAffiliateProduct>> {
+  const products = await withAudiobooks(await fetchLiveBySlugs(slugs, marketplace), marketplace)
   return new Map(products.map(p => [p.slug, p]))
 }
 

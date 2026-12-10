@@ -23,6 +23,17 @@ export async function PATCH(req: Request, { params }: Props) {
   const admin = createAdminClient()
   const { data, error } = await admin.from('affiliate_products').update(parsed.data).eq('id', id).select('*').single()
   if (error || !data) {
+    // Migration 039 (is_featured / availability_status) not applied
+    // yet: retry without the new columns rather than failing the save.
+    if (error?.code === '42703') {
+      const { is_featured: _featured, availability_status: _status, ...legacy } = parsed.data
+      const retry = await admin.from('affiliate_products').update(legacy).eq('id', id).select('*').single()
+      if (retry.error || !retry.data) {
+        return NextResponse.json({ error: retry.error?.message ?? 'Not found' }, { status: 400 })
+      }
+      revalidatePath('/', 'layout')
+      return NextResponse.json({ ok: true, product: retry.data })
+    }
     const message = error?.code === '23505' ? 'A product with that slug already exists' : error?.message ?? 'Not found'
     return NextResponse.json({ error: message }, { status: 400 })
   }

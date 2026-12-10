@@ -304,6 +304,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   >
                     {post.category}
                   </Link>
+                  {post.affiliatePage && affiliateProviders.length > 0 && (
+                    // Wholly/mostly affiliate page (e.g. a buying guide):
+                    // ASA/CAP requires the commercial nature to be obvious
+                    // upfront, in the title area — not just in the
+                    // disclosure below. See AFFILIATES.md.
+                    <span className="text-2xs font-semibold uppercase tracking-widest bg-white/10 text-stone px-2 py-0.5 rounded-full">
+                      Ad
+                    </span>
+                  )}
                 </div>
                 <h1 className="text-[1.75rem] sm:text-3xl lg:text-4xl font-serif font-bold text-stone leading-tight mb-4 break-words">
                   {post.title}

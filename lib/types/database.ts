@@ -165,6 +165,45 @@ export interface AffiliateProduct {
   active: boolean
   disclosure_required: boolean
   admin_notes: string | null
+  /** Shown in the bookshop / featured lists (migration 039). */
+  is_featured: boolean
+  /** Last manual availability check (migration 039). */
+  last_verified_at: string | null
+  /** Human-confirmed availability (migration 039). */
+  availability_status: 'unverified' | 'available' | 'unavailable' | 'discontinued'
+}
+
+/** Per-marketplace Associates URL for a product (migration 039). */
+export interface AffiliateProductLink {
+  id: string
+  created_at: string
+  updated_at: string
+  product_id: string
+  marketplace: 'uk' | 'us' | 'ca' | 'au' | 'ie'
+  affiliate_url: string
+  tracking_id: string
+  is_default: boolean
+}
+
+/** One manual availability check (migration 040). Plain HTTP HEAD only. */
+export interface AffiliateProductCheck {
+  id: string
+  checked_at: string
+  product_id: string
+  marketplace: 'uk' | 'us' | 'ca' | 'au' | 'ie'
+  http_status: number | null
+  available: boolean
+  checked_by: 'admin' | 'api'
+  note: string | null
+}
+
+/** Row of the affiliate_products_missing_tag view (migration 040). */
+export interface AffiliateProductMissingTag {
+  id: string
+  slug: string
+  title: string
+  provider: string
+  affiliate_url: string | null
 }
 
 export interface AffiliatePlacement {

@@ -7,9 +7,9 @@ import type { PublicAffiliateProduct } from '@/lib/affiliates/queries'
 // ListenTrueCrime has reviewed a product. Prices are deliberately never
 // shown: they change constantly on the retailer's side.
 
-/** Small "Affiliate link" marker next to a CTA. The full disclosure sits at page/section level. */
+/** Small "(paid link)" marker next to a CTA, per the ASA/CAP labelling rules (see AFFILIATES.md). The full disclosure sits at page/section level. */
 export function AffiliateTag({ className }: { className?: string }) {
-  return <span className={cn('text-2xs text-stone-subtle', className)}>Affiliate link</span>
+  return <span className={cn('text-2xs text-stone-subtle', className)}>(paid link)</span>
 }
 
 /**
@@ -26,6 +26,7 @@ export function AudiobookLine({ audiobook, placement, className }: { audiobook: 
         label={audiobook.link_text ?? 'Check the audiobook'}
         product={audiobook.slug}
         placement={placement}
+        marketplace={audiobook.marketplace}
         variant="text"
         className="text-xs"
       />
@@ -53,6 +54,7 @@ export function AffiliateProductBody({ product, placement, compact = false }: { 
           label={product.link_text ?? undefined}
           product={product.slug}
           placement={placement}
+          marketplace={product.marketplace}
           variant="text"
           className={compact ? 'text-xs' : undefined}
         />
