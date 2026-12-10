@@ -509,6 +509,18 @@ const GUIDE_COVERS = [
   ['trust-me-the-false-prophet-netflix-samuel-bateman', 'TRUST ME', 'desert', 135],
   ['unknown-number-high-school-catfish-kendra-licari-true-story', 'UNKNOWN NUMBER', 'snow', 136],
   ['worst-ex-ever-netflix-true-stories-where-are-they-now', 'WORST EX EVER', 'suburb', 137],
+  ['amanda-knox-netflix-documentary-true-story-where-is-she-now', 'AMANDA KNOX', 'city', 138],
+  ['night-stalker-netflix-richard-ramirez-true-story', 'NIGHT STALKER', 'palmsuburb', 139],
+  ['american-murder-laci-peterson-netflix-scott-peterson-appeal', 'THE LACI PETERSON CASE', 'coast', 140],
+  ['keep-sweet-pray-and-obey-netflix-warren-jeffs-flds', 'KEEP SWEET: PRAY AND OBEY', 'desert', 141],
+  ['wild-wild-country-netflix-rajneeshpuram-true-story', 'WILD WILD COUNTRY', 'desert', 142],
+  ['murder-among-the-mormons-netflix-mark-hofmann', 'MURDER AMONG THE MORMONS', 'snow', 143],
+  ['bad-vegan-netflix-sarma-melngailis-where-is-she-now', 'BAD VEGAN', 'city', 144],
+  ['lover-stalker-killer-netflix-cari-farver-liz-golyar', 'LOVER, STALKER, KILLER', 'snow', 145],
+  ['who-killed-jill-dando-netflix-unsolved-murder', 'WHO KILLED JILL DANDO?', 'rain', 146],
+  ['the-ripper-netflix-yorkshire-ripper-peter-sutcliffe', 'THE RIPPER', 'rain', 147],
+  ['our-father-netflix-donald-cline-fertility-fraud', 'OUR FATHER', 'suburb', 148],
+  ['i-just-killed-my-dad-netflix-anthony-templet', 'I JUST KILLED MY DAD', 'forest', 149],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {

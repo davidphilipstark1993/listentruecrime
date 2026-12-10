@@ -127,6 +127,42 @@ Other fixes in batch 3:
 - The Gilgo Beach guide now recommends *Monster: Hunting the Long Island
   Serial Killer*.
 
+## Batch 5 — Twelve more documentary guides (10 Dec 2026)
+
+Audit before writing: none of these titles had a guide (checked against all
+149 posts). Each guide has quick facts, a dated "where are they now" status
+where one applies, FAQs, podcast recommendations limited to shows in the
+database, a cover from `GUIDE_COVERS`, and a Sources section.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/amanda-knox-netflix-documentary-true-story-where-is-she-now | amanda knox netflix documentary / where is she now | Wrongly accused |
+| /blog/night-stalker-netflix-richard-ramirez-true-story | night stalker netflix true story | Serial killers |
+| /blog/american-murder-laci-peterson-netflix-scott-peterson-appeal | american murder laci peterson / scott peterson appeal | Courtroom |
+| /blog/keep-sweet-pray-and-obey-netflix-warren-jeffs-flds | keep sweet pray and obey / where is warren jeffs now | Cults |
+| /blog/wild-wild-country-netflix-rajneeshpuram-true-story | wild wild country true story | Cults |
+| /blog/murder-among-the-mormons-netflix-mark-hofmann | murder among the mormons true story | Fraud |
+| /blog/bad-vegan-netflix-sarma-melngailis-where-is-she-now | bad vegan netflix / where is sarma now | Fraud |
+| /blog/lover-stalker-killer-netflix-cari-farver-liz-golyar | lover stalker killer true story | Cyberstalking |
+| /blog/who-killed-jill-dando-netflix-unsolved-murder | who killed jill dando netflix | UK, unsolved |
+| /blog/the-ripper-netflix-yorkshire-ripper-peter-sutcliffe | the ripper netflix true story | UK, serial killers |
+| /blog/our-father-netflix-donald-cline-fertility-fraud | our father netflix donald cline | Medical crime |
+| /blog/i-just-killed-my-dad-netflix-anthony-templet | i just killed my dad true story / where is anthony templet now | Courtroom |
+
+Incoming links were added from the serial killer, cult, fraud, British,
+medical, missing persons, courtroom and wrongful conviction podcast guides and
+from the Trust Me guide.
+
+Dated facts to revisit: Scott Peterson's appeal of the 27 April 2026 ruling;
+the Met's September 2026 CCTV review in the Dando case; the outcome of
+Anthony Templet's July 2025 charges (none published as of 10 Dec 2026).
+
+Database rows found during this batch that need editorial review (not linked
+from any guide): `night-stalker-the-hunt-for-a-serial-killer` and
+`missing-the-laci-peterson-story` are TV documentaries listed as podcasts;
+`the-clearing` has a description that does not match the Gimlet series of that
+name; `the-laci-peterson-podcast` could not be matched to a verifiable show.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
