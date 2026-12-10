@@ -87,7 +87,7 @@ export default async function BadgePage() {
               <li>→ You may use the badge only for the specific podcast listed on your review page.</li>
               <li>→ Do not crop, recolour, or modify the badge image.</li>
               <li>→ The badge must link back to your review page on ListenTrueCrime.</li>
-              <li>→ Badges for "Avoid" verdicts may not be used for promotional purposes.</li>
+              <li>→ Badges for &quot;Avoid&quot; verdicts may not be used for promotional purposes.</li>
               <li>→ We reserve the right to update scores at any time.</li>
             </ul>
             <p className="text-xs text-stone-subtle mt-5">

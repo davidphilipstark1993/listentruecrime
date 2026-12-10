@@ -508,7 +508,7 @@ export default async function PodcastPage({ params }: Props) {
                   </div>
                   {podcast.newsletter_worthy_summary && (
                     <blockquote className="text-stone text-sm sm:text-base leading-relaxed font-medium italic">
-                      "{podcast.newsletter_worthy_summary}"
+                      &quot;{podcast.newsletter_worthy_summary}&quot;
                     </blockquote>
                   )}
                   <div className="mt-3 pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

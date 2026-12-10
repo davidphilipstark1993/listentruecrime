@@ -110,15 +110,15 @@ export default async function EditorsChoicePage() {
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson/10 border border-crimson/20 text-crimson text-xs font-semibold uppercase tracking-widest mb-6">
             <Star size={11} fill="currentColor" />
-            Editor's Choice
+            Editor&apos;s Choice
           </div>
           <h1 className="heading-display text-4xl sm:text-5xl mb-5">
             Five podcasts that set the standard
           </h1>
           <p className="text-stone-muted text-lg leading-relaxed max-w-2xl mx-auto">
-            These aren't the highest-rated by the numbers — though most of them are. These are the
+            These aren&apos;t the highest-rated by the numbers — though most of them are. These are the
             shows that made me understand what this genre is capable of at its best. Each one does
-            something the others don't.
+            something the others don&apos;t.
           </p>
         </section>
 

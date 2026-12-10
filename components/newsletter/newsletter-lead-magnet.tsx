@@ -96,7 +96,7 @@ export function NewsletterLeadMagnet({
             </div>
             <div>
               <p className="text-stone font-semibold text-sm">Free: The 10 Best True Crime Podcasts</p>
-              <p className="text-stone-subtle text-xs">Our editors' definitive list with ratings and where to start.</p>
+              <p className="text-stone-subtle text-xs">Our editors&apos; definitive list with ratings and where to start.</p>
             </div>
           </div>
           <div className="sm:w-auto w-full">
@@ -144,7 +144,7 @@ export function NewsletterLeadMagnet({
         </div>
 
         <p className="text-stone-muted text-sm leading-relaxed mb-2">
-          Our editors' definitive list — with ratings, who each podcast is for, and the best episode to start with.
+          Our editors&apos; definitive list — with ratings, who each podcast is for, and the best episode to start with.
           Sent to your inbox instantly.
         </p>
 

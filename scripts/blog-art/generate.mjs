@@ -431,6 +431,92 @@ const SETS = {
   },
 }
 
+
+// ---------- documentary-guide covers (cover only, built from motifs) ----------
+// One reusable scene per setting, varied by seed, so each guide gets an
+// original, on-palette cover without a likeness of anyone involved.
+function courthouse(w, h, seed) {
+  let cols = ''; for (let i = 0; i < 6; i++) cols += `<rect x="${f(w * (0.3 + i * 0.075))}" y="${h * 0.42}" width="${w * 0.03}" height="${h * 0.3}" fill="#2a2a36"/>`
+  return `${stars(w, h, 30, seed, 0.3)}
+    <path d="M${w * 0.26} ${h * 0.42} L${w * 0.5} ${h * 0.28} L${w * 0.74} ${h * 0.42} Z" fill="#23232e"/>
+    <rect x="${w * 0.27}" y="${h * 0.4}" width="${w * 0.46}" height="${h * 0.03}" fill="#2f2f3c"/>${cols}
+    <rect x="${w * 0.24}" y="${h * 0.72}" width="${w * 0.52}" height="${h * 0.04}" fill="#2f2f3c"/><rect x="${w * 0.2}" y="${h * 0.76}" width="${w * 0.6}" height="${h * 0.05}" fill="#262631"/>
+    <rect y="${h * 0.81}" width="${w}" height="${h * 0.19}" fill="${C.ink950}"/>
+    ${streetLamp(w * 0.12, h * 0.81, 240)}${streetLamp(w * 0.88, h * 0.81, 240)}`
+}
+const MOTIFS = {
+  suburb: (w, h, s) => `${stars(w, h, 50, s, 0.4)}${ridge(w, h, h * 0.6, 40, s + 1, C.ink800, 0.9)}${houses(w, h * 0.76, s + 2, { lit: 0.4 })}<rect y="${h * 0.76}" width="${w}" height="${h * 0.24}" fill="${C.ink950}"/>${streetLamp(w * 0.8, h * 0.84, 250)}`,
+  palmsuburb: (w, h, s) => `${stars(w, h, 40, s, 0.4)}${houses(w, h * 0.76, s + 2, { lit: 0.45 })}<rect y="${h * 0.76}" width="${w}" height="${h * 0.24}" fill="${C.ink950}"/>${palm(w * 0.1, h * 0.86, 340)}${palm(w * 0.88, h * 0.88, 280, C.ink950, -1)}`,
+  snow: (w, h, s) => `${stars(w, h, 40, s, 0.4)}${ridge(w, h, h * 0.58, 50, s + 1, C.ink800, 0.9)}${houses(w, h * 0.74, s + 2, { lit: 0.35 })}<rect y="${h * 0.74}" width="${w}" height="${h * 0.26}" fill="#cbd5e1" opacity="0.09"/>${snow(w, h, 380, s + 3)}`,
+  forest: (w, h, s) => `${stars(w, h, 90, s, 0.45)}${moon(w * 0.78, h * 0.2, 36)}${ridge(w, h, h * 0.5, 70, s + 1, '#0d1410', 0.95)}${ridge(w, h, h * 0.64, 55, s + 2, '#0a100c', 1, 24)}${ridge(w, h, h * 0.78, 40, s + 3, C.ink950, 1, 16)}`,
+  desert: (w, h, s) => `${stars(w, h, 140, s, 0.55)}${moon(w * 0.2, h * 0.2, 40, '#fde68a')}${ridge(w, h, h * 0.62, 90, s + 1, '#2a1a14', 0.95, 60)}${ridge(w, h, h * 0.76, 40, s + 2, '#1a100c', 1, 30)}`,
+  coast: (w, h, s) => `${stars(w, h, 110, s, 0.5)}${moon(w * 0.7, h * 0.22, 42)}<rect y="${h * 0.56}" width="${w}" height="${h * 0.44}" fill="#0c1424"/>${moonPath(w * 0.7, h * 0.56, h * 0.95, 20, 110)}${waves(w, h * 0.58, 14, s + 1)}<path d="M0 ${h * 0.88} Q ${w * 0.5} ${h * 0.8}, ${w} ${h * 0.9} L${w} ${h} L0 ${h} Z" fill="#2a2a33"/>`,
+  island: (w, h, s) => `${MOTIFS.coast(w, h, s)}${palm(w * 0.12, h * 0.92, 360)}${palm(w * 0.9, h * 0.93, 300, C.ink950, -1)}`,
+  road: (w, h, s) => `${stars(w, h, 80, s, 0.45)}${ridge(w, h, h * 0.5, 60, s + 1, C.ink800, 0.9)}${road(w, h, h * 0.5)}${lightTrails(w, h, h * 0.5, s + 2, [C.crimson, C.goldLight])}`,
+  city: (w, h, s) => `${stars(w, h, 20, s, 0.25)}${towerBlock(w * 0.05, h * 0.3, w * 0.24, h * 0.55, 8, 6, s + 1)}${towerBlock(w * 0.34, h * 0.18, w * 0.3, h * 0.67, 10, 8, s + 2, 0.35)}${towerBlock(w * 0.69, h * 0.36, w * 0.26, h * 0.49, 7, 6, s + 3)}<rect y="${h * 0.85}" width="${w}" height="${h * 0.15}" fill="${C.ink950}"/>`,
+  rain: (w, h, s) => `${towerBlock(w * 0.1, h * 0.3, w * 0.3, h * 0.55, 8, 7, s + 1, 0.35)}${towerBlock(w * 0.56, h * 0.25, w * 0.32, h * 0.6, 9, 7, s + 2, 0.3)}<rect y="${h * 0.85}" width="${w}" height="${h * 0.15}" fill="${C.ink950}"/>${streetLamp(w * 0.47, h * 0.85, 280)}${rainStreaks(w, h, 260, s + 3)}`,
+  court: (w, h, s) => courthouse(w, h, s),
+}
+const ALT = {
+  suburb: 'Illustration of a quiet suburban street at night under a street lamp',
+  palmsuburb: 'Illustration of a row of houses at night framed by palm trees',
+  snow: 'Illustration of houses on a snowy hillside at night',
+  forest: 'Illustration of dark forested hills under a moon',
+  desert: 'Illustration of desert ridges at night under a pale moon',
+  coast: 'Illustration of a moonlit shoreline at night',
+  island: 'Illustration of a moonlit shoreline at night framed by palm trees',
+  road: 'Illustration of an empty highway at night with tail-light trails',
+  city: 'Illustration of city tower blocks at night with lit windows',
+  rain: 'Illustration of a city street in the rain at night under a street lamp',
+  court: 'Illustration of a columned courthouse at night',
+}
+const GLOW = { suburb: C.goldLight, palmsuburb: C.goldLight, snow: '#93c5fd', forest: '#86efac', desert: C.gold, coast: '#e0e7ff', island: '#e0e7ff', road: C.crimson, city: C.goldLight, rain: '#60a5fa', court: C.crimson }
+const GUIDE_COVERS = [
+  ['a-friend-a-murderer-netflix-philip-westh-denmark', 'A FRIEND, A MURDERER', 'road', 101],
+  ['abducted-in-plain-sight-jan-broberg-true-story', 'ABDUCTED IN PLAIN SIGHT', 'forest', 102],
+  ['alex-murdaugh-netflix-documentary-murdaugh-murders', 'THE MURDAUGH MURDERS', 'forest', 103],
+  ['american-nightmare-netflix-denise-huskins-true-story', 'AMERICAN NIGHTMARE', 'coast', 104],
+  ['bad-surgeon-love-under-the-knife-netflix-paolo-macchiarini', 'BAD SURGEON', 'city', 105],
+  ['cecil-hotel-elisa-lam-netflix-what-really-happened', 'THE CECIL HOTEL', 'city', 106],
+  ['chris-watts-american-murder-family-next-door-netflix', 'THE CHRIS WATTS CASE', 'suburb', 107],
+  ['dahmer-netflix-monster-dahmer-tapes-true-story', 'THE DAHMER CASE', 'rain', 108],
+  ['dont-f-with-cats-luka-magnotta-true-story', "DON'T F**K WITH CATS", 'rain', 109],
+  ['evil-influencer-ruby-franke-jodi-hildebrandt-netflix', 'EVIL INFLUENCER', 'desert', 110],
+  ['gabby-petito-american-murder-netflix-documentary', 'THE GABBY PETITO CASE', 'road', 111],
+  ['girl-in-the-picture-netflix-sharon-marshall-true-story', 'GIRL IN THE PICTURE', 'road', 112],
+  ['gone-girls-long-island-serial-killer-netflix-gilgo-beach', 'THE GILGO BEACH CASE', 'coast', 113],
+  ['hatchet-wielding-hitchhiker-caleb-mcgillvary-kai-netflix', 'THE HATCHET HITCHHIKER', 'road', 114],
+  ['idaho-murders-netflix-documentary-college-nightmare-kohberger', 'THE IDAHO MURDERS', 'snow', 115],
+  ['jeffrey-epstein-filthy-rich-netflix-documentary-guide', 'FILTHY RICH', 'island', 116],
+  ['john-wayne-gacy-tapes-netflix-true-story', 'THE GACY TAPES', 'suburb', 117],
+  ['making-a-murderer-steven-avery-where-is-he-now', 'MAKING A MURDERER', 'snow', 118],
+  ['menendez-brothers-netflix-documentary-monsters-parole', 'THE MENENDEZ BROTHERS', 'court', 119],
+  ['michael-jackson-the-verdict-netflix-2005-trial-explained', 'THE 2005 TRIAL', 'court', 120],
+  ['natalia-grace-true-story-curious-case-good-american-family', 'THE NATALIA GRACE CASE', 'suburb', 121],
+  ['should-i-marry-a-murderer-netflix-true-story-tony-parsons', 'SHOULD I MARRY A MURDERER?', 'rain', 122],
+  ['sins-of-our-mother-netflix-lori-vallow-daybell-case', 'SINS OF OUR MOTHER', 'forest', 123],
+  ['ted-bundy-tapes-netflix-conversations-with-a-killer', 'THE BUNDY TAPES', 'road', 124],
+  ['the-jinx-robert-durst-true-story-part-two', 'THE JINX', 'coast', 125],
+  ['the-keepers-sister-cathy-cesnik-case-update', 'THE KEEPERS', 'forest', 126],
+  ['the-perfect-neighbor-netflix-ajike-owens-case', 'THE PERFECT NEIGHBOR', 'palmsuburb', 127],
+  ['the-pharmacist-netflix-dan-schneider-true-story', 'THE PHARMACIST', 'suburb', 128],
+  ['the-predator-of-seville-netflix-manuel-blanco-vela', 'THE PREDATOR OF SEVILLE', 'city', 129],
+  ['the-program-cons-cults-kidnapping-netflix-ivy-ridge', 'THE PROGRAM', 'snow', 130],
+  ['the-puppet-master-netflix-robert-hendy-freegard-true-story', 'THE PUPPET MASTER', 'rain', 131],
+  ['the-staircase-michael-peterson-true-story-owl-theory', 'THE STAIRCASE', 'court', 132],
+  ['tinder-swindler-simon-leviev-where-is-he-now', 'THE TINDER SWINDLER', 'city', 133],
+  ['trials-of-gabriel-fernandez-netflix-case-update', 'GABRIEL FERNANDEZ', 'desert', 134],
+  ['trust-me-the-false-prophet-netflix-samuel-bateman', 'TRUST ME', 'desert', 135],
+  ['unknown-number-high-school-catfish-kendra-licari-true-story', 'UNKNOWN NUMBER', 'snow', 136],
+  ['worst-ex-ever-netflix-true-stories-where-are-they-now', 'WORST EX EVER', 'suburb', 137],
+]
+for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
+  SETS[slug] = {
+    cover: (w, h) => frame(w, h, MOTIFS[m](w, h, seed), { kicker: kicker.replace(/&/g, '&amp;'), glow: { x: 0.5 + ((seed % 5) - 2) * 0.1, y: 0.3, r: 0.55, c: GLOW[m], o: 0.12 } }),
+    alt: ALT[m],
+  }
+}
+
 // ---------- shared section art ----------
 const SHARED = {
   documentary: (w, h) => {
@@ -468,7 +554,7 @@ for (const [slug, set] of Object.entries(SETS)) {
   if (only && !slug.startsWith(only) && only !== 'shared') continue
   if (only === 'shared') break
   await render(page, set.cover(1600, 900), 1600, 900, path.join(OUT, slug, 'cover.jpg'))
-  await render(page, set.scene(1600, 640), 1600, 640, path.join(OUT, slug, 'scene.jpg'))
+  if (set.scene) await render(page, set.scene(1600, 640), 1600, 640, path.join(OUT, slug, 'scene.jpg'))
 }
 if (!only || only === 'shared') {
   await render(page, SHARED.documentary(1600, 520), 1600, 520, path.join(OUT, 'shared', 'documentary.jpg'))

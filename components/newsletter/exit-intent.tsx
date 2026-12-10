@@ -124,7 +124,7 @@ export function ExitIntent() {
                 Before you go — get the best podcasts list
               </h2>
               <p className="text-stone-muted text-sm leading-relaxed">
-                Join our newsletter and get our editors' top 10 true crime podcasts — with ratings,
+                Join our newsletter and get our editors&apos; top 10 true crime podcasts — with ratings,
                 starter episodes, and weekly new reviews.
               </p>
             </div>
@@ -159,7 +159,7 @@ export function ExitIntent() {
               onClick={dismiss}
               className="mt-2 w-full min-h-[44px] text-center text-stone-subtle text-xs hover:text-stone transition-colors"
             >
-              No thanks, I'll find podcasts on my own
+              No thanks, I&apos;ll find podcasts on my own
             </button>
             <p className="text-2xs text-stone-subtle mt-3 text-center leading-snug">
               By subscribing you agree to receive the weekly ListenTrueCrime newsletter. See our{' '}

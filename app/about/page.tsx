@@ -44,7 +44,7 @@ export default function AboutPage() {
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-20">
           <h1 className="heading-display text-4xl sm:text-5xl mb-6">About ListenTrueCrime</h1>
           <p className="text-stone-muted text-xl leading-relaxed">
-            The internet's best destination for discovering, rating, and discussing
+            The internet&apos;s best destination for discovering, rating, and discussing
             true crime podcasts. Built by fans, for fans.
           </p>
         </section>
@@ -58,7 +58,7 @@ export default function AboutPage() {
             </h2>
             <div className="space-y-4 text-stone-muted leading-relaxed">
               <p>
-                There are thousands of true crime podcasts. Most aren't worth your time.
+                There are thousands of true crime podcasts. Most aren&apos;t worth your time.
                 Finding the good ones means wading through inconsistent Apple Podcast ratings,
                 Reddit threads, and algorithmic recommendations that prioritise engagement over quality.
               </p>
@@ -108,7 +108,7 @@ export default function AboutPage() {
             </div>
             <p>
               The <strong className="text-stone">Binge Factor</strong> specifically measures how compulsively listenable a podcast is —
-              whether you find yourself hitting "next episode" immediately. It is also the one score we assign editorially to every podcast.
+              whether you find yourself hitting &quot;next episode&quot; immediately. It is also the one score we assign editorially to every podcast.
             </p>
             <p>
               Reviews are moderated before appearing publicly to keep the community constructive and on-topic.

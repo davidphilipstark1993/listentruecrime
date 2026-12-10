@@ -40,7 +40,7 @@ export function DiscoveryActions({ discovery }: Props) {
     <div className="card p-5">
       <h2 className="text-stone text-sm font-semibold mb-2">Reject this candidate</h2>
       <p className="text-stone-subtle text-xs mb-3">
-        To feature this podcast in an issue, use the Replace action from the relevant newsletter issue's review screen instead.
+        To feature this podcast in an issue, use the Replace action from the relevant newsletter issue&apos;s review screen instead.
       </p>
       <textarea
         value={reason}

@@ -184,7 +184,7 @@ export function WeeklyNewsletterManager() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="heading-display text-2xl mb-1">This Week's Newsletter</h1>
+          <h1 className="heading-display text-2xl mb-1">This Week&apos;s Newsletter</h1>
           <p className="text-stone-subtle text-sm">
             Issue #{newsletter.issue_number} · Sending {new Date(newsletter.publication_date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
@@ -252,7 +252,7 @@ export function WeeklyNewsletterManager() {
               </div>
               {s.possibleDbMatch && (
                 <p className="text-2xs text-amber-400 flex items-center gap-1 mb-1">
-                  <AlertTriangle size={11} /> Possible match in LTC database: "{s.possibleDbMatch.name}"
+                  <AlertTriangle size={11} /> Possible match in LTC database: &quot;{s.possibleDbMatch.name}&quot;
                 </p>
               )}
               {s.recommendation && <p className="text-stone-subtle text-xs line-clamp-2 mb-1">{s.recommendation}</p>}
@@ -280,7 +280,7 @@ export function WeeklyNewsletterManager() {
           </div>
         ))}
         {submissions.length === 0 && (
-          <p className="text-stone-subtle text-sm text-center py-12">No podcasts added yet — click "Add Podcast" to start this week's list.</p>
+          <p className="text-stone-subtle text-sm text-center py-12">No podcasts added yet — click &quot;Add Podcast&quot; to start this week&apos;s list.</p>
         )}
       </div>
 

@@ -193,7 +193,7 @@ export default async function CategoryPage({ params }: Props) {
           ) : (
             <div className="text-center py-24">
               <p className="text-stone-muted text-lg mb-2">No podcasts yet in this category</p>
-              <p className="text-stone-subtle text-sm">Check back soon — we're adding more every week.</p>
+              <p className="text-stone-subtle text-sm">Check back soon — we&apos;re adding more every week.</p>
             </div>
           )}
         </section>

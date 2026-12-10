@@ -149,26 +149,27 @@ Other fixes in batch 3:
 
 ## Remaining backlog
 
-Priority 2: complete (see batch 2).
-
 Priority 2 and Priority 3: complete (see batches 2 and 3).
 
-Open items for editorial review:
+Resolved 10 Dec 2026 (batch 4):
 
-- `murdaugh-murders` is a thin database row (no platforms, no host) that
-  looks like a duplicate of `murdaugh-murders-podcast` (Mandy Matney and Liz
-  Farrell). Nothing on the site links to it. It has been left published
-  because unpublishing would 404 a live URL; decide whether to merge it and
-  redirect.
-- Cover art: the documentary guides have no `image`; add sets to
-  `scripts/blog-art/generate.mjs`.
+- `murdaugh-murders` (thin duplicate row) unpublished by migration 038;
+  `/podcasts/murdaugh-murders` 301s to `/podcasts/murdaugh-murders-podcast`
+  (next.config.js).
+- Cover art: all 37 documentary guides now have an original cover
+  (`GUIDE_COVERS` in `scripts/blog-art/generate.mjs`, one setting motif per
+  guide, no likenesses), plus `image`/`imageAlt` frontmatter.
+- `npm run lint` is clean: the 64 `react/no-unescaped-entities` errors were
+  fixed with HTML entities (no visible change).
+
+Still open:
+
 - *Worst Ex Ever* season 2, "Ride or Die" (Scott Freeman / Karen Kummerer):
-  no verifiable court outcome found; the guide says so. Revisit.
+  re-searched 10 Dec 2026, still no verifiable court outcome; the guide says
+  so. Revisit at the next quarterly refresh.
 - *The Predator of Seville*: Manuel Blanco Vela's Supreme Court appeal is
   pending; reports give his total sentence as 8.5 or 9 years. Update when the
   ruling is published.
-- `npm run lint` reports 64 pre-existing `react/no-unescaped-entities` errors
-  in 17 `.tsx` files (identical on `main`; `next build` does not fail on them).
 
 ## Measurement framework
 

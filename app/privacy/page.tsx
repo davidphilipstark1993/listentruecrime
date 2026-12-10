@@ -66,12 +66,12 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong className="text-stone">Account sign-in</strong> — if you sign in to rate or review podcasts, we
-                  collect your email address (for passwordless "magic link" sign-in) or, if you choose "Continue with
-                  Google", the name, email address, and profile picture Google shares with us.
+                  collect your email address (for passwordless &quot;magic link&quot; sign-in) or, if you choose &quot;Continue with
+                  Google&quot;, the name, email address, and profile picture Google shares with us.
                 </li>
                 <li>
                   <strong className="text-stone">Ratings, reviews, and favourites</strong> — content you submit, linked to
-                  your account if you're signed in. If you rate a podcast without signing in, your rating is stored only
+                  your account if you&apos;re signed in. If you rate a podcast without signing in, your rating is stored only
                   in your browser (local storage) and is not sent to us or linked to you personally.
                 </li>
                 <li>
@@ -98,8 +98,8 @@ export default function PrivacyPage() {
               <h2 className="heading-section text-xl text-stone mb-3">Why we collect it, and our lawful basis</h2>
               <ul className="space-y-3 list-disc pl-5">
                 <li><strong className="text-stone">Newsletter emails</strong> — with your consent (UK GDPR Art. 6(1)(a)), which you give explicitly when you submit a sign-up form. You can withdraw this consent at any time.</li>
-                <li><strong className="text-stone">Account, ratings, and reviews</strong> — to provide the functionality you've asked for (Art. 6(1)(b), necessary to perform our end of that relationship).</li>
-                <li><strong className="text-stone">Analytics</strong> — our legitimate interest in understanding how the site is used and improving it (Art. 6(1)(f)), balanced against your privacy — see "Cookies" below for how to opt out.</li>
+                <li><strong className="text-stone">Account, ratings, and reviews</strong> — to provide the functionality you&apos;ve asked for (Art. 6(1)(b), necessary to perform our end of that relationship).</li>
+                <li><strong className="text-stone">Analytics</strong> — our legitimate interest in understanding how the site is used and improving it (Art. 6(1)(f)), balanced against your privacy — see &quot;Cookies&quot; below for how to opt out.</li>
               </ul>
             </section>
 
@@ -108,14 +108,14 @@ export default function PrivacyPage() {
               <p>We use:</p>
               <ul className="space-y-2 list-disc pl-5 mt-3">
                 <li><strong className="text-stone">Essential cookies</strong> set by Supabase to keep you signed in.</li>
-                <li><strong className="text-stone">Analytics cookies</strong> set by Google Analytics to measure site usage. You can opt out using your browser's cookie settings or an extension such as Google's Analytics opt-out add-on.</li>
-                <li><strong className="text-stone">Local storage (not a cookie, stays on your device)</strong> for a couple of small preferences: whether you've dismissed the "before you go" pop-up, and, if you rate a podcast without signing in, that rating.</li>
+                <li><strong className="text-stone">Analytics cookies</strong> set by Google Analytics to measure site usage. You can opt out using your browser&apos;s cookie settings or an extension such as Google&apos;s Analytics opt-out add-on.</li>
+                <li><strong className="text-stone">Local storage (not a cookie, stays on your device)</strong> for a couple of small preferences: whether you&apos;ve dismissed the &quot;before you go&quot; pop-up, and, if you rate a podcast without signing in, that rating.</li>
               </ul>
             </section>
 
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">Who we share data with</h2>
-              <p>We don't sell your personal data. We use the following processors to run the site:</p>
+              <p>We don&apos;t sell your personal data. We use the following processors to run the site:</p>
               <ul className="space-y-2 list-disc pl-5 mt-3">
                 <li><strong className="text-stone">Supabase</strong> — our database and authentication provider, which stores your account, ratings, and newsletter subscriber records.</li>
                 <li><strong className="text-stone">SendGrid (Twilio)</strong> — sends our newsletter and account emails.</li>
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
                 <li><strong className="text-stone">Vercel</strong> — hosts the website itself.</li>
               </ul>
               <p className="mt-3">
-                Some of these providers may process data outside the UK/EEA. [CONFIRM: confirm each provider's data
+                Some of these providers may process data outside the UK/EEA. [CONFIRM: confirm each provider&apos;s data
                 region and, if outside the UK/EEA, the safeguard relied on — e.g. UK IDTA or SCCs.]
               </p>
             </section>
@@ -132,7 +132,7 @@ export default function PrivacyPage() {
               <h2 className="heading-section text-xl text-stone mb-3">How long we keep your data</h2>
               <p>
                 We keep newsletter subscriber records for as long as you remain subscribed. Newsletter signups use double opt-in, and we keep a record of when and how you consented (timestamp, the wording shown, and a hashed copy of your IP address). We keep account data for as
-                long as your account is active. If you unsubscribe or ask us to delete your data, we'll remove or
+                long as your account is active. If you unsubscribe or ask us to delete your data, we&apos;ll remove or
                 anonymise it within a reasonable time, except where we need to keep limited records to comply with a
                 legal obligation.
               </p>
@@ -150,7 +150,7 @@ export default function PrivacyPage() {
                 <li>Restrict or object to certain processing</li>
                 <li>Receive your data in a portable format</li>
                 <li>Withdraw consent at any time (for the newsletter, use the unsubscribe link in any email, or contact us)</li>
-                <li>Complain to the UK Information Commissioner's Office (ico.org.uk) if you think we've mishandled your data</li>
+                <li>Complain to the UK Information Commissioner&apos;s Office (ico.org.uk) if you think we&apos;ve mishandled your data</li>
               </ul>
               <p className="mt-3">
                 To exercise any of these rights, contact <strong className="text-stone">[CONFIRM: privacy contact email]</strong> or
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">Children</h2>
-              <p>ListenTrueCrime is not directed at children, and we don't knowingly collect data from anyone under 13.</p>
+              <p>ListenTrueCrime is not directed at children, and we don&apos;t knowingly collect data from anyone under 13.</p>
             </section>
 
             <section>

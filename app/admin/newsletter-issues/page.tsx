@@ -64,7 +64,7 @@ export default async function AdminNewsletterIssuesPage() {
             {newsletters.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-12 text-center text-stone-subtle text-sm">
-                  No newsletter issues yet — the weekly automation hasn't run.
+                  No newsletter issues yet — the weekly automation hasn&apos;t run.
                 </td>
               </tr>
             )}
