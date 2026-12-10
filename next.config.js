@@ -67,6 +67,10 @@ const nextConfig = {
       { source: '/podcasts/unsolved-murders-parcast', destination: '/podcasts/unsolved-murders-true-crime-stories', permanent: true },
       // Thin duplicate listing unpublished in migration 038 (10 Dec 2026).
       { source: '/podcasts/murdaugh-murders', destination: '/podcasts/murdaugh-murders-podcast', permanent: true },
+      // Rows that were not podcasts, unpublished in migration 041 (10 Dec 2026).
+      { source: '/podcasts/night-stalker-the-hunt-for-a-serial-killer', destination: '/blog/night-stalker-netflix-richard-ramirez-true-story', permanent: true },
+      { source: '/podcasts/missing-the-laci-peterson-story', destination: '/blog/american-murder-laci-peterson-netflix-scott-peterson-appeal', permanent: true },
+      { source: '/podcasts/the-laci-peterson-podcast', destination: '/blog/american-murder-laci-peterson-netflix-scott-peterson-appeal', permanent: true },
       // Overlap cleanup, 15 Nov 2026: each /best list competed with a hand-written
       // guide for the same searches (GSC 18 Aug - 13 Nov 2026, all on page 5-6).
       { source: '/best/investigative', destination: '/blog/best-investigative-journalism-podcasts', permanent: true },

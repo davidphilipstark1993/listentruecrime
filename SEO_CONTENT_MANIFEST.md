@@ -163,6 +163,12 @@ from any guide): `night-stalker-the-hunt-for-a-serial-killer` and
 `the-clearing` has a description that does not match the Gimlet series of that
 name; `the-laci-peterson-podcast` could not be matched to a verifiable show.
 
+Resolved the same day (migration 041): the three non-podcast or unverifiable
+rows were unpublished and their URLs 301 to the Night Stalker and Laci
+Peterson guides; `the-clearing` is the real Gimlet / Pineapple Street series,
+so it stays published with its description corrected. The California and
+serial killer books guides no longer link to the removed rows.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
