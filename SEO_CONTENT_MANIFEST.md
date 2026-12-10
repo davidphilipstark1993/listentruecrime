@@ -90,6 +90,43 @@ Notes:
   `best-fraud-scam-podcasts` referenced a `bad-blood` podcast slug that does
   not exist in the database — removed from `relatedPodcasts`.
 
+## Batch 3 — Priority 3 audit and new guides (10 Dec 2026)
+
+Audit before writing: Worst Ex Ever, The Predator of Seville and A Friend, a
+Murderer had no existing page anywhere in the repository, so each got a new
+guide. The other ten titles already had substantial guides (1,000–6,500
+words, most dated November 2026), so they were refreshed in place and their
+URLs kept.
+
+New guides:
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/worst-ex-ever-netflix-true-stories-where-are-they-now | worst ex ever netflix true stories | Domestic abuse / courtroom |
+| /blog/the-predator-of-seville-netflix-manuel-blanco-vela | predator of seville netflix true story | Spain |
+| /blog/a-friend-a-murderer-netflix-philip-westh-denmark | a friend a murderer netflix true story | Cold cases / missing persons |
+
+Refreshed in place:
+
+| Page | What changed |
+|---|---|
+| lucy-letby-latest-news-2026 | Dec 2026 update: CCRC-directed Met Police inquiries; Thirlwall report published 15 Sep 2026; experts' withdrawal; "what next" rewritten; Sources added |
+| lucy-letby-timeline | Thirlwall publication and Dec 2026 status |
+| the-investigation-of-lucy-letby-netflix-documentary | Timeline and status table updated; Sources added |
+| madeleine-mccann-latest-news-2026 | Dec 2026 status, with the Nov 2026 cellmate claim labelled as an unverified allegation; Sources added |
+| natalee-holloway-case-netflix-documentary-podcasts | Removed unverified director credits; Sources added |
+| elizabeth-smart-kidnapped-netflix-documentary-podcasts | Sources added; links to Abducted in Plain Sight |
+| moriah-wilson-case-netflix-documentary-podcasts | Sources added; links to Worst Ex Ever |
+| the-crash-…, taylor-parker-… (Maternal Instinct), pamela-smart-…, karen-read-… | Sources sections consolidating existing inline citations; statuses checked against latest reporting (all already current) |
+
+Other fixes in batch 3:
+
+- Migration 037 (applied to production) imported the two podcasts the Gilgo
+  Beach and Chris Watts case pages recommended but which were missing from the
+  database (every other case-page slug was checked and present).
+- The Gilgo Beach guide now recommends *Monster: Hunting the Long Island
+  Serial Killer*.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
@@ -114,22 +151,24 @@ Notes:
 
 Priority 2: complete (see batch 2).
 
-Priority 3 (audit and refresh existing pages): Worst Ex Ever, The Predator of
-Seville, A Friend, a Murderer, The Crash, Maternal Instinct, Elizabeth Smart,
-Lucy Letby, Madeleine McCann, Moriah Wilson, Pamela Smart, Natalee Holloway,
-Karen Read.
+Priority 2 and Priority 3: complete (see batches 2 and 3).
 
-QA follow-ups found during batch 1:
+Open items for editorial review:
 
-- `natalee-holloway-case-netflix-documentary-podcasts` credits Dani Sloane as
-  director of *The Menendez Brothers*; Netflix's 2024 documentary was directed
-  by Alejandro Hartmann. Verify and correct.
-- Case data references podcast slugs not in the database: e.g.
-  `watts-up-chris-watts-family-murder` on the Chris Watts case page. Import or
-  replace.
-- `murdaugh-murders` and `murdaugh-murders-podcast` look like duplicate rows.
-- Cover art: the batch-1 guides have no `image`; add sets to
+- `murdaugh-murders` is a thin database row (no platforms, no host) that
+  looks like a duplicate of `murdaugh-murders-podcast` (Mandy Matney and Liz
+  Farrell). Nothing on the site links to it. It has been left published
+  because unpublishing would 404 a live URL; decide whether to merge it and
+  redirect.
+- Cover art: the documentary guides have no `image`; add sets to
   `scripts/blog-art/generate.mjs`.
+- *Worst Ex Ever* season 2, "Ride or Die" (Scott Freeman / Karen Kummerer):
+  no verifiable court outcome found; the guide says so. Revisit.
+- *The Predator of Seville*: Manuel Blanco Vela's Supreme Court appeal is
+  pending; reports give his total sentence as 8.5 or 9 years. Update when the
+  ruling is published.
+- `npm run lint` reports 64 pre-existing `react/no-unescaped-entities` errors
+  in 17 `.tsx` files (identical on `main`; `next build` does not fail on them).
 
 ## Measurement framework
 
