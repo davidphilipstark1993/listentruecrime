@@ -48,6 +48,48 @@ Already covered before batch 1 (not duplicated): JonBenét Ramsey
 (`murder-of-jonbenet-ramsey-netflix-series-true-story`), Rachel Nickell
 (`rachel-nickell-murder-netflix-documentary-podcasts`).
 
+## Batch 2 — Priority 2 guides (published 10 Dec 2026)
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/making-a-murderer-steven-avery-where-is-he-now | making a murderer where is steven avery now | Wrongful conviction |
+| /blog/dahmer-netflix-monster-dahmer-tapes-true-story | dahmer netflix true story | Serial killers |
+| /blog/ted-bundy-tapes-netflix-conversations-with-a-killer | conversations with a killer ted bundy tapes | Serial killers |
+| /blog/john-wayne-gacy-tapes-netflix-true-story | john wayne gacy tapes netflix | Serial killers |
+| /blog/the-staircase-michael-peterson-true-story-owl-theory | the staircase true story / owl theory | Courtroom |
+| /blog/the-keepers-sister-cathy-cesnik-case-update | the keepers netflix update | Unsolved murders |
+| /blog/tinder-swindler-simon-leviev-where-is-he-now | tinder swindler where is he now | Fraud |
+| /blog/dont-f-with-cats-luka-magnotta-true-story | don't f with cats true story | Cyberstalking |
+| /blog/cecil-hotel-elisa-lam-netflix-what-really-happened | elisa lam cecil hotel what happened | Unsolved |
+| /blog/the-jinx-robert-durst-true-story-part-two | the jinx robert durst true story | Courtroom (HBO) |
+| /blog/hatchet-wielding-hitchhiker-caleb-mcgillvary-kai-netflix | hatchet wielding hitchhiker true story | Courtroom |
+| /blog/girl-in-the-picture-netflix-sharon-marshall-true-story | girl in the picture true story | Missing persons |
+| /blog/trials-of-gabriel-fernandez-netflix-case-update | trials of gabriel fernandez update | Courtroom |
+| /blog/abducted-in-plain-sight-jan-broberg-true-story | abducted in plain sight true story | Missing persons |
+| /blog/gone-girls-long-island-serial-killer-netflix-gilgo-beach | gone girls netflix / gilgo beach update | Cold cases |
+| /blog/sins-of-our-mother-netflix-lori-vallow-daybell-case | sins of our mother netflix / lori vallow | Cults / Courtroom |
+| /blog/natalia-grace-true-story-curious-case-good-american-family | natalia grace true story | Courtroom (beyond Netflix) |
+| /blog/the-program-cons-cults-kidnapping-netflix-ivy-ridge | the program netflix ivy ridge | Cults |
+| /blog/bad-surgeon-love-under-the-knife-netflix-paolo-macchiarini | bad surgeon netflix true story | Fraud / medical |
+| /blog/the-puppet-master-netflix-robert-hendy-freegard-true-story | puppet master netflix hendy-freegard | Fraud / UK cases |
+| /blog/the-pharmacist-netflix-dan-schneider-true-story | the pharmacist netflix true story | Medical / opioid crisis |
+
+Notes:
+
+- "Dan Schneider – The Pharmacist" in the brief is one subject: the Louisiana
+  pharmacist in Netflix's *The Pharmacist*, not the former Nickelodeon
+  producer. The guide says so explicitly to avoid confusion.
+- Natalia Grace is not a Netflix title (ID/Max docuseries and Hulu drama); it
+  sits in the hub's "Beyond Netflix" collection.
+- Incoming links added from: best serial killer, cult, fraud, medical crime,
+  British, missing persons, courtroom and cold case podcast guides, plus
+  North Carolina and New York case roundups.
+- Fixed while linking: `best-missing-persons-podcasts` listed "Over My Dead
+  Body: Miracle Man", but *Miracle Man* is season 3 of *Dr. Death* (about
+  Paolo Macchiarini) and not a missing-persons case — section removed.
+  `best-fraud-scam-podcasts` referenced a `bad-blood` podcast slug that does
+  not exist in the database — removed from `relatedPodcasts`.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
@@ -70,12 +112,7 @@ Already covered before batch 1 (not duplicated): JonBenét Ramsey
 
 ## Remaining backlog
 
-Priority 2 (no guide yet): Making a Murderer, Dahmer, Ted Bundy, John Wayne
-Gacy, The Staircase, The Keepers, The Tinder Swindler, Don't F**k with Cats,
-Crime Scene: The Vanishing at the Cecil Hotel, Girl in the Picture, The Jinx,
-Natalia Grace, Abducted in Plain Sight, The Trials of Gabriel Fernandez, Lori
-Vallow, Gilgo Beach, The Program, Bad Surgeon, The Puppet Master, The Hatchet
-Wielding Hitchhiker, The Pharmacist.
+Priority 2: complete (see batch 2).
 
 Priority 3 (audit and refresh existing pages): Worst Ex Ever, The Predator of
 Seville, A Friend, a Murderer, The Crash, Maternal Instinct, Elizabeth Smart,
