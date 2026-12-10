@@ -5,6 +5,8 @@ import toast from 'react-hot-toast'
 import { Plus, X } from 'lucide-react'
 import {
   AFFILIATE_CATEGORIES,
+  AFFILIATE_MARKETPLACES,
+  AFFILIATE_MARKETPLACE_LABELS,
   AFFILIATE_PAGE_TYPES,
   AFFILIATE_PROVIDER_IDS,
   AFFILIATE_PROVIDERS,
@@ -13,9 +15,20 @@ import {
   affiliateUrlWarning,
   getAffiliateProvider,
   validateAffiliateUrl,
+  validateMarketplaceUrl,
+  type AffiliateMarketplace,
   type AffiliatePageType,
 } from '@/lib/affiliates/providers'
-import type { AffiliatePlacement, AffiliateProduct, AffiliateProductClickStats } from '@/lib/types/database'
+import type { AffiliatePlacement, AffiliateProduct, AffiliateProductClickStats, AffiliateProductLink } from '@/lib/types/database'
+
+type AvailabilityStatus = 'unverified' | 'available' | 'unavailable' | 'discontinued'
+
+const AVAILABILITY_LABELS: Record<AvailabilityStatus, string> = {
+  unverified: 'Unverified',
+  available: 'Available',
+  unavailable: 'Unavailable',
+  discontinued: 'Discontinued',
+}
 
 type FormState = {
   slug: string
@@ -31,12 +44,14 @@ type FormState = {
   active: boolean
   disclosure_required: boolean
   admin_notes: string
+  is_featured: boolean
+  availability_status: AvailabilityStatus
 }
 
 const EMPTY: FormState = {
   slug: '', provider: 'amazon', title: '', creator: '', description: '', destination_url: '',
   affiliate_url: '', link_text: '', image_url: '', category: 'book', active: false,
-  disclosure_required: true, admin_notes: '',
+  disclosure_required: true, admin_notes: '', is_featured: false, availability_status: 'unverified',
 }
 
 function toForm(p: AffiliateProduct): FormState {
@@ -46,6 +61,10 @@ function toForm(p: AffiliateProduct): FormState {
     affiliate_url: p.affiliate_url ?? '', link_text: p.link_text ?? '', image_url: p.image_url ?? '',
     category: p.category ?? '', active: p.active, disclosure_required: p.disclosure_required,
     admin_notes: p.admin_notes ?? '',
+    // Coerced: the columns arrive with migration 039; until then the
+    // API returns no value and the form falls back to the defaults.
+    is_featured: p.is_featured ?? false,
+    availability_status: p.availability_status ?? 'unverified',
   }
 }
 
@@ -63,11 +82,19 @@ interface Props {
   stats: AffiliateProductClickStats[]
   /** Product slug → article slugs that reference it inline in their MDX. */
   inlineUsage: Record<string, string[]>
+  /** Per-marketplace links (migration 039); empty until the migration is applied. */
+  links: AffiliateProductLink[]
 }
 
-export function AffiliateManager({ products, placements, stats, inlineUsage }: Props) {
+export function AffiliateManager({ products, placements, stats, inlineUsage, links }: Props) {
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const statsById = new Map(stats.map(s => [s.product_id, s]))
+  const linksByProduct = new Map<string, AffiliateProductLink[]>()
+  for (const link of links) {
+    const list = linksByProduct.get(link.product_id) ?? []
+    list.push(link)
+    linksByProduct.set(link.product_id, list)
+  }
 
   return (
     <div>
@@ -109,6 +136,7 @@ export function AffiliateManager({ products, placements, stats, inlineUsage }: P
                   key={p.id}
                   product={p}
                   placements={productPlacements}
+                  links={linksByProduct.get(p.id) ?? []}
                   inlineArticles={inlineUsage[p.slug] ?? []}
                   audiobookOf={isAudiobook ? {
                     book: book ?? null,
@@ -144,9 +172,10 @@ interface AudiobookOf {
   inlineArticles: string[]
 }
 
-function ProductRow({ product, placements, inlineArticles, audiobookOf, live, clicks30, clicksAll, open, onToggle }: {
+function ProductRow({ product, placements, links, inlineArticles, audiobookOf, live, clicks30, clicksAll, open, onToggle }: {
   product: AffiliateProduct
   placements: AffiliatePlacement[]
+  links: AffiliateProductLink[]
   inlineArticles: string[]
   audiobookOf: AudiobookOf | null
   live: boolean
@@ -157,17 +186,37 @@ function ProductRow({ product, placements, inlineArticles, audiobookOf, live, cl
 }) {
   const status = live ? 'Live' : !product.affiliate_url ? 'Awaiting URL' : 'Off'
   const statusClass = live ? 'bg-emerald-900/40 text-emerald-400' : !product.affiliate_url ? 'bg-amber-900/40 text-amber-400' : 'bg-white/5 text-stone-subtle'
+  const availability = product.availability_status ?? 'unverified'
+  const availabilityClass =
+    availability === 'available'
+      ? 'bg-emerald-900/40 text-emerald-400'
+      : availability === 'unavailable'
+        ? 'bg-amber-900/40 text-amber-400'
+        : availability === 'discontinued'
+          ? 'bg-white/5 text-stone-subtle line-through'
+          : 'bg-white/5 text-stone-subtle'
   const nothingPlaced = placements.length === 0 && inlineArticles.length === 0 && !audiobookOf
 
   return (
     <>
       <tr className="hover:bg-white/[0.02] transition-colors align-top">
         <td className="px-4 py-3">
-          <p className="text-stone text-sm">{product.title}{product.creator && <span className="text-stone-subtle"> — {product.creator}</span>}</p>
+          <p className="text-stone text-sm">
+            {product.title}{product.creator && <span className="text-stone-subtle"> — {product.creator}</span>}
+            {(product.is_featured ?? false) && <span className="ml-2 text-2xs font-semibold uppercase tracking-widest text-crimson">★ Featured</span>}
+          </p>
           <p className="text-stone-subtle text-xs font-mono">{product.slug}</p>
+          {product.last_verified_at && (
+            <p className="text-stone-subtle text-2xs mt-0.5">
+              Checked {new Date(product.last_verified_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </p>
+          )}
         </td>
         <td className="px-4 py-3 text-stone-muted text-xs">{getAffiliateProvider(product.provider)?.name ?? product.provider}</td>
-        <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${statusClass}`}>{status}</span></td>
+        <td className="px-4 py-3">
+          <span className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${statusClass}`}>{status}</span>{' '}
+          <span className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${availabilityClass}`}>{AVAILABILITY_LABELS[availability]}</span>
+        </td>
         <td className="px-4 py-3 text-xs text-stone-muted">
           {nothingPlaced && <span className="text-stone-subtle">None</span>}
           {audiobookOf && <AudiobookPages audiobook={product} live={live} of={audiobookOf} />}
@@ -191,6 +240,8 @@ function ProductRow({ product, placements, inlineArticles, audiobookOf, live, cl
         <tr>
           <td colSpan={6} className="px-4 pb-6 pt-2 bg-white/[0.01]">
             <ProductForm product={product} onDone={onToggle} />
+            <MarketplaceLinksEditor productId={product.id} links={links} />
+            <VerifyLink productId={product.id} />
             {audiobookOf ? (
               <p className="mt-8 pt-6 border-t border-white/[0.06] text-2xs text-stone-subtle max-w-2xl">
                 This is an audiobook edition, so it isn&apos;t placed on pages itself: it appears as “Prefer to listen?
@@ -361,6 +412,19 @@ function ProductForm({ product, onDone }: { product?: AffiliateProduct; onDone: 
           <input type="checkbox" checked={form.disclosure_required} onChange={e => set('disclosure_required', e.target.checked)} />
           Show affiliate disclosure
         </label>
+        <label className="flex items-center gap-2 text-sm text-stone-muted">
+          <input type="checkbox" checked={form.is_featured} onChange={e => set('is_featured', e.target.checked)} />
+          Featured product (shown in the bookshop and featured lists)
+        </label>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Field label="Availability (confirm by hand after checking the link)" hint="Set this yourself after the link check — a 200 response doesn't prove the right product is on the other end.">
+          <select className="input-base" value={form.availability_status} onChange={e => set('availability_status', e.target.value as AvailabilityStatus)}>
+            {(Object.keys(AVAILABILITY_LABELS) as AvailabilityStatus[]).map(s => (
+              <option key={s} value={s}>{AVAILABILITY_LABELS[s]}</option>
+            ))}
+          </select>
+        </Field>
       </div>
       {errors.active && <p className="text-2xs text-crimson">{errors.active}</p>}
 
@@ -370,6 +434,172 @@ function ProductForm({ product, onDone }: { product?: AffiliateProduct; onDone: 
         {product && <button type="button" onClick={remove} className="ml-auto text-xs text-stone-subtle hover:text-crimson">Delete product</button>}
       </div>
     </form>
+  )
+}
+
+/** Per-marketplace Associates links (migration 039). The default affiliate URL stays the UK link; these add US/CA/AU/IE. */
+function MarketplaceLinksEditor({ productId, links }: { productId: string; links: AffiliateProductLink[] }) {
+  const router = useRouter()
+  const [marketplace, setMarketplace] = useState<AffiliateMarketplace>('us')
+  const [url, setUrl] = useState('')
+  const [trackingId, setTrackingId] = useState('')
+  const [isDefault, setIsDefault] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const used = new Set(links.map(l => l.marketplace))
+  const urlError = url ? validateMarketplaceUrl(marketplace, url.trim()) : null
+  const urlWarning = url && !urlError ? affiliateUrlWarning('amazon', url.trim()) : null
+  const derivedTag = (() => {
+    try {
+      return new URL(url).searchParams.get('tag')
+    } catch {
+      return null
+    }
+  })()
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const res = await fetch(`/api/admin/affiliates/${productId}/links`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ marketplace, affiliate_url: url.trim(), tracking_id: trackingId.trim() || null, is_default: isDefault }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Could not add link')
+      setUrl('')
+      setTrackingId('')
+      setIsDefault(false)
+      toast.success('Marketplace link added')
+      router.refresh()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not add link')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function removeLink(linkId: string) {
+    const res = await fetch(`/api/admin/affiliates/${productId}/links?link=${linkId}`, { method: 'DELETE' })
+    if (!res.ok) return toast.error('Could not remove link')
+    toast.success('Link removed')
+    router.refresh()
+  }
+
+  return (
+    <div className="mt-8 pt-6 border-t border-white/[0.06]">
+      <h3 className="text-sm font-medium text-stone mb-1">Marketplace links</h3>
+      <p className="text-2xs text-stone-subtle mb-3">
+        One Associates link per marketplace. Visitors are served their marketplace&apos;s link when one exists, otherwise
+        the UK link above. Tracking IDs come from Associates Central — paste the link as given and the tag is picked up
+        automatically. Only the UK has a tracking ID today (<code className="text-crimson">stark03a-21</code>); the US and
+        AU accounts still need creating — see AFFILIATES.md.
+      </p>
+      <ul className="space-y-1.5 mb-4">
+        {links.map(l => (
+          <li key={l.id} className="flex flex-wrap items-center gap-2 text-xs text-stone-muted">
+            <span className="text-stone">{AFFILIATE_MARKETPLACE_LABELS[l.marketplace] ?? l.marketplace}</span>
+            <span className="font-mono text-stone-subtle truncate max-w-[46ch]" title={l.affiliate_url}>{l.affiliate_url}</span>
+            <span className="font-mono text-stone-subtle">{l.tracking_id}</span>
+            {l.is_default && <span className="text-2xs px-2 py-0.5 rounded-full bg-white/5 text-stone-subtle">Default</span>}
+            {affiliateUrlWarning('amazon', l.affiliate_url) && <span className="text-amber-400">No tracking tag — earns nothing</span>}
+            <button type="button" onClick={() => removeLink(l.id)} aria-label={`Remove ${l.marketplace} link`} className="text-stone-subtle hover:text-crimson">
+              <X size={13} />
+            </button>
+          </li>
+        ))}
+        {links.length === 0 && <li className="text-xs text-stone-subtle">No marketplace links yet — the UK link above is used for every visitor.</li>}
+      </ul>
+      <form onSubmit={add} className="flex flex-wrap gap-2 items-end">
+        <label className="block">
+          <span className="sr-only">Marketplace</span>
+          <select className="input-base !w-auto" value={marketplace} onChange={e => setMarketplace(e.target.value as AffiliateMarketplace)}>
+            {AFFILIATE_MARKETPLACES.map(m => (
+              <option key={m.value} value={m.value} disabled={used.has(m.value)}>
+                {m.label}{used.has(m.value) ? ' (already added)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block flex-1 min-w-[220px]">
+          <span className="sr-only">Affiliate URL</span>
+          <input className="input-base font-mono text-xs" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://www.amazon.com/dp/…?tag=…" spellCheck={false} required />
+        </label>
+        <label className="block">
+          <span className="sr-only">Tracking ID</span>
+          <input
+            className="input-base font-mono text-xs"
+            value={trackingId}
+            onChange={e => setTrackingId(e.target.value)}
+            placeholder={derivedTag ? `tag: ${derivedTag}` : 'Tracking ID (from tag=)'}
+            spellCheck={false}
+          />
+        </label>
+        <label className="flex items-center gap-2 text-xs text-stone-muted">
+          <input type="checkbox" checked={isDefault} onChange={e => setIsDefault(e.target.checked)} />
+          Default
+        </label>
+        <button type="submit" disabled={busy || Boolean(urlError)} className="btn-outline">Add link</button>
+      </form>
+      {urlError && <p className="text-2xs text-crimson mt-2">{urlError}</p>}
+      {urlWarning && <p className="text-2xs text-amber-400 mt-2">{urlWarning}</p>}
+    </div>
+  )
+}
+
+/** Manual availability check: one HEAD request per link, no body read (no scraping). Availability itself is confirmed by hand in the form above. */
+function VerifyLink({ productId }: { productId: string }) {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+  const [results, setResults] = useState<{ marketplace: string; http_status: number | null; available: boolean; note: string | null }[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  async function verify() {
+    setBusy(true)
+    setError(null)
+    setResults(null)
+    try {
+      const res = await fetch(`/api/admin/affiliates/${productId}/verify`, { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Check failed')
+      setResults(data.results)
+      toast.success('Link check recorded')
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Check failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mt-8 pt-6 border-t border-white/[0.06]">
+      <h3 className="text-sm font-medium text-stone mb-1">Verify links</h3>
+      <p className="text-2xs text-stone-subtle mb-3">
+        Sends one HEAD request to each link and records the status. It only proves the link answers — check the product
+        is the right one yourself, then set Availability in the form above. Nothing is scraped.
+      </p>
+      <button type="button" onClick={verify} disabled={busy} className="btn-outline">{busy ? 'Checking…' : 'Check links now'}</button>
+      {error && <p className="text-2xs text-crimson mt-2">{error}</p>}
+      {results && (
+        <ul className="space-y-1 mt-3 text-xs">
+          {results.map(r => (
+            <li key={r.marketplace} className="text-stone-muted">
+              {AFFILIATE_MARKETPLACE_LABELS[r.marketplace] ?? r.marketplace}:{' '}
+              {r.http_status === null ? (
+                <span className="text-amber-400">no response{r.note ? ` — ${r.note}` : ''}</span>
+              ) : r.available ? (
+                <span className="text-emerald-400">HTTP {r.http_status}</span>
+              ) : (
+                <span className="text-amber-400">HTTP {r.http_status}</span>
+              )}
+              {r.note && r.http_status !== null && <span className="text-stone-subtle"> — {r.note}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 

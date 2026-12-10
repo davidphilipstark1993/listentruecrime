@@ -49,6 +49,14 @@ export interface BlogPost {
   podcasts?: BlogPodcast[]
   /** What the screen title is, shown as a badge on cards, e.g. "Netflix documentary" or "Netflix drama". */
   screen?: string
+  /**
+   * Wholly/mostly affiliate page (e.g. a buying guide): the article's
+   * purpose is recommending products with affiliate links. Shows an
+   * "Ad" label next to the title (ASA/CAP) on top of the Amazon
+   * disclosure. Mixed editorial pages leave this off and label the
+   * individual links "(paid link)" instead. See AFFILIATES.md.
+   */
+  affiliatePage?: boolean
   content: string
   readingTime: string
   wordCount: number
@@ -88,6 +96,7 @@ export function getAllPosts(): BlogPost[] {
         books: data.books ?? [],
         podcasts: data.podcasts ?? [],
         screen: typeof data.screen === 'string' ? data.screen : undefined,
+        affiliatePage: data.affiliatePage === true,
         content,
         readingTime: rt.text,
         wordCount: rt.words,
@@ -129,6 +138,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     books: data.books ?? [],
     podcasts: data.podcasts ?? [],
     screen: typeof data.screen === 'string' ? data.screen : undefined,
+        affiliatePage: data.affiliatePage === true,
     content,
     readingTime: rt.text,
     wordCount: rt.words,

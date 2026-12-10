@@ -21,18 +21,21 @@ interface AffiliateLinkProps {
   product?: string
   /** Where on the page the link sits, e.g. 'article-inline', 'podcast-sidebar'. */
   placement?: string
+  /** Marketplace the href belongs to (migration 039). Defaults to the UK link. */
+  marketplace?: string
   variant?: 'button' | 'text'
   className?: string
   children?: ReactNode
 }
 
-function trackAffiliateClick(params: { provider: string; product?: string; placement?: string }) {
+function trackAffiliateClick(params: { provider: string; product?: string; placement?: string; marketplace?: string }) {
   const page_path = window.location.pathname
   try {
     sendGAEvent('event', 'affiliate_click', {
       affiliate_provider: params.provider,
       affiliate_product: params.product ?? '',
       affiliate_placement: params.placement ?? '',
+      affiliate_marketplace: params.marketplace ?? 'uk',
       page_path,
     })
   } catch {
@@ -43,6 +46,7 @@ function trackAffiliateClick(params: { provider: string; product?: string; place
       provider: params.provider,
       product_slug: params.product,
       placement: params.placement,
+      marketplace: params.marketplace ?? 'uk',
       page_path,
     })
     navigator.sendBeacon?.('/api/affiliate-clicks', new Blob([body], { type: 'application/json' }))
@@ -51,7 +55,7 @@ function trackAffiliateClick(params: { provider: string; product?: string; place
   }
 }
 
-export function AffiliateLink({ provider, href, label, product, placement, variant = 'button', className, children }: AffiliateLinkProps) {
+export function AffiliateLink({ provider, href, label, product, placement, marketplace = 'uk', variant = 'button', className, children }: AffiliateLinkProps) {
   const text = children ?? label ?? getAffiliateProvider(provider)?.defaultLinkText ?? 'View retailer'
 
   return (
@@ -62,7 +66,8 @@ export function AffiliateLink({ provider, href, label, product, placement, varia
       // without noreferrer, so the retailer still sees the referring page.
       rel="sponsored nofollow noopener"
       data-affiliate-provider={provider}
-      onClick={() => trackAffiliateClick({ provider, product, placement })}
+      data-affiliate-marketplace={marketplace}
+      onClick={() => trackAffiliateClick({ provider, product, placement, marketplace })}
       className={cn(
         variant === 'button'
           ? 'btn-outline !px-4 !py-2'

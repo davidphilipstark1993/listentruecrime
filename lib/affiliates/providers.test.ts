@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { affiliateUrlWarning, requiredStatementsFor, validateAffiliateUrl } from './providers'
+import {
+  affiliateUrlWarning,
+  marketplaceFromCountry,
+  requiredStatementsFor,
+  validateAffiliateUrl,
+  validateMarketplaceUrl,
+} from './providers'
 import { extractAffiliateSlugs } from './mdx'
-import { affiliateProductSchema } from './schema'
+import { affiliateProductLinkSchema, affiliateProductSchema } from './schema'
 
 // Example URLs below are structural test fixtures only (made-up tag
 // "example-21"), never real Associates links.
@@ -32,12 +38,58 @@ describe('validateAffiliateUrl', () => {
   })
 })
 
+describe('validateMarketplaceUrl', () => {
+  it('accepts each marketplace host for its own marketplace', () => {
+    expect(validateMarketplaceUrl('uk', 'https://www.amazon.co.uk/dp/0000000000?tag=example-21')).toBeNull()
+    expect(validateMarketplaceUrl('us', 'https://www.amazon.com/dp/0000000000?tag=example-20')).toBeNull()
+    expect(validateMarketplaceUrl('ca', 'https://www.amazon.ca/dp/0000000000?tag=example-20')).toBeNull()
+    expect(validateMarketplaceUrl('au', 'https://www.amazon.com.au/dp/0000000000?tag=example-22')).toBeNull()
+    expect(validateMarketplaceUrl('ie', 'https://www.amazon.ie/dp/0000000000?tag=example-21')).toBeNull()
+  })
+
+  it('rejects another marketplace host, lookalikes and http', () => {
+    expect(validateMarketplaceUrl('us', 'https://www.amazon.co.uk/dp/0000000000')).toMatch(/United States/)
+    expect(validateMarketplaceUrl('uk', 'https://www.amazon.com/dp/0000000000')).toMatch(/United Kingdom/)
+    expect(validateMarketplaceUrl('au', 'https://www.amazon.com.au.evil.com/dp/1')).toMatch(/Australia/)
+    expect(validateMarketplaceUrl('ca', 'https://notamazon.ca/dp/1')).toMatch(/Canada/)
+    expect(validateMarketplaceUrl('ie', 'http://www.amazon.ie/dp/1')).toMatch(/https/)
+    expect(validateMarketplaceUrl('ie', 'not a url')).toMatch(/full URL/)
+  })
+
+  it('rejects unknown marketplaces', () => {
+    expect(validateMarketplaceUrl('nz', 'https://www.amazon.com.au/dp/1')).toBe('Unknown marketplace')
+  })
+})
+
+describe('marketplaceFromCountry', () => {
+  it('maps visitor countries to marketplaces', () => {
+    expect(marketplaceFromCountry('GB')).toBe('uk')
+    expect(marketplaceFromCountry('US')).toBe('us')
+    expect(marketplaceFromCountry('CA')).toBe('ca')
+    expect(marketplaceFromCountry('AU')).toBe('au')
+    expect(marketplaceFromCountry('IE')).toBe('ie')
+  })
+
+  it('sends New Zealand visitors to the AU link and everyone else to the UK default', () => {
+    expect(marketplaceFromCountry('NZ')).toBe('au')
+    expect(marketplaceFromCountry('ZA')).toBe('uk')
+    expect(marketplaceFromCountry(null)).toBe('uk')
+    expect(marketplaceFromCountry(undefined)).toBe('uk')
+    expect(marketplaceFromCountry('')).toBe('uk')
+  })
+})
+
 describe('affiliateUrlWarning', () => {
   it('warns on an ordinary Amazon URL but not an Associates one', () => {
     expect(affiliateUrlWarning('amazon', 'https://www.amazon.co.uk/dp/0000000000')).toMatch(/ordinary Amazon link/)
     expect(affiliateUrlWarning('amazon', 'https://www.amazon.co.uk/dp/0000000000?tag=example-21')).toBeNull()
     expect(affiliateUrlWarning('amazon', 'https://amzn.to/abc123')).toBeNull()
     expect(affiliateUrlWarning('amazon', 'https://link.amazon/B0example')).toBeNull()
+  })
+
+  it('warns on marketplace links without a tag, in any marketplace', () => {
+    expect(affiliateUrlWarning('amazon', 'https://www.amazon.com/dp/0000000000')).toMatch(/ordinary Amazon link/)
+    expect(affiliateUrlWarning('amazon', 'https://www.amazon.com.au/dp/0000000000?tag=example-22')).toBeNull()
   })
 })
 
@@ -76,5 +128,46 @@ describe('affiliateProductSchema', () => {
 
   it('rejects a URL for the wrong provider', () => {
     expect(affiliateProductSchema.safeParse({ ...base, affiliate_url: 'https://example.com/x' }).success).toBe(false)
+  })
+
+  it('defaults featured to false and availability to unverified', () => {
+    const parsed = affiliateProductSchema.parse(base)
+    expect(parsed.is_featured).toBe(false)
+    expect(parsed.availability_status).toBe('unverified')
+  })
+
+  it('accepts featured and availability values', () => {
+    const parsed = affiliateProductSchema.parse({ ...base, is_featured: true, availability_status: 'available' })
+    expect(parsed.is_featured).toBe(true)
+    expect(parsed.availability_status).toBe('available')
+  })
+
+  it('rejects an unknown availability status', () => {
+    expect(affiliateProductSchema.safeParse({ ...base, availability_status: 'in-stock' }).success).toBe(false)
+  })
+})
+
+describe('affiliateProductLinkSchema', () => {
+  it('accepts a marketplace link with a tag', () => {
+    const parsed = affiliateProductLinkSchema.parse({
+      marketplace: 'us',
+      affiliate_url: 'https://www.amazon.com/dp/0000000000?tag=example-20',
+      tracking_id: 'example-20',
+    })
+    expect(parsed.marketplace).toBe('us')
+    expect(parsed.tracking_id).toBe('example-20')
+  })
+
+  it('rejects a URL for the wrong marketplace', () => {
+    const result = affiliateProductLinkSchema.safeParse({
+      marketplace: 'us',
+      affiliate_url: 'https://www.amazon.co.uk/dp/0000000000?tag=example-21',
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.flatten().fieldErrors.affiliate_url?.[0]).toMatch(/United States/)
+  })
+
+  it('rejects unknown marketplaces', () => {
+    expect(affiliateProductLinkSchema.safeParse({ marketplace: 'nz', affiliate_url: 'https://www.amazon.com.au/dp/1' }).success).toBe(false)
   })
 })

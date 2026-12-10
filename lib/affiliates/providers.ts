@@ -71,6 +71,71 @@ export const AFFILIATE_CATEGORIES = [
   { value: 'other', label: 'Other' },
 ] as const
 
+// Amazon Associates marketplaces LTC can link to. Only the UK has a
+// tracking ID today (stark03a-21); the others exist so admin can store
+// links the moment their accounts are created — no tag is ever invented.
+// New Zealand has no Associates programme: NZ visitors are served the
+// AU link (amazon.com.au ships to NZ). South Africa has no programme:
+// ZA visitors fall back to the UK default. See AFFILIATES.md.
+export const AFFILIATE_MARKETPLACES = [
+  { value: 'uk', label: 'United Kingdom', host: 'amazon.co.uk' },
+  { value: 'us', label: 'United States', host: 'amazon.com' },
+  { value: 'ca', label: 'Canada', host: 'amazon.ca' },
+  { value: 'au', label: 'Australia', host: 'amazon.com.au' },
+  { value: 'ie', label: 'Ireland', host: 'amazon.ie' },
+] as const
+
+export type AffiliateMarketplace = (typeof AFFILIATE_MARKETPLACES)[number]['value']
+export const AFFILIATE_MARKETPLACE_VALUES = AFFILIATE_MARKETPLACES.map(m => m.value) as [AffiliateMarketplace, ...AffiliateMarketplace[]]
+
+export function getAffiliateMarketplace(value: string): (typeof AFFILIATE_MARKETPLACES)[number] | null {
+  return AFFILIATE_MARKETPLACES.find(m => m.value === value) ?? null
+}
+
+/** Marketplace value → display label, for admin tables. */
+export const AFFILIATE_MARKETPLACE_LABELS: Record<string, string> = Object.fromEntries(
+  AFFILIATE_MARKETPLACES.map(m => [m.value, m.label]),
+)
+
+/**
+ * Visitor country (ISO 3166-1 alpha-2, e.g. from x-vercel-ip-country)
+ * to the marketplace whose link they should be served. Unknown
+ * countries fall back to the UK default; NZ has no programme, so NZ
+ * visitors get the AU link.
+ */
+export function marketplaceFromCountry(countryCode: string | null | undefined): AffiliateMarketplace {
+  switch ((countryCode ?? '').toUpperCase()) {
+    case 'US': return 'us'
+    case 'CA': return 'ca'
+    case 'AU':
+    case 'NZ': return 'au'
+    case 'IE': return 'ie'
+    default: return 'uk'
+  }
+}
+
+/**
+ * Checks an affiliate URL belongs to a specific marketplace: https and
+ * pointing at that marketplace's Amazon host. Returns an error message,
+ * or null if valid. Never modifies the URL.
+ */
+export function validateMarketplaceUrl(marketplace: string, raw: string): string | null {
+  const entry = getAffiliateMarketplace(marketplace)
+  if (!entry) return 'Unknown marketplace'
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    return 'Enter a full URL, starting https://'
+  }
+  if (url.protocol !== 'https:') return 'Affiliate URLs must start https://'
+  const host = url.hostname.toLowerCase()
+  if (host !== entry.host && !host.endsWith(`.${entry.host}`)) {
+    return `This doesn't look like an ${entry.label} link (expected ${entry.host})`
+  }
+  return null
+}
+
 export const AFFILIATE_PAGE_TYPES = [
   { value: 'blog', label: 'Article', pathPrefix: '/blog/' },
   { value: 'podcast', label: 'Podcast page', pathPrefix: '/podcasts/' },

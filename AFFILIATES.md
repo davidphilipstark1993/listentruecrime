@@ -1,0 +1,169 @@
+# Affiliate programme — Listen True Crime
+
+How LTC's Amazon Associates recommendations work, and the rules they follow.
+Read this before adding a product, a link, or an affiliate page.
+
+## The system in one paragraph
+
+Products live in Supabase (`affiliate_products`), where they appear is
+controlled by `affiliate_placements` (blog / podcast / case / fixed page)
+or inline in an article's MDX (`<AffiliateProduct slug="…" />`,
+`<FurtherReading slugs="…" />`). A product only renders when it is
+`active` **and** has an affiliate URL. Outbound clicks are logged to
+`affiliate_clicks` (provider, product, page, placement, marketplace —
+no IP, user agent or user ID) and in GA4 as `affiliate_click`.
+Admin: `/admin/affiliates`. Code: `lib/affiliates/`, `components/affiliates/`.
+
+## The tracking tag
+
+- **UK (amazon.co.uk): `stark03a-21`** — the only Associates tag in use.
+  It is the tag on the UK affiliate URL of every live product.
+- No other tracking ID exists yet. **Never invent a tracking ID or an
+  ASIN.** A marketplace link is only added once its Associates account
+  has issued a real tag, copied from Associates Central.
+- Tracking IDs are recorded in Associates Central and in the database
+  (`affiliate_product_links.tracking_id`). They are not committed to
+  this repo and must not be pasted into chat.
+
+## Marketplaces
+
+| Marketplace | Store | Programme | Status |
+|---|---|---|---|
+| UK | amazon.co.uk | Amazon Associates UK | Live — `stark03a-21` |
+| US | amazon.com | Amazon Associates US | **Account still needed** — apply; it is the OneLink / Global Earning anchor |
+| Canada | amazon.ca | — | No separate account — covered from the US store ID via OneLink / Global Earning (tick Canada in the OneLink setup) |
+| Australia | amazon.com.au | Amazon Associates AU | **Account still needed** — separate AU account, then link it to the US account |
+| Ireland | amazon.ie | Amazon Associates IE | Optional — separate IE programme exists, but it is not a OneLink destination; Irish visitors are redirected to amazon.co.uk under OneLink's neighbour rule |
+| New Zealand | — | None | No programme and no amazon.co.nz. NZ visitors are served the AU link (amazon.com.au ships to NZ) |
+| South Africa | amazon.co.za | None | No Associates programme. ZA visitors fall back to the UK link |
+
+At signup: separate tracking IDs per channel (site vs email); OneLink
+redirect preference "Close match" per tracking ID; every property
+where links appear listed on each account; payment/tax setup completed
+in **each** portal. New accounts are provisional — 3 qualifying sales
+within 180 days or the application can be withdrawn.
+
+Per-marketplace links live in `affiliate_product_links`
+(migration 039): one row per product per marketplace, unique on
+(product, marketplace). The visitor is served their marketplace's link
+when one exists, otherwise the UK default (`lib/affiliates/queries.ts`,
+`marketplaceFromCountry()` in `lib/affiliates/providers.ts`).
+
+## What the site may and may not show
+
+These are Amazon's programme rules (Operating Agreement, last updated
+15 Oct 2025; Program Policies, updated 14 Apr 2026) plus Google's and
+the ASA/CAP rules. They change — re-check Associates Central before
+launching anything new.
+
+- **Text links only.** No typed prices, no Amazon product images, no
+  star ratings, no customer-review quotes. PA-API 5 was retired
+  15 May 2026; the replacement Creators API needs 10 qualifying sales
+  in 30 days per marketplace, and access can be lost — do not build
+  templates that depend on it. LTC's own photos/illustrations, or no
+  image, are the only options at launch.
+- **No scraping.** Availability is checked with a single HTTP HEAD
+  request from `/admin/affiliates` (the "Check links now" button),
+  and the availability status is then confirmed by a human in the
+  product form. No response body is ever read.
+- **No cloaking, masking or redirect slugs.** Links are plain `<a>`
+  tags to the affiliate URL exactly as supplied, `target="_blank"`,
+  `rel="sponsored nofollow noopener"`. No `/go/…` or `/recommends/…`
+  redirects — purchases through a redirecting link do not earn.
+  Amazon's own `amzn.to` short links are fine; third-party
+  shorteners are not.
+- **No fabricated testing or testimonials.** Never claim LTC tested,
+  read or listened to something it has not. Never invent a review.
+  LTC's own podcast/book ratings are editorial judgement — label
+  them as such, and never present Amazon customer ratings as LTC's.
+- **No misleading claims.** No "best price" / "lowest price" unless
+  verifiable; no fake scarcity or urgency; remove mentions of
+  limited-time promotions as soon as they end.
+- **No own purchases through the links**, no asking friends or staff
+  to buy through them, no incentives for clicking or buying, no
+  affiliate links on Amazon's own pages, and no bidding on Amazon
+  trademarks in paid search. Since 14 Apr 2026, purchases from
+  customers sent through any paid or boosted ad linking to Amazon do
+  not qualify.
+
+## Disclosure and "Ad" labelling
+
+Three regimes apply at once (Amazon, ASA/CAP, CMA/DMCC Act 2024 —
+hidden advertising can now draw a CMA penalty without a court case),
+so LTC does all three:
+
+1. **Amazon's sentence**, exactly: *"As an Amazon Associate,
+   ListenTrueCrime earns from qualifying purchases."* It appears at
+   the top of every page carrying an affiliate link, before the first
+   link — the `<AffiliateDisclosure>` component, rendered in the blog
+   header and at the foot of every Further Reading section. A footer
+   note alone is not enough.
+2. **"Ad" label on wholly/mostly affiliate pages** (e.g. a buying
+   guide): set `affiliatePage: true` in the post's frontmatter and
+   an "Ad" badge renders next to the title. The Amazon sentence
+   still appears at the top.
+3. **"(paid link)" on affiliate links in mixed editorial pages:**
+   every affiliate CTA carries the marker (the `AffiliateTag`
+   component next to the link). The Amazon sentence still appears
+   at the top of the page.
+
+The full disclosure lives in Terms §6 ("Affiliate links and
+advertising") and the footer links to `/terms#affiliate-links`.
+
+## Adding a product
+
+1. In `/admin/affiliates`, add the product: title, author/creator,
+   one or two factual sentences of description, provider, category.
+   Do not imply LTC reviewed it unless it has.
+2. Paste the affiliate URL exactly as Associates Central gave it
+   (SiteStripe or the link builder). The admin warns if the URL has
+   no `tag=` parameter; a live product with no tag earns nothing and
+   appears in the "Missing tracking tags" alert list.
+3. Add marketplace links (US/CA/AU/IE) once their accounts exist —
+   same rule: paste the link as given, the tag is picked up
+   automatically.
+4. Place it on pages (placements) or inline in an article. Featured
+   products (`is_featured`) are the ones shown in the bookshop and
+   featured lists.
+5. Check the link (HEAD request) and confirm availability by hand.
+   "Unverified" is the default — a product can be live while
+   unverified, but check it before promoting it.
+6. Clicks by marketplace, product, page and provider are on the same
+   admin page. **Never present estimated commissions as earnings** —
+   there is no earnings import yet; when one is built it will import
+   official Associates reports only.
+
+## Editorial sensitivity
+
+Books and documentaries about a case are appropriate recommendations
+alongside that case's story. Novelty gifts alongside a murder
+victim's story are not. Keep recommendations relevant — one to three
+genuinely related products per page, never unrelated products added
+to inflate link counts.
+
+## Migrations
+
+- `013_affiliate_products.sql` / `014_affiliate_placement_notes.sql` — the original system.
+- `039_affiliate_marketplace_links.sql` — `affiliate_product_links`,
+  `is_featured`, `last_verified_at`, `availability_status`.
+- `040_affiliate_click_marketplace.sql` — `affiliate_clicks.marketplace`,
+  `affiliate_product_checks`, `affiliate_products_missing_tag` view.
+
+Migrations are **not** applied by the site or by CI. Daveo applies
+them in the Supabase SQL editor (or `supabase db push`) from his
+laptop. The code is written to fail soft if 039/040 are not applied
+yet: marketplace links are skipped, clicks are recorded without a
+marketplace, and the admin shows a banner instead of breaking.
+
+## Key files
+
+- `lib/affiliates/providers.ts` — programmes, marketplaces, URL validation, disclosure wording (single source of truth)
+- `lib/affiliates/schema.ts` — admin API validation (Zod)
+- `lib/affiliates/queries.ts` — public reads + marketplace link resolution
+- `lib/affiliates/mdx.ts` — inline slug extraction from MDX
+- `components/affiliates/` — `affiliate-link.tsx` (tracking + `rel="sponsored nofollow noopener"`), `affiliate-product-card.tsx`, `further-reading.tsx`, `affiliate-disclosure.tsx`
+- `components/admin/affiliate-manager.tsx` — product form, placements, marketplace links, link verification
+- `app/admin/affiliates/page.tsx` — admin list, missing-tag alerts, no-placement report, click analytics
+- `app/api/affiliate-clicks/route.ts` — click logging (always 204)
+- `app/api/admin/affiliates/` — product CRUD, placements, marketplace links, link verification
+- `supabase/migrations/039_*.sql`, `040_*.sql`
