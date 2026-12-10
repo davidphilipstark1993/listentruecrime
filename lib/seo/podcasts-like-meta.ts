@@ -14,7 +14,7 @@ export const PODCASTS_LIKE_META: Record<string, { title: string; description: st
   'up-and-vanished': {
     // GSC Nov 2026: "podcasts like / podcast like / podcasts similar to up and
     // vanished" at positions 7–9. These picks are fixed in podcasts-like-editorial.ts.
-    title: 'Podcasts Like Up and Vanished: Investigative Cold Case Shows',
+    title: 'Podcasts Like Up and Vanished: Investigative Cold Cases',
     description:
       'Podcasts like Up and Vanished that investigate one disappearance or cold case over many episodes: Your Own Backyard, The Teacher\'s Pet, Cold and more.',
   },

@@ -127,7 +127,7 @@ export function PodcastForm({ podcast }: PodcastFormProps) {
           .filter(([name, url]) => form.platforms.includes(name) && url.trim())
           .map(([name, url]) => [name, url.trim()]),
       ),
-      if_you_liked_this: form.if_you_liked_this.split(',').map(s => s.trim()).filter(Boolean),
+      if_you_liked_this: form.if_you_liked_this.split(',').map((s: string) => s.trim()).filter(Boolean),
       // A hand-entered image is an admin decision — flag it the same way the
       // manual artwork endpoint does so automated recovery never replaces it.
       ...(form.image_url.trim() && form.image_url !== (podcast?.image_url ?? '')
