@@ -1,0 +1,112 @@
+# SEO content manifest — documentary guides programme
+
+Persistent record of the documentary-guide programme, so work can resume
+without repeating research. Update this file at the end of each batch.
+
+Last updated: 10 December 2026 (batch 1).
+
+## How a guide is made
+
+1. Check `content/blog` and the hub for an existing page on the case. If one
+   satisfies the search intent, improve it in place and keep its URL.
+2. Verify the title, release date, platform, episode count, director and legal
+   status against at least one primary or reputable source, and record the
+   sources in the article's `## Sources` section.
+3. Check every podcast slug against `public.podcasts` (published only) before
+   using it in `relatedPodcasts` or a `/podcasts/<slug>` link. Missing shows are
+   added by a numbered migration in `supabase/migrations`, never by hand.
+4. Tag with `Netflix` (or `TV documentary` / `TV drama`) so the guide appears on
+   `/true-crime-documentaries`, plus theme tags that feed the hub collections in
+   `lib/documentary-collections.ts` (`Courtroom`, `Missing persons`, `Cults`,
+   `Fraud`, `UK cases`, `Hulu`, `Prime Video`, ...).
+5. Add at least two incoming links from existing related articles.
+6. Never invent quotes, sources, episodes, search volumes or viewing experience.
+
+## Batch 1 — Priority 1 guides (published 10 Dec 2026)
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/the-perfect-neighbor-netflix-ajike-owens-case | the perfect neighbor netflix true story | Courtroom |
+| /blog/unknown-number-high-school-catfish-kendra-licari-true-story | unknown number the high school catfish true story | Cons and coercive control |
+| /blog/evil-influencer-ruby-franke-jodi-hildebrandt-netflix | evil influencer netflix ruby franke | Cults and coercive control |
+| /blog/gabby-petito-american-murder-netflix-documentary | american murder gabby petito netflix | Missing persons |
+| /blog/chris-watts-american-murder-family-next-door-netflix | american murder the family next door true story | Family murders |
+| /blog/menendez-brothers-netflix-documentary-monsters-parole | menendez brothers netflix documentary / parole | Courtroom |
+| /blog/alex-murdaugh-netflix-documentary-murdaugh-murders | murdaugh murders netflix / murdaugh retrial | Courtroom |
+| /blog/american-nightmare-netflix-denise-huskins-true-story | american nightmare netflix true story | Wrongly accused |
+| /blog/should-i-marry-a-murderer-netflix-true-story-tony-parsons | should i marry a murderer true story | UK cases |
+| /blog/idaho-murders-netflix-documentary-college-nightmare-kohberger | idaho murders netflix documentary | Courtroom |
+| /blog/trust-me-the-false-prophet-netflix-samuel-bateman | trust me the false prophet true story | Cults |
+| /blog/michael-jackson-the-verdict-netflix-2005-trial-explained | michael jackson the verdict netflix | Courtroom |
+| /blog/jeffrey-epstein-filthy-rich-netflix-documentary-guide | jeffrey epstein filthy rich netflix | Sex trafficking / fraud |
+
+The "primary query" column is the search intent each page is written for. No
+search-volume or difficulty figures are recorded here because none were
+measured; add real Search Console data once the pages have impressions.
+
+Already covered before batch 1 (not duplicated): JonBenét Ramsey
+(`murder-of-jonbenet-ramsey-netflix-series-true-story`), Rachel Nickell
+(`rachel-nickell-murder-netflix-documentary-podcasts`).
+
+## Technical changes in batch 1
+
+- `best-north-carolina-true-crime-cases` was saved as `.md`, which
+  `lib/blog.ts` ignores, so it was never published. Renamed to `.mdx`.
+- `app/robots.ts`: named AI-crawler groups now repeat the private-path
+  disallows (a crawler obeys only its own group, so the `*` disallows did not
+  apply to them). Added ChatGPT-User, Claude-User and Perplexity-User.
+- `/true-crime-documentaries`: theme collections (courtroom, missing persons,
+  cults and cons, unsolved and wrongly accused, UK and international, beyond
+  Netflix). A collection only renders with 3+ guides, so no thin sections.
+- Case pages: when a case has exactly one guide, the sidebar links straight to
+  the article instead of to a noindexed one-post tag page.
+- Migration `036_documentary_case_podcasts_2026_12_10.sql`: adds five verified
+  shows (three Idaho shows already referenced by the Idaho case page, The Rise
+  and Fall of Ruby Franke, The Re-Trial Of Alex Murdaugh). Apply with the
+  "Apply Supabase migration" workflow. Until applied, the pages simply omit
+  those cards.
+- Pre-existing failures fixed: a 60-character meta title failing its test, and
+  an implicit-`any` type error in `components/admin/podcast-form.tsx`.
+
+## Remaining backlog
+
+Priority 2 (no guide yet): Making a Murderer, Dahmer, Ted Bundy, John Wayne
+Gacy, The Staircase, The Keepers, The Tinder Swindler, Don't F**k with Cats,
+Crime Scene: The Vanishing at the Cecil Hotel, Girl in the Picture, The Jinx,
+Natalia Grace, Abducted in Plain Sight, The Trials of Gabriel Fernandez, Lori
+Vallow, Gilgo Beach, The Program, Bad Surgeon, The Puppet Master, The Hatchet
+Wielding Hitchhiker, The Pharmacist.
+
+Priority 3 (audit and refresh existing pages): Worst Ex Ever, The Predator of
+Seville, A Friend, a Murderer, The Crash, Maternal Instinct, Elizabeth Smart,
+Lucy Letby, Madeleine McCann, Moriah Wilson, Pamela Smart, Natalee Holloway,
+Karen Read.
+
+QA follow-ups found during batch 1:
+
+- `natalee-holloway-case-netflix-documentary-podcasts` credits Dani Sloane as
+  director of *The Menendez Brothers*; Netflix's 2024 documentary was directed
+  by Alejandro Hartmann. Verify and correct.
+- Case data references podcast slugs not in the database: e.g.
+  `watts-up-chris-watts-family-murder` on the Chris Watts case page. Import or
+  replace.
+- `murdaugh-murders` and `murdaugh-murders-podcast` look like duplicate rows.
+- Cover art: the batch-1 guides have no `image`; add sets to
+  `scripts/blog-art/generate.mjs`.
+
+## Measurement framework
+
+Measure each batch against its own baseline; do not compare to invented targets.
+
+- **Indexing:** Search Console → Pages: each new URL indexed within 14 days;
+  sitemap shows the URLs.
+- **Visibility:** Search Console → Performance, filtered by page: impressions,
+  clicks, CTR and average position at 28 and 90 days. Record the queries each
+  page actually ranks for in the table above.
+- **Hub health:** clicks from `/true-crime-documentaries` to guides (analytics
+  internal-link events or landing-page paths).
+- **Directory exploration:** sessions that move from a guide to a `/podcasts/`
+  or `/cases/` page.
+- **Newsletter:** signups with source `blog-post` on guide URLs.
+- **AI search:** referrals from chatgpt.com, perplexity.ai, claude.ai and
+  similar in analytics referrer reports. No citation is promised.
