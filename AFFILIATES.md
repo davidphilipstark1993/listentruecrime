@@ -16,7 +16,7 @@ Admin: `/admin/affiliates`. Code: `lib/affiliates/`, `components/affiliates/`.
 
 ## The tracking tag
 
-- **UK (amazon.co.uk): `stark03a-21`** — the only Associates tag in use.
+- **UK (amazon.co.uk): `stark0e5-21`** — the only Associates tag in use.
   It is the tag on the UK affiliate URL of every live product.
 - No other tracking ID exists yet. **Never invent a tracking ID or an
   ASIN.** A marketplace link is only added once its Associates account
@@ -29,7 +29,7 @@ Admin: `/admin/affiliates`. Code: `lib/affiliates/`, `components/affiliates/`.
 
 | Marketplace | Store | Programme | Status |
 |---|---|---|---|
-| UK | amazon.co.uk | Amazon Associates UK | Live — `stark03a-21` |
+| UK | amazon.co.uk | Amazon Associates UK | Live — `stark0e5-21` |
 | US | amazon.com | Amazon Associates US | **Account still needed** — apply; it is the OneLink / Global Earning anchor |
 | Canada | amazon.ca | — | No separate account — covered from the US store ID via OneLink / Global Earning (tick Canada in the OneLink setup) |
 | Australia | amazon.com.au | Amazon Associates AU | **Account still needed** — separate AU account, then link it to the US account |
