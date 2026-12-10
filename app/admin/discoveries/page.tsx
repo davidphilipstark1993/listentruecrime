@@ -78,7 +78,7 @@ export default async function AdminDiscoveriesPage() {
             {discoveries.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-12 text-center text-stone-subtle text-sm">
-                  No discoveries yet — the weekly automation hasn't run.
+                  No discoveries yet — the weekly automation hasn&apos;t run.
                 </td>
               </tr>
             )}

@@ -35,8 +35,8 @@ export default function TermsPage() {
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">1. Acceptance of these terms</h2>
               <p>
-                By using ListenTrueCrime (listentruecrime.com), you agree to these terms. If you don't agree, please
-                don't use the site. See our <Link href="/privacy" className="text-crimson hover:underline">Privacy
+                By using ListenTrueCrime (listentruecrime.com), you agree to these terms. If you don&apos;t agree, please
+                don&apos;t use the site. See our <Link href="/privacy" className="text-crimson hover:underline">Privacy
                 Policy</Link> for how we handle your data.
               </p>
             </section>
@@ -55,7 +55,7 @@ export default function TermsPage() {
               <p>
                 Our reviews, ratings summaries, articles, and editorial content are owned by ListenTrueCrime (or
                 licensed to us) and are provided for your personal, non-commercial use. You may share links to our
-                pages freely, but please don't republish, scrape, or redistribute our content in bulk without asking
+                pages freely, but please don&apos;t republish, scrape, or redistribute our content in bulk without asking
                 first.
               </p>
               <p className="mt-3">
@@ -67,8 +67,8 @@ export default function TermsPage() {
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">4. Your contributions</h2>
               <p>
-                If you submit a rating, review, or other content, you're confirming it's your own genuine opinion,
-                that it isn't defamatory, abusive, or misleading, and you're giving us permission to display it on
+                If you submit a rating, review, or other content, you&apos;re confirming it&apos;s your own genuine opinion,
+                that it isn&apos;t defamatory, abusive, or misleading, and you&apos;re giving us permission to display it on
                 the site. Reviews are moderated before they appear publicly, and we may remove or edit any
                 contribution that breaches these terms.
               </p>
@@ -78,8 +78,8 @@ export default function TermsPage() {
               <h2 className="heading-section text-xl text-stone mb-3">5. Accounts</h2>
               <p>
                 Creating an account (via email magic link or Google sign-in) is optional and only needed to rate or
-                review podcasts under your own identity. You're responsible for keeping access to your email or
-                Google account secure, since that's how you sign in.
+                review podcasts under your own identity. You&apos;re responsible for keeping access to your email or
+                Google account secure, since that&apos;s how you sign in.
               </p>
             </section>
 
@@ -112,25 +112,25 @@ export default function TermsPage() {
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">7. No warranties</h2>
               <p>
-                Our reviews and ratings reflect editorial opinion and community input at a point in time — they're
-                not a guarantee of any podcast's content, accuracy, or suitability for you. True crime content can
+                Our reviews and ratings reflect editorial opinion and community input at a point in time — they&apos;re
+                not a guarantee of any podcast&apos;s content, accuracy, or suitability for you. True crime content can
                 include descriptions of violence and other sensitive subject matter; listener discretion is advised.
-                We provide the site "as is" without warranties of any kind, to the extent permitted by law.
+                We provide the site &quot;as is&quot; without warranties of any kind, to the extent permitted by law.
               </p>
             </section>
 
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">8. External links</h2>
               <p>
-                We link to third-party podcast platforms, episodes, and websites for your convenience. We don't
-                control and aren't responsible for the content, availability, or practices of any external site.
+                We link to third-party podcast platforms, episodes, and websites for your convenience. We don&apos;t
+                control and aren&apos;t responsible for the content, availability, or practices of any external site.
               </p>
             </section>
 
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">9. Limitation of liability</h2>
               <p>
-                To the fullest extent permitted by law, ListenTrueCrime isn't liable for any indirect or
+                To the fullest extent permitted by law, ListenTrueCrime isn&apos;t liable for any indirect or
                 consequential loss arising from your use of the site, or from content on any third-party site we
                 link to.
               </p>

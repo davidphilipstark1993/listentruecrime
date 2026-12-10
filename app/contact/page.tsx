@@ -35,7 +35,7 @@ export default function ContactPage() {
           <h1 className="heading-display text-3xl sm:text-4xl mb-4">Get in touch</h1>
           <p className="text-stone-muted leading-relaxed mb-8">
             Podcast submissions, corrections, review disputes, privacy requests, or anything else —
-            we'd like to hear from you.
+            we&apos;d like to hear from you.
           </p>
           <p className="text-stone-subtle text-sm mb-8 -mt-4">
             Podcast creator? <Link href="/promote-your-podcast" className="text-crimson hover:underline">List or promote your podcast</Link>.

@@ -110,7 +110,7 @@ export function PodcastsTable({ podcasts }: { podcasts: Podcast[] }) {
         </table>
         {filtered.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-stone-subtle text-sm">No podcasts match "{query}"</p>
+            <p className="text-stone-subtle text-sm">No podcasts match &quot;{query}&quot;</p>
           </div>
         )}
       </div>

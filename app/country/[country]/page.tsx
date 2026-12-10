@@ -212,7 +212,7 @@ export default async function CountryPage({ params }: Props) {
           ) : (
             <div className="text-center py-24">
               <p className="text-stone-muted text-lg mb-2">No podcasts from {name} yet</p>
-              <p className="text-stone-subtle text-sm">We're growing our database every week.</p>
+              <p className="text-stone-subtle text-sm">We&apos;re growing our database every week.</p>
             </div>
           )}
         </section>
