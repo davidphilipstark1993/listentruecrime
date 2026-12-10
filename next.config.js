@@ -79,6 +79,8 @@ const nextConfig = {
       { source: '/podcasts/australian-true-crime-meshel-laurie', destination: '/podcasts/australian-true-crime', permanent: true },
       // 2 Dec 2026: Uncover duplicate merged into the older, fuller uncover-cbc profile.
       { source: '/podcasts/uncover', destination: '/podcasts/uncover-cbc', permanent: true },
+      // 10 Dec 2026: annual books guide rolled over from 2026 to 2027 (PR #148 follow-up, Batch 1 guides).
+      { source: '/blog/best-true-crime-books-2026', destination: '/blog/best-true-crime-books-2027', permanent: true },
     ]
   },
 }
