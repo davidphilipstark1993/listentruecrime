@@ -4,7 +4,7 @@
 // surfaced in search, ASIN + title confirmed). 8 Tier B products are
 // inserted active: false with an admin note — verify each URL in a live
 // browser first, then set active in /admin/affiliates.
-// All URLs carry tag stark03a-21. No prices, images or ratings are stored.
+// All URLs carry tag stark0e5-21. No prices, images or ratings are stored.
 // Verification sheet: workspace/proactivity/ltc-guides-batch1-products-verified.md
 //
 // Safe to re-run: existing products (by slug) are never touched.
