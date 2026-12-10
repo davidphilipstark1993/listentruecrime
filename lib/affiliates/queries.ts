@@ -124,6 +124,31 @@ export async function getAffiliateProductsBySlugs(
   return new Map(products.map(p => [p.slug, p]))
 }
 
+/**
+ * Featured products for the bookshop hub (migration 039 `is_featured`).
+ * Fails soft: if the column/table isn't applied live yet, the query
+ * errors and the hub simply shows no featured section.
+ */
+export async function getFeaturedAffiliateProducts(
+  marketplace: AffiliateMarketplace = 'uk',
+): Promise<PublicAffiliateProduct[]> {
+  try {
+    const supabase = createAdminClient()
+    const { data, error } = await supabase
+      .from('affiliate_products')
+      .select(`${PUBLIC_COLUMNS}, is_featured`)
+      .eq('active', true)
+      .eq('is_featured', true)
+      .not('affiliate_url', 'is', null)
+      .order('title', { ascending: true })
+    if (error || !data) return []
+    const products = await resolveMarketplaceLinks(data as unknown as PublicRow[], marketplace)
+    return withAudiobooks(products, marketplace)
+  } catch {
+    return []
+  }
+}
+
 /** Providers whose disclosure applies to these products, including attached audiobooks. */
 export function disclosedProviders(products: PublicAffiliateProduct[]): string[] {
   return products.flatMap(p => [p, ...(p.audiobook ? [p.audiobook] : [])]).filter(p => p.disclosure_required).map(p => p.provider)

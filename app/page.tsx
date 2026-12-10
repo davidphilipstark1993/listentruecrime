@@ -359,6 +359,32 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* ═══════════════ BOOKSHOP ═══════════════ */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 section-divider">
+          <div className="relative overflow-hidden rounded-2xl bg-ink-800 border border-white/[0.06] p-5 sm:p-8 lg:p-10">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(190,18,60,0.1),transparent_60%)]" />
+            <div className="relative z-10">
+              <p className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-1">Bookshop</p>
+              <h2 className="heading-section text-2xl sm:text-3xl mb-3">The ListenTrueCrime bookshop</h2>
+              <p className="text-stone-muted text-sm leading-relaxed max-w-2xl mb-5">
+                Books, audiobooks, games and listening gear for true crime fans — the reading and listening our guides
+                recommend, all in one place.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/bookshop" className="btn-primary px-5 py-2.5 text-sm">
+                  Browse the bookshop
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link href="/bookshop/books" className="btn-outline px-5 py-2.5 text-sm">True Crime Books</Link>
+                <Link href="/bookshop/audiobooks" className="btn-outline px-5 py-2.5 text-sm">Audiobooks</Link>
+                <Link href="/bookshop/games" className="btn-outline px-5 py-2.5 text-sm">Games</Link>
+                <Link href="/bookshop/gifts" className="btn-outline px-5 py-2.5 text-sm">Gifts</Link>
+                <Link href="/bookshop/listening" className="btn-outline px-5 py-2.5 text-sm">Listening Gear</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ═══════════════ SHOP PROMO (only when the shop is enabled) ═══════════════
             Below categories and guides so phone visitors reach discovery
             before any promotional block. */}

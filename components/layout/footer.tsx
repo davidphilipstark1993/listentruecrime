@@ -28,6 +28,7 @@ const FOOTER_LINKS = {
     { href: '/about', label: 'About' },
     { href: '/how-we-review', label: 'How We Review' },
     { href: '/blog', label: 'Blog' },
+    { href: '/bookshop', label: 'Bookshop' },
     { href: '/cases', label: 'Cases' },
     { href: '/badge', label: 'Podcaster Badges' },
     { href: '/promote-your-podcast', label: 'Promote Your Podcast' },
