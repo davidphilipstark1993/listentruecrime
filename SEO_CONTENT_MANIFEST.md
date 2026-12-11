@@ -254,6 +254,53 @@ August 2022); the Exonerated Five's defamation suit against Donald Trump
 (motion to dismiss refused April 2025); the Malcolm X family's 2024 federal
 lawsuit; Madoff trustee recovery totals.
 
+## Batch 8 — Twelve more documentary and drama guides (11 Dec 2026)
+
+Audit before writing: none of these titles had a guide (checked against all
+194 posts). Son of Sam already had a section in the New York case round-up,
+Jennifer Pan was mentioned only in the Taylor Parker guide, and Sophie Toscan
+du Plantier appeared in the Irish podcast list; those pages now link to the
+new guides rather than repeating them. Seven guides cover dramas rather than
+documentaries (Unbelievable, The Serpent, Under the Banner of Heaven, Black
+Bird, The Thing About Pam, Candy/Love & Death, Four Lives) and say what the
+drama invented. Non-Netflix guides carry the "TV documentary" or "TV drama"
+tag so they appear on the documentaries hub.
+
+Allegations are kept apart from court findings throughout: Pam Hupp is
+charged but untried over Betsy Faria (trial set for January 2028); Ian Bailey
+was never charged in Ireland; the Son of Sam cult theory is unproven; Larry
+Hall is convicted only of kidnapping; the West Memphis Three's convictions
+stand after Alford pleas, and no one else has been charged.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/what-jennifer-did-netflix-jennifer-pan-true-story | what jennifer did netflix / jennifer pan now | Canada, family murder |
+| /blog/unbelievable-netflix-marie-adler-true-story | unbelievable netflix true story | Police failures (drama) |
+| /blog/sons-of-sam-netflix-david-berkowitz-maury-terry | sons of sam netflix / david berkowitz | Serial killers, New York |
+| /blog/sophie-murder-in-west-cork-netflix-ian-bailey | sophie a murder in west cork / ian bailey | Ireland, unsolved |
+| /blog/the-serpent-netflix-charles-sobhraj-true-story | the serpent true story / charles sobhraj now | Serial killers (drama) |
+| /blog/nilsen-tapes-netflix-dennis-nilsen-des | the nilsen tapes / des true story | UK serial killers |
+| /blog/under-the-banner-of-heaven-true-story-lafferty | under the banner of heaven true story | Cults, religion (drama) |
+| /blog/black-bird-apple-tv-larry-hall-jimmy-keene-true-story | black bird true story / larry hall | Serial killers, Illinois (drama) |
+| /blog/the-thing-about-pam-true-story-pam-hupp | the thing about pam true story / pam hupp trial | Wrongful conviction (drama) |
+| /blog/candy-love-and-death-candy-montgomery-true-story | candy montgomery true story / love and death | Texas (drama) |
+| /blog/paradise-lost-west-memphis-three-true-story | paradise lost / west memphis three | Wrongful conviction |
+| /blog/four-lives-bbc-stephen-port-true-story | four lives true story / stephen port | UK, police failures (drama) |
+
+Incoming links were added from the New York, Irish, British, Canadian, cult,
+wrongful conviction, Texas, serial killer, Illinois, cold case and
+investigative journalism guides. Covers use `GUIDE_COVERS` seeds 174–185.
+
+No podcast in the directory has an episode on the Unbelievable case, so that
+guide links to the investigative journalism list instead of naming a show.
+
+Dated facts to revisit: Pam Hupp's trial (set for 24 January 2028) and the
+Michael Merkel perjury charge; David Mylvaganam's retrial and any parole
+decisions in the Jennifer Pan case; Berkowitz's May 2026 parole hearing
+outcome; any Garda charge in the du Plantier case; results of Damien Echols's
+DNA testing (reported as scheduled for 2026); Jules Thomas's suit against
+Netflix; IOPC gross misconduct investigation into the Stephen Port case.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which

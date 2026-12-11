@@ -545,6 +545,18 @@ const GUIDE_COVERS = [
   ['inventing-anna-netflix-anna-sorokin-true-story', 'INVENTING ANNA', 'city', 171],
   ['jimmy-savile-british-horror-story-netflix', 'JIMMY SAVILE', 'rain', 172],
   ['texas-killing-fields-netflix-crime-scene', 'THE TEXAS KILLING FIELDS', 'forest', 173],
+  ['what-jennifer-did-netflix-jennifer-pan-true-story', 'WHAT JENNIFER DID', 'suburb', 174],
+  ['unbelievable-netflix-marie-adler-true-story', 'UNBELIEVABLE', 'rain', 175],
+  ['sons-of-sam-netflix-david-berkowitz-maury-terry', 'THE SONS OF SAM', 'city', 176],
+  ['sophie-murder-in-west-cork-netflix-ian-bailey', 'SOPHIE: A MURDER IN WEST CORK', 'coast', 177],
+  ['the-serpent-netflix-charles-sobhraj-true-story', 'THE SERPENT', 'island', 178],
+  ['nilsen-tapes-netflix-dennis-nilsen-des', 'THE NILSEN TAPES', 'rain', 179],
+  ['under-the-banner-of-heaven-true-story-lafferty', 'UNDER THE BANNER OF HEAVEN', 'desert', 180],
+  ['black-bird-apple-tv-larry-hall-jimmy-keene-true-story', 'BLACK BIRD', 'court', 181],
+  ['the-thing-about-pam-true-story-pam-hupp', 'THE THING ABOUT PAM', 'suburb', 182],
+  ['candy-love-and-death-candy-montgomery-true-story', 'CANDY AND LOVE & DEATH', 'palmsuburb', 183],
+  ['paradise-lost-west-memphis-three-true-story', 'PARADISE LOST', 'forest', 184],
+  ['four-lives-bbc-stephen-port-true-story', 'FOUR LIVES', 'city', 185],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
