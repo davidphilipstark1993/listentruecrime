@@ -212,6 +212,48 @@ shares its title with a Hulu documentary series. All three have no Apple ID and
 an episode count of "Limited series"; 80 published rows share that pattern and
 are worth a single audit pass.
 
+## Batch 7 — Twelve more documentary guides (11 Dec 2026)
+
+Audit before writing: none of these titles had a guide (checked against all
+175 posts). Brian Wells and the Central Park Five already had short sections
+in the Pennsylvania and New York case round-ups; those sections now link to
+the new guides rather than being duplicated. Four guides centre on wrongful
+convictions or false confessions and keep court findings separate from the
+series' theories. The Zodiac, Savile and Texas Killing Fields guides explain
+which findings come from courts, which from inquiries and which are only
+allegations.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/evil-genius-netflix-brian-wells-pizza-bomber | evil genius netflix true story / pizza bomber | Fraud, Pennsylvania |
+| /blog/the-confession-killer-netflix-henry-lee-lucas | the confession killer netflix / henry lee lucas | Serial killers, wrongful conviction |
+| /blog/killer-inside-aaron-hernandez-netflix-true-story | killer inside aaron hernandez | Celebrity trials |
+| /blog/this-is-the-zodiac-speaking-netflix-zodiac-killer | this is the zodiac speaking / arthur leigh allen | Unsolved, cold cases |
+| /blog/waco-american-apocalypse-netflix-branch-davidians | waco american apocalypse true story | Cults |
+| /blog/who-killed-malcolm-x-netflix-exonerations | who killed malcolm x netflix | Wrongful conviction |
+| /blog/the-innocent-man-netflix-ada-oklahoma | the innocent man netflix true story | Wrongful conviction |
+| /blog/when-they-see-us-netflix-exonerated-five-true-story | when they see us true story / exonerated five now | Wrongful conviction (drama) |
+| /blog/madoff-monster-of-wall-street-netflix | madoff monster of wall street | Fraud |
+| /blog/inventing-anna-netflix-anna-sorokin-true-story | inventing anna true story / where is anna delvey now | Fraud (drama) |
+| /blog/jimmy-savile-british-horror-story-netflix | jimmy savile a british horror story | UK crime |
+| /blog/texas-killing-fields-netflix-crime-scene | texas killing fields netflix / laura miller | Cold cases, Texas |
+
+Incoming links were added from the Pennsylvania, New York, Texas, California,
+cult, courtroom, British, fraud, serial killer, cold case and wrongful
+conviction guides. Covers use `GUIDE_COVERS` seeds 162–173.
+
+Also fixed: one link to the redirected `best-true-crime-books-2026` in
+`best-fraud-and-scandal-books-and-audiobooks`.
+
+No podcast in the directory covers the Ada, Oklahoma cases, so The Innocent Man
+guide links to the wrongful conviction list instead of naming a show.
+
+Dated facts to revisit: Anna Sorokin's deportation (reported as imminent in
+2026, not confirmed by 11 Dec 2026); Tommy Ward's appeals (conviction reinstated
+August 2022); the Exonerated Five's defamation suit against Donald Trump
+(motion to dismiss refused April 2025); the Malcolm X family's 2024 federal
+lawsuit; Madoff trustee recovery totals.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
