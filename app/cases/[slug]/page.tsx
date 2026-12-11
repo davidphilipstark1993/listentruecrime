@@ -9,7 +9,7 @@ import { FurtherReading } from '@/components/affiliates/further-reading'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { getAllCaseSlugs, getCaseBySlug, getRelatedCases } from '@/lib/cases'
-import { getAllTags, getPostsByTag } from '@/lib/blog'
+import { getAllTags, getPostsByTag, MIN_INDEXABLE_TAG_POSTS } from '@/lib/blog'
 import { buildBreadcrumbSchema } from '@/lib/seo/content'
 import { getAuthor } from '@/lib/authors'
 import { BASE, ogDefaults } from '@/lib/seo/config'
@@ -96,8 +96,9 @@ export default async function CasePage({ params }: Props) {
   const seriesTag = getAllTags().find(t =>
     c.aliases.some(a => a.toLowerCase() === t.name.toLowerCase())
   )
-  // A tag page with a single post is noindexed, so a lone guide is linked directly.
-  const seriesPost = seriesTag?.count === 1 ? getPostsByTag(seriesTag.name)[0] : undefined
+  // Tag pages below MIN_INDEXABLE_TAG_POSTS are noindexed, so for a short
+  // series the newest guide is linked directly instead.
+  const seriesPost = seriesTag && seriesTag.count < MIN_INDEXABLE_TAG_POSTS ? getPostsByTag(seriesTag.name)[0] : undefined
   const seriesHref = seriesPost ? `/blog/${seriesPost.slug}` : seriesTag ? `/blog/tag/${seriesTag.slug}` : ''
 
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -359,13 +360,13 @@ export default async function CasePage({ params }: Props) {
                 <div className="card p-5 border-crimson/25 bg-crimson/5">
                   <h3 className="font-serif text-sm text-stone mb-3 uppercase tracking-wide">{seriesPost ? 'Case guide' : 'Blog series'}</h3>
                   <p className="text-stone-muted text-xs mb-3 leading-relaxed">
-                    {seriesTag.count === 1 ? 'An in-depth article on this case and the latest screen version of it.' : `${seriesTag.count} in-depth articles on this case, from the original investigation to the latest developments.`}
+                    {seriesTag.count === 1 ? 'An in-depth article on this case and the latest screen version of it.' : seriesPost ? `${seriesTag.count} in-depth articles on this case. Start with the latest.` : `${seriesTag.count} in-depth articles on this case, from the original investigation to the latest developments.`}
                   </p>
                   <Link
                     href={seriesHref}
                     className="inline-flex items-center gap-1 text-xs text-crimson hover:underline font-medium"
                   >
-                    {seriesTag.count === 1 ? 'Read the guide' : 'Read the full series'} <ArrowRight size={11} />
+                    {seriesPost ? (seriesTag.count === 1 ? 'Read the guide' : 'Read the latest guide') : 'Read the full series'} <ArrowRight size={11} />
                   </Link>
                 </div>
               )}

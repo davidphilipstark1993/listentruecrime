@@ -6,6 +6,7 @@ import { shopEnabled } from '@/lib/shop/config'
 const FOOTER_LINKS = {
   discover: [
     { href: '/browse', label: 'Browse All Podcasts' },
+    { href: '/podcasts', label: 'All Podcasts A–Z' },
     { href: '/best-true-crime-podcasts', label: 'Best Podcasts' },
     { href: '/new-true-crime-podcasts', label: 'New True Crime Podcasts' },
     { href: '/category/cold-cases', label: 'Cold Case Podcasts' },
@@ -56,7 +57,7 @@ const HEADING = 'text-stone text-xs font-semibold uppercase tracking-widest mb-2
 
 const PODCASTS_LIKE = [
   { href: '/blog/podcasts-like-serial', label: 'Podcasts Like Serial' },
-  { href: '/podcasts-like/casefile-true-crime', label: 'Podcasts Like Casefile' },
+  { href: '/blog/podcasts-like-casefile', label: 'Podcasts Like Casefile' },
   { href: '/podcasts-like/the-teachers-pet', label: 'Podcasts Like Teacher\'s Pet' },
   { href: '/blog/podcasts-like-crime-junkie', label: 'Podcasts Like Crime Junkie' },
   { href: '/best-true-crime-podcasts', label: 'Best True Crime Podcasts' },

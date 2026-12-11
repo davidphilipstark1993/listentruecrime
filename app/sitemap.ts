@@ -156,6 +156,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...authorUrls,
     { url: BASE, changeFrequency: 'daily', priority: 1.0, lastModified: new Date() },
     { url: `${BASE}/browse`, changeFrequency: 'daily', priority: 0.9, lastModified: new Date() },
+    { url: `${BASE}/podcasts`, changeFrequency: 'daily', priority: 0.8, lastModified: newestAdded },
     { url: `${BASE}/best-true-crime-podcasts`, changeFrequency: 'weekly', priority: 0.95, lastModified: new Date() },
     // Fed by created_at: lastmod is the date the newest scored show was added.
     { url: `${BASE}/new-true-crime-podcasts`, changeFrequency: 'daily', priority: 0.9, lastModified: newestAdded },
