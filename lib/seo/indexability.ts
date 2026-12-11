@@ -50,6 +50,30 @@ export async function getListingCounts(): Promise<{
 
 export const MIN_INCOMING_RECS = 3
 
+// A hand-written /blog/podcasts-like-<topic> post answers the same query as
+// /podcasts-like/<slug> and is the better page, so the template page stays
+// noindexed (the posts link to it as the "full list") and the site's own
+// "podcasts like" links point at the post instead. The topic is the podcast
+// slug, except where the slug carries a suffix the post's slug leaves off.
+// Matching is exact on purpose: a prefix match sent serial-killers to the
+// Serial post and the casefile-presents-* spinoffs to the Casefile one.
+const PODCASTS_LIKE_BLOG_TOPICS: Record<string, string> = {
+  'casefile-true-crime': 'casefile',
+  'im-not-a-monster-bbc': 'im-not-a-monster',
+}
+
+/** Slug of the blog post that replaces /podcasts-like/<slug>, if there is one. */
+export function podcastsLikeBlogSlug(slug: string, blogSlugs: string[]): string | undefined {
+  const post = `podcasts-like-${PODCASTS_LIKE_BLOG_TOPICS[slug] ?? slug}`
+  return blogSlugs.includes(post) ? post : undefined
+}
+
+/** Where a "podcasts like <show>" link should go: the blog post when one exists. */
+export function podcastsLikeHref(slug: string, blogSlugs: string[]): string {
+  const post = podcastsLikeBlogSlug(slug, blogSlugs)
+  return post ? `/blog/${post}` : `/podcasts-like/${slug}`
+}
+
 /** Pages with proven Search Console clicks that the demand proxy would miss. */
 export const PODCASTS_LIKE_ALLOWLIST = new Set<string>(['love-trapped', 'wind-of-change'])
 
@@ -72,14 +96,10 @@ export const getIndexablePodcastsLike = unstable_cache(
       }
     }
 
-    // /blog/podcasts-like-casefile covers /podcasts-like/casefile-true-crime too.
-    const blogTopics = blogSlugs.filter(s => s.startsWith('podcasts-like-')).map(s => s.slice('podcasts-like-'.length))
-    const hasBlogPost = (slug: string) => blogTopics.some(t => slug === t || slug.startsWith(`${t}-`))
-
     return rows
       .map(r => r.slug)
       .filter(slug => (incoming[slug] ?? 0) >= MIN_INCOMING_RECS || PODCASTS_LIKE_ALLOWLIST.has(slug))
-      .filter(slug => !hasBlogPost(slug))
+      .filter(slug => !podcastsLikeBlogSlug(slug, blogSlugs))
   },
   ['podcasts-like-indexable'],
   { revalidate: 3600 },

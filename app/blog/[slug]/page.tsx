@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { getAllPosts, getPostBySlug, getRelatedPosts, extractTOC } from '@/lib/blog'
+import { getAllPosts, getAllTags, getPostBySlug, getRelatedPosts, extractTOC, slugifyCategory, MIN_INDEXABLE_TAG_POSTS } from '@/lib/blog'
 import { getAuthor } from '@/lib/authors'
 import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 import { AuthorBox } from '@/components/blog/AuthorBox'
@@ -155,6 +155,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   const author = getAuthor(post.author ?? 'david-stark')
   const related = getRelatedPosts(post, 3)
+  const indexableTags = new Set(getAllTags().filter(t => t.count >= MIN_INDEXABLE_TAG_POSTS).map(t => t.slug))
   const toc = extractTOC(post.content)
   const postUrl = `${BASE}/blog/${slug}`
 
@@ -348,15 +349,20 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               {/* Tags */}
               {post.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-8">
-                  {post.tags.map(tag => (
-                    <Link
-                      key={tag}
-                      href={`/blog/tag/${tag.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                      className="inline-flex items-center min-h-[44px] sm:min-h-[36px] text-xs px-3 rounded-full border border-white/[0.08] text-stone-subtle hover:text-stone hover:border-white/[0.15] transition-all"
-                    >
-                      {tag}
-                    </Link>
-                  ))}
+                  {post.tags.map(tag => {
+                    // Only tags with enough posts to be indexed get a link: the
+                    // rest are noindexed one- or two-post lists, and linking them
+                    // from every article fills the crawl with excluded URLs.
+                    const slug = slugifyCategory(tag)
+                    const cls = 'inline-flex items-center min-h-[44px] sm:min-h-[36px] text-xs px-3 rounded-full border border-white/[0.08] text-stone-subtle'
+                    return indexableTags.has(slug) ? (
+                      <Link key={tag} href={`/blog/tag/${slug}`} className={`${cls} hover:text-stone hover:border-white/[0.15] transition-all`}>
+                        {tag}
+                      </Link>
+                    ) : (
+                      <span key={tag} className={cls}>{tag}</span>
+                    )
+                  })}
                 </div>
               )}
 

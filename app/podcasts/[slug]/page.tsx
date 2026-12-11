@@ -24,7 +24,9 @@ import { countryFlag, formatRelativeDate, scoreBg, cn, stripHtml } from '@/lib/u
 import { COUNTRIES, CATEGORIES, CATEGORY_TO_CASE_TYPES } from '@/lib/types/database'
 import type { Podcast, RatingStats } from '@/lib/types/database'
 import { getCasesForPodcast } from '@/lib/cases'
-import { getGuidesForPodcastPage } from '@/lib/blog'
+import { getAllPosts, getGuidesForPodcastPage } from '@/lib/blog'
+import { podcastsLikeHref } from '@/lib/seo/indexability'
+import { rankSimilar } from '@/lib/seo/similar'
 import { podcastRatingSchema } from '@/lib/seo/podcast-rating-schema'
 import { getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 import { FurtherReading } from '@/components/affiliates/further-reading'
@@ -92,20 +94,30 @@ async function getSimilarPodcasts(podcast: any): Promise<PodcastWithStats[]> {
     }
   }
 
-  // Same case types to fill up to 6
+  // Same case types to fill up to 6. Candidates are ranked on facets first
+  // (lib/seo/similar.ts) and only the chosen rows are loaded in full.
   if (results.length < 6 && podcast.case_types?.length) {
-    const { data } = await supabase
+    const { data: candidates } = await supabase
       .from('podcasts')
-      .select(`*, rating_stats:podcast_rating_stats(*)`)
+      .select('slug, case_types, country, format_type')
       .overlaps('case_types', podcast.case_types)
       .eq('is_published', true)
       .neq('slug', podcast.slug)
-      .order('binge_factor', { ascending: false })
-      .limit(6)
-    if (data) {
-      for (const p of data as PodcastWithStats[]) {
-        if (!seen.has(p.slug)) { results.push(p); seen.add(p.slug) }
-        if (results.length >= 6) break
+      .limit(1000)
+    const picks = rankSimilar(podcast, candidates ?? [])
+      .map(c => c.slug)
+      .filter(slug => !seen.has(slug))
+      .slice(0, 6 - results.length)
+    if (picks.length) {
+      const { data } = await supabase
+        .from('podcasts')
+        .select(`*, rating_stats:podcast_rating_stats(*)`)
+        .in('slug', picks)
+        .eq('is_published', true)
+      const bySlug = new Map(((data ?? []) as PodcastWithStats[]).map(p => [p.slug, p]))
+      for (const slug of picks) {
+        const p = bySlug.get(slug)
+        if (p) { results.push(p); seen.add(slug) }
       }
     }
   }
@@ -203,6 +215,7 @@ export default async function PodcastPage({ params }: Props) {
     if (PODCAST_SLUG_ALIASES[slug]) permanentRedirect(`/podcasts/${PODCAST_SLUG_ALIASES[slug]}`)
     notFound()
   }
+  const likeHref = podcastsLikeHref(podcast.slug, getAllPosts().map(p => p.slug))
 
   const [reviews, similar, affiliateProducts] = await Promise.all([
     getReviews(podcast.id),
@@ -539,7 +552,7 @@ export default async function PodcastPage({ params }: Props) {
                   </ul>
                   <div className="mt-4 pt-4 border-t border-white/[0.06]">
                     <Link
-                      href={`/podcasts-like/${slug}`}
+                      href={likeHref}
                       className="inline-flex items-center gap-1.5 min-h-[44px] text-crimson text-sm hover:underline"
                     >
                       Find podcasts like {podcast.title} <ArrowRight size={13} />
@@ -778,7 +791,7 @@ export default async function PodcastPage({ params }: Props) {
               <div className="card p-5">
                 <h3 className="font-serif text-sm text-stone mb-3 uppercase tracking-wide">Liked this?</h3>
                 <Link
-                  href={`/podcasts-like/${slug}`}
+                  href={likeHref}
                   className="flex items-center gap-2 min-h-[44px] lg:min-h-0 text-crimson hover:text-crimson/80 text-sm transition-colors font-medium"
                 >
                   <span>Podcasts Like {podcast.title}</span>
@@ -860,7 +873,7 @@ export default async function PodcastPage({ params }: Props) {
                   If you liked this, try…
                 </h2>
                 <Link
-                  href={`/podcasts-like/${slug}`}
+                  href={likeHref}
                   className="min-h-[44px] text-sm text-crimson hover:text-crimson/80 transition-colors flex items-center gap-1"
                 >
                   See all alternatives <ArrowRight size={14} />

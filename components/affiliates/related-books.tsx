@@ -9,7 +9,7 @@ import { getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 // disclosed module without per-page hardcoding. Renders nothing when no product is live.
 
 const DEFAULT_KEY = 'books-default'
-export const BOOKS_GUIDE_HREF = '/blog/best-true-crime-books-2026'
+export const BOOKS_GUIDE_HREF = '/blog/best-true-crime-books-2027'
 
 interface RelatedBooksProps {
   pageKey: string
