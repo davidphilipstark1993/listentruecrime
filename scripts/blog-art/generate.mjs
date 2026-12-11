@@ -533,6 +533,18 @@ const GUIDE_COVERS = [
   ['escaping-twin-flames-netflix-twin-flames-universe', 'ESCAPING TWIN FLAMES', 'forest', 159],
   ['times-square-killer-netflix-richard-cottingham', 'THE TIMES SQUARE KILLER', 'city', 160],
   ['the-vow-hbo-nxivm-keith-raniere', 'THE VOW', 'suburb', 161],
+  ['evil-genius-netflix-brian-wells-pizza-bomber', 'EVIL GENIUS', 'road', 162],
+  ['the-confession-killer-netflix-henry-lee-lucas', 'THE CONFESSION KILLER', 'desert', 163],
+  ['killer-inside-aaron-hernandez-netflix-true-story', 'KILLER INSIDE', 'court', 164],
+  ['this-is-the-zodiac-speaking-netflix-zodiac-killer', 'THE ZODIAC', 'coast', 165],
+  ['waco-american-apocalypse-netflix-branch-davidians', 'WACO', 'desert', 166],
+  ['who-killed-malcolm-x-netflix-exonerations', 'WHO KILLED MALCOLM X?', 'city', 167],
+  ['the-innocent-man-netflix-ada-oklahoma', 'THE INNOCENT MAN', 'road', 168],
+  ['when-they-see-us-netflix-exonerated-five-true-story', 'WHEN THEY SEE US', 'city', 169],
+  ['madoff-monster-of-wall-street-netflix', 'MADOFF', 'city', 170],
+  ['inventing-anna-netflix-anna-sorokin-true-story', 'INVENTING ANNA', 'city', 171],
+  ['jimmy-savile-british-horror-story-netflix', 'JIMMY SAVILE', 'rain', 172],
+  ['texas-killing-fields-netflix-crime-scene', 'THE TEXAS KILLING FIELDS', 'forest', 173],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
