@@ -1,0 +1,1644 @@
+{
+  "products": [
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B08HD6PXYC?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Hidden Games",
+      "description": "UK-set village-festival murder case file mixing physical evidence with digital clues.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "hidden-games-little-gomersal",
+      "title": "Hidden Games: The Case of Little Gomersal"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0B1V3R6YM?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Cryptic Killers",
+      "description": "Cold-case file with 32 pieces of evidence and an online police inbox to work through.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "cryptic-killers-marine-biologist",
+      "title": "Cryptic Killers: Murder of a Marine Biologist"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B09DCYBNJG?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Cryptic Killers",
+      "description": "Entry-point case file in the Cryptic Killers series, a good first pick for podcast listeners.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "cryptic-killers-murder-of-a-millionaire",
+      "title": "Cryptic Killers: Murder of a Millionaire"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B09JGQJNR2?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Cryptic Killers",
+      "description": "Cinema-set case file for listeners who like a themed investigation night.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "cryptic-killers-movie-theater",
+      "title": "Cryptic Killers: Murder at the Movie Theater"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BQ3YWBFR?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Cryptic Killers",
+      "description": "Harder pharmaceutical-lab case file for listeners who want a longer investigation.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "cryptic-killers-mediluck-medicines",
+      "title": "Cryptic Killers: Murder at MediLuck Medicines"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0D1KGRVNC?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Professor Puzzle",
+      "description": "Golden Age Hollywood detective board game with suspect figures and crime scenes.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "professor-puzzle-murder-in-tinseltown",
+      "title": "Professor Puzzle: Murder in Tinseltown"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B09841QXG1?tag=stark0e5-21",
+      "category": "other",
+      "creator": "University Games",
+      "description": "750-piece jigsaw that doubles as a case file, with evidence and online hints.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "murder-mystery-case-files-art-of-murder",
+      "title": "Murder Mystery Case Files Puzzle: The Art of Murder"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0DGQG7TRT?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Talking Tables",
+      "description": "1920s dinner-party murder mystery for 5 to 13 players, host-led.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "talking-tables-murder-mystery-botanic-gardens",
+      "title": "Talking Tables Murder Mystery at the Botanic Gardens"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B00067U6R4?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Gibsons",
+      "description": "Classic Sherlock Holmes deduction game with 75 cases around Victorian London.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "gibsons-221b-baker-street",
+      "title": "Gibsons 221B Baker Street Mystery Board Game"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CK4QNT2S?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Ravensburger",
+      "description": "Detectives hunt Mister X across London in the original hidden-movement chase game.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "ravensburger-scotland-yard",
+      "title": "Ravensburger Scotland Yard"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B08LDQW9CQ?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Pegasus Spiele",
+      "description": "Cooperative detective game solving 16 cases on one giant illustrated city map.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "micromacro-crime-city",
+      "title": "MicroMacro: Crime City",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B07B7S5TCX?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Kosmos",
+      "description": "Escape-room-in-a-box murder on a train, for listeners who like timed puzzle pressure.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "exit-dead-man-on-the-orient-express",
+      "title": "EXIT: The Game – Dead Man on the Orient Express",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B077XVY44P?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Space Cowboys",
+      "description": "Three app-assisted escape-room scenarios, including a cursed manor investigation.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "unlock-mystery-adventures",
+      "title": "Unlock! Mystery Adventures",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/2370990074?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Space Cowboys",
+      "description": "Ten written cases with map, directory and newspapers — pure deduction, no app.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "sherlock-holmes-consulting-detective-thames-murders",
+      "title": "Sherlock Holmes Consulting Detective: The Thames Murders & Other Cases",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B08C1MWXFM?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Unsolved Case Files",
+      "description": "1947 cold case of a missing WWII spy, a further case beyond the two already listed.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "unsolved-case-files-veronica-falcone",
+      "title": "Unsolved Case Files: Veronica Falcone",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B085ZNYPR3?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Hunt A Killer",
+      "description": "Standalone boxed mystery from the brand that popularised murder-box games.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "hunt-a-killer-death-at-the-dive-bar",
+      "title": "Hunt A Killer: Death at the Dive Bar",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BSLFD2RC?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Hasbro",
+      "description": "The gateway whodunnit most listeners grew up with, in its current edition.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "hasbro-cluedo-reimagined",
+      "title": "Hasbro Cluedo (Reimagined Classic)",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B07VVCJXFW?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Talking Tables",
+      "description": "1930s train dinner-party kit with three alternative endings for repeat hosting.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "talking-tables-murder-mystery-on-the-train",
+      "title": "Talking Tables Reusable Murder Mystery on the Train",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1800818025?tag=stark0e5-21",
+      "category": "other",
+      "creator": "G. T. Karber",
+      "description": "100 murder-mystery logic puzzles; a stocking-filler for armchair detectives.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "murdle-book-1",
+      "title": "Murdle (Book 1)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1800818068?tag=stark0e5-21",
+      "category": "other",
+      "creator": "G. T. Karber",
+      "description": "Third Murdle volume for listeners who finished the first and want more cases.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "murdle-even-more-killer-puzzles",
+      "title": "Murdle: Even More Killer Puzzles (Book 3)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1408731061?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Jack Rosewood",
+      "description": "Crosswords, cryptograms and trivia built around real cases, from a UK publisher.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-ultimate-true-crime-puzzle-book",
+      "title": "The Ultimate True Crime Puzzle Book"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0C8MFFDYQ?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Vuinezo",
+      "description": "Cosy listening blanket with a crime-scene and detective design for documentary nights.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "true-crime-blanket",
+      "title": "Vuinezo True Crime Blanket (60\" x 50\")",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B09M3NPNWY?tag=stark0e5-21",
+      "category": "other",
+      "creator": "YouNique Designs",
+      "description": "Simple true-crime fan mug for coffee during a long episode.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "true-crime-mug",
+      "title": "YouNique Designs True Crime Mug (11oz, black handle)",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CRZ9C73R?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Gibsons",
+      "description": "Village whodunnit jigsaw with hidden clues and visual jokes to spot while listening.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "gibsons-jokesaws-midsummer-mayhem",
+      "title": "Gibsons Jokesaws: Midsummer Mayhem 1000-piece jigsaw",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BYWMLVG1?tag=stark0e5-21",
+      "category": "other",
+      "creator": "JBL",
+      "description": "Budget on-ear pair for long podcast sessions.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "jbl-tune-520bt",
+      "title": "JBL Tune 520BT Wireless On-Ear Headphones (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0D3LGQ841?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Sennheiser",
+      "description": "Mid-range noise-cancelling over-ears; the dongle helps laptop and TV listening.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "sennheiser-accentum",
+      "title": "Sennheiser ACCENTUM Wireless Special Edition (with BTD 600 dongle)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BJ6693FX?tag=stark0e5-21",
+      "category": "other",
+      "creator": "soundcore",
+      "description": "Value noise-cancelling over-ears for travel and commuting.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "soundcore-space-q45",
+      "title": "soundcore by Anker Space Q45 Adaptive Noise Cancelling Headphones"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0B6GHW1SX?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Sennheiser",
+      "description": "Premium over-ears for listeners who want long battery life.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "sennheiser-momentum-4",
+      "title": "Sennheiser MOMENTUM 4 Wireless Noise Cancelling Headphones (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B00HVLUR86?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Audio-Technica",
+      "description": "Wired studio-style pair for desk listening and recording, no charging needed.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "audio-technica-ath-m50x",
+      "title": "Audio-Technica ATH-M50x Professional Monitor Headphones (Black, wired)"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BTJD6LCL?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Sony",
+      "description": "Lightweight budget on-ears for everyday listening.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "sony-wh-ch520",
+      "title": "Sony WH-CH520 Wireless On-Ear Headphones (Black)",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CXJBH48R?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Bose",
+      "description": "Comfort-first noise-cancelling over-ears for flights and focus.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "bose-quietcomfort-sc",
+      "title": "Bose QuietComfort SC Wireless Noise Cancelling Headphones (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BXM3ZFKC?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Sony",
+      "description": "Small, light noise-cancelling earbuds for smaller ears.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "sony-wf-c700n",
+      "title": "Sony WF-C700N Wireless Noise Cancelling Earbuds (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BZV8HLX3?tag=stark0e5-21",
+      "category": "other",
+      "creator": "soundcore",
+      "description": "Budget noise-cancelling earbuds with wireless charging.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "soundcore-liberty-4-nc",
+      "title": "soundcore by Anker Liberty 4 NC Wireless Noise Cancelling Earbuds (White)"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0C347NRD4?tag=stark0e5-21",
+      "category": "other",
+      "creator": "JBL",
+      "description": "Affordable noise-cancelling earbuds for daily podcast listening.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "jbl-tune-buds",
+      "title": "JBL Tune Buds True Wireless Noise Cancelling Earbuds",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0DGHWD7CT?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Apple",
+      "description": "For iPhone listeners who prefer an open fit.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "apple-airpods-4",
+      "title": "Apple AirPods 4 Wireless Earbuds (USB-C case)"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CHW48WSC?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Samsung",
+      "description": "For Samsung and Android listeners wanting secure-fit noise-cancelling buds.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "samsung-galaxy-buds-fe",
+      "title": "Samsung Galaxy Buds FE Wireless Earbuds (White, UK version)",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CD2FSRDD?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Bose",
+      "description": "Premium noise-cancelling earbuds for noisy commutes.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "bose-quietcomfort-ultra-earbuds",
+      "title": "Bose QuietComfort Ultra Wireless Noise Cancelling Earbuds (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CXPR5412?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Nothing",
+      "description": "Distinctive-design noise-cancelling earbuds at a mid-range level.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "nothing-ear-a",
+      "title": "Nothing Ear (a) Wireless Earbuds (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0979RDMR4?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Beats",
+      "description": "For Apple and Android crossover listeners who want a compact case.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "beats-studio-buds",
+      "title": "Beats Studio Buds True Wireless Noise Cancelling Earbuds (Black)"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0C9LDWLL6?tag=stark0e5-21",
+      "category": "other",
+      "creator": "MUSICOZY",
+      "description": "For side sleepers who fall asleep to podcasts.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "musicozy-sleep-headband",
+      "title": "MUSICOZY Sleep Headphones Headband (Bluetooth, thin speakers)",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BQZBMXD4?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Twelve South",
+      "description": "Use wireless headphones with plane, gym and TV 3.5mm sockets.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "twelve-south-airfly-se",
+      "title": "Twelve South AirFly SE Bluetooth Transmitter"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B08C4ZZVYN?tag=stark0e5-21",
+      "category": "other",
+      "creator": "QinCoon",
+      "description": "Desk storage for over-ear headphones.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "qincoon-headphone-stand",
+      "title": "QinCoon Headphone Stand (Walnut Wood & Aluminium, Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0C9CJKCH3?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Anker",
+      "description": "Keeps phone and earbuds charged on long listening days out.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "anker-nano-power-bank-10000",
+      "title": "Anker Nano Power Bank 10,000mAh Portable Charger (built-in USB-C cable)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CQ1S11Q3?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Spigen",
+      "description": "Protective case for an AirPods Pro 2 charging case.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "spigen-airpods-pro-2-case",
+      "title": "Spigen Ultra Hybrid MagFit Case for AirPods Pro 2 (ZeroOne White)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BXSXH23Z?tag=stark0e5-21",
+      "category": "other",
+      "creator": "FIFINE",
+      "description": "Beginner mic: USB now with an XLR upgrade path later, plus a headphone monitoring jack.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "fifine-ampligame-am8",
+      "title": "FIFINE AmpliGame AM8 XLR/USB Dynamic Microphone (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BSFG4SCW?tag=stark0e5-21",
+      "category": "other",
+      "creator": "MAONO",
+      "description": "USB/XLR dynamic mic with mute, gain knob and headphone jack for beginners.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "maono-pd200x",
+      "title": "MAONO PD200X XLR/USB Dynamic Podcast Microphone (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0FLKJ7FH7?tag=stark0e5-21",
+      "category": "other",
+      "creator": "HyperX",
+      "description": "Plug-and-play beginner mic with built-in pop filter and shock mount.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "hyperx-solocast-2",
+      "title": "HyperX SoloCast 2 USB Condenser Microphone (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B07W6ZZZWK?tag=stark0e5-21",
+      "category": "other",
+      "creator": "TONOR",
+      "description": "All-in-one desk kit for a first podcast: stand, shock mount and pop filter included.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "tonor-tc-777",
+      "title": "TONOR TC-777 USB Podcast Microphone with Tripod Stand and Pop Filter"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B06XQ39XCY?tag=stark0e5-21",
+      "category": "other",
+      "creator": "FIFINE",
+      "description": "Budget USB mic for recording voiceovers and podcasts on a laptop or desktop.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "fifine-k669b",
+      "title": "FIFINE K669B USB Condenser Microphone"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CT6DFXRH?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Razer",
+      "description": "Ultra-compact plug-and-play mic with tap-to-mute for small desks.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "razer-seiren-v3-mini",
+      "title": "Razer Seiren V3 Mini USB Microphone (White)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B006DIA77E?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Blue",
+      "description": "Simple cardioid USB starter mic with an adjustable desktop stand.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "blue-snowball-ice",
+      "title": "Blue Snowball iCE USB Microphone (White)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0BQHHZ1QQ?tag=stark0e5-21",
+      "category": "other",
+      "creator": "RØDE",
+      "description": "Step-up mic: USB for simplicity now, XLR for a future interface; shock mount and pop filter included.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "rode-nt1-5th-generation",
+      "title": "RØDE NT1 5th Generation Condenser Microphone, XLR and USB (Black)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0C5JSHP7M?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Focusrite",
+      "description": "One-mic-input interface for a solo podcaster moving to an XLR microphone.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "focusrite-scarlett-solo-4th-gen",
+      "title": "Focusrite Scarlett Solo 4th Gen USB Audio Interface"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B00EK1OTZC?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Behringer",
+      "description": "Budget first interface for an XLR mic, with phantom power for condensers.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "behringer-u-phoria-um2",
+      "title": "Behringer U-Phoria UM2 USB Audio Interface"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CBHMYMN9?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Elgato",
+      "description": "Low-profile boom arm that keeps the mic close without blocking the screen.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "elgato-wave-mic-arm-lp",
+      "title": "Elgato Wave Mic Arm LP (White)"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0DGQLRP4C?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Elgato",
+      "description": "Adjustable desktop stand for podcasters who do not want a clamp-on boom arm.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "elgato-wave-desk-stand",
+      "title": "Elgato Wave Desk Stand"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B000AJIF4E?tag=stark0e5-21",
+      "category": "other",
+      "creator": "Sony",
+      "description": "Wired monitoring headphones for hearing your own voice while recording.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "sony-mdr-7506",
+      "title": "Sony MDR-7506 Closed-Back Studio Monitor Headphones"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0008159262?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Patrick Radden Keefe",
+      "description": "The 1972 abduction of Jean McConville in Belfast and the wider history of the Troubles.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "say-nothing",
+      "title": "Say Nothing"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0007450737?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Michael Bilton",
+      "description": "Account of the hunt for convicted murderer Peter Sutcliffe and the failures of the investigation.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "wicked-beyond-belief",
+      "title": "Wicked Beyond Belief",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0751577502?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Howard Sounes",
+      "description": "Journalist's account of the Fred and Rose West case and Rose West's conviction.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "fred-and-rose",
+      "title": "Fred & Rose"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1447266587?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Gitta Sereny",
+      "description": "Sereny's collaborative biography of Mary Bell, convicted of manslaughter as a child.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "cries-unheard",
+      "title": "Cries Unheard",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1509841148?tag=stark0e5-21",
+      "category": "book",
+      "creator": "The Secret Barrister",
+      "description": "Anonymous barrister's account of cases and problems inside the criminal justice system.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-secret-barrister",
+      "title": "The Secret Barrister"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1784163082?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Sarah Langford",
+      "description": "Eleven cases from Langford's work in the criminal and family courts.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "in-your-defence",
+      "title": "In Your Defence",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1787477096?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Dave Cullen",
+      "description": "Reporting-based reconstruction of the 1999 Columbine attack and its aftermath.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "columbine",
+      "title": "Columbine",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1611854857?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Mark Bowden",
+      "description": "Cold-case investigation and interrogation that led to Lloyd Welch's conviction over the 1975 Lyon sisters case.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-last-stone",
+      "title": "The Last Stone",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1782116303?tag=stark0e5-21",
+      "category": "book",
+      "creator": "David Simon",
+      "description": "A year embedded with Baltimore homicide detectives and their casework.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "homicide-a-year-on-the-killing-streets",
+      "title": "Homicide: A Year on the Killing Streets",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0718182715?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Dr Richard Shepherd",
+      "description": "A forensic pathologist's memoir of high-profile deaths and post-mortem casework.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "unnatural-causes",
+      "title": "Unnatural Causes"
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1529176603?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Professor Dame Sue Black",
+      "description": "A forensic anthropologist on what human bones reveal about identity and cause of death.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "written-in-bone",
+      "title": "Written in Bone"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1784162817?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Professor Dame Sue Black",
+      "description": "Memoir of forensic anthropology work, from criminal cases to mass-fatality identification.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "all-that-remains",
+      "title": "All That Remains",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1788700635?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Patricia Wiltshire",
+      "description": "A forensic ecologist on how pollen, soil and other natural traces link suspects to crime scenes.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "traces",
+      "title": "Traces",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1473678854?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Angela Gallop",
+      "description": "A leading UK forensic scientist's memoir of criminal investigations from scene to courtroom.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "when-the-dogs-dont-bark",
+      "title": "When the Dogs Don't Bark",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/014311882X?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Deborah Blum",
+      "description": "Murder, poison and the birth of forensic medicine in Jazz Age New York.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-poisoners-handbook",
+      "title": "The Poisoner's Handbook",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1617230154?tag=stark0e5-21",
+      "category": "book",
+      "creator": "James Fallon",
+      "description": "A neuroscientist examines brain scans, genetics and his own family history in exploring psychopathy.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-psychopath-inside",
+      "title": "The Psychopath Inside",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0141046864?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Adrian Raine",
+      "description": "Explores research on biological and environmental factors associated with violent behaviour.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-anatomy-of-violence",
+      "title": "The Anatomy of Violence",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0465031420?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Simon Baron-Cohen",
+      "description": "Argues that varying degrees of empathy help explain cruelty and kindness.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-science-of-evil",
+      "title": "The Science of Evil"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/147675683X?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Michael Morton",
+      "description": "Memoir of 25 years in prison before exoneration and life after release.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "getting-life",
+      "title": "Getting Life",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0743417607?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Mara Leveritt",
+      "description": "Investigative account of the West Memphis Three investigation, trials and convictions.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "devils-knot",
+      "title": "Devil's Knot",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0747596484?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Kate Summerscale",
+      "description": "The 1860 Road Hill House murder and the Scotland Yard detective whose career it damaged.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-suspicions-of-mr-whicher",
+      "title": "The Suspicions of Mr Whicher",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1408851164?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Kate Summerscale",
+      "description": "Reconstructs a Victorian London murder case involving a teenage boy and its aftermath.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-wicked-boy",
+      "title": "The Wicked Boy",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/000724889X?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Judith Flanders",
+      "description": "How Victorian fascination with murder and detection shaped modern crime culture.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-invention-of-murder",
+      "title": "The Invention of Murder",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1784706744?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Misha Glenny",
+      "description": "A journey through international organised crime, from gunrunners to money launderers.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "mcmafia",
+      "title": "McMafia",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1035062321?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Roberto Saviano",
+      "description": "Investigative account of the Camorra's grip on Naples and its businesses.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "gomorrah",
+      "title": "Gomorrah",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1785030426?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Tom Wainwright",
+      "description": "The drug trade examined as a business, from coca farmers to cartel leaders.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "narconomics",
+      "title": "Narconomics",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1786490714?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Mark Bowden",
+      "description": "Bowden's account of the hunt for Medellín cartel leader Pablo Escobar, who died in 1993.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "killing-pablo",
+      "title": "Killing Pablo",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0340922656?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Joseph D. Pistone",
+      "description": "Pistone's own account of six years undercover inside the Mafia and the convictions that followed.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "donnie-brasco",
+      "title": "Donnie Brasco",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1785031546?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Nicholas Pileggi",
+      "description": "Pileggi's account of mob-linked Las Vegas casino operations and how that control unravelled.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "casino",
+      "title": "Casino",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0099510669?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Kirk Wallace Johnson",
+      "description": "The theft of rare bird specimens from the Natural History Museum at Tring and the investigation that followed.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-feather-thief",
+      "title": "The Feather Thief",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1471186261?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Michael Finkel",
+      "description": "The story of Stéphane Breitwieser, who stole hundreds of artworks from European museums.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-art-thief",
+      "title": "The Art Thief",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1912854546?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Tom Wright & Bradley Hope",
+      "description": "How Jho Low allegedly embezzled billions from Malaysia's 1MDB fund; the reporters' account of the scandal.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "billion-dollar-whale",
+      "title": "Billion Dollar Whale",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0753547007?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Nick Bilton",
+      "description": "The rise of the Silk Road marketplace and the investigation that led to Ross Ulbricht's conviction.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "american-kingpin",
+      "title": "American Kingpin",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": true,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1529062489?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Patrick Radden Keefe",
+      "description": "Keefe's account of the Sackler family, Purdue Pharma, OxyContin marketing and the investigations that followed.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "empire-of-pain",
+      "title": "Empire of Pain"
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1591840538?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Bethany McLean & Peter Elkind",
+      "description": "McLean and Elkind's account of Enron's rise, accounting scandal, collapse and executive prosecutions.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-smartest-guys-in-the-room",
+      "title": "The Smartest Guys in the Room",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/067179227X?tag=stark0e5-21",
+      "category": "book",
+      "creator": "James B. Stewart",
+      "description": "Stewart's account of the 1980s Wall Street insider-trading ring and the prosecutions that brought it down.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "den-of-thieves",
+      "title": "Den of Thieves",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0751563390?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Nick Leeson",
+      "description": "Leeson's own account of the unauthorised trading that collapsed Barings Bank and led to his prison sentence.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "rogue-trader",
+      "title": "Rogue Trader",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B0CVSGCZVF?tag=stark0e5-21",
+      "category": "audiobook",
+      "creator": "Frank Abagnale",
+      "description": "Abagnale's own account of his impersonations and cheque fraud, and his later work in fraud prevention. Audiobook edition.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "catch-me-if-you-can-audiobook",
+      "title": "Catch Me If You Can (audiobook)",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/B07MHXYD12?tag=stark0e5-21",
+      "category": "audiobook",
+      "creator": "Patrick Radden Keefe",
+      "description": "The 1972 abduction of Jean McConville in Belfast and the wider history of the Troubles. Audiobook edition.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "say-nothing-audiobook",
+      "title": "Say Nothing (audiobook)",
+      "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    }
+  ],
+  "placements": [
+    {
+      "slug": "say-nothing",
+      "page_type": "page",
+      "page_key": "bookshop",
+      "position": 100
+    },
+    {
+      "slug": "empire-of-pain",
+      "page_type": "page",
+      "page_key": "bookshop",
+      "position": 101
+    },
+    {
+      "slug": "murdle-book-1",
+      "page_type": "page",
+      "page_key": "bookshop",
+      "position": 102
+    },
+    {
+      "slug": "hidden-games-little-gomersal",
+      "page_type": "page",
+      "page_key": "bookshop",
+      "position": 103
+    },
+    {
+      "slug": "cryptic-killers-murder-of-a-millionaire",
+      "page_type": "page",
+      "page_key": "bookshop",
+      "position": 104
+    },
+    {
+      "slug": "sennheiser-momentum-4",
+      "page_type": "page",
+      "page_key": "bookshop",
+      "position": 105
+    },
+    {
+      "slug": "say-nothing",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 100
+    },
+    {
+      "slug": "empire-of-pain",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 101
+    },
+    {
+      "slug": "fred-and-rose",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 102
+    },
+    {
+      "slug": "the-secret-barrister",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 103
+    },
+    {
+      "slug": "unnatural-causes",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 104
+    },
+    {
+      "slug": "written-in-bone",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 105
+    },
+    {
+      "slug": "the-science-of-evil",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 106
+    },
+    {
+      "slug": "in-cold-blood",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 107
+    },
+    {
+      "slug": "ill-be-gone-in-the-dark",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 108
+    },
+    {
+      "slug": "mindhunter",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 109
+    },
+    {
+      "slug": "helter-skelter",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 110
+    },
+    {
+      "slug": "lost-girls",
+      "page_type": "page",
+      "page_key": "bookshop-books",
+      "position": 111
+    },
+    {
+      "slug": "ill-be-gone-in-the-dark-audiobook",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 100
+    },
+    {
+      "slug": "in-cold-blood-audiobook",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 101
+    },
+    {
+      "slug": "mindhunter-audiobook",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 102
+    },
+    {
+      "slug": "people-who-eat-darkness-audiobook",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 103
+    },
+    {
+      "slug": "american-predator-audiobook",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 104
+    },
+    {
+      "slug": "unmasked-audiobook",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 105
+    },
+    {
+      "slug": "the-cases-that-haunt-us-audiobook",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 106
+    },
+    {
+      "slug": "audible-membership",
+      "page_type": "page",
+      "page_key": "bookshop-audiobooks",
+      "position": 107
+    },
+    {
+      "slug": "hidden-games-little-gomersal",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 100
+    },
+    {
+      "slug": "cryptic-killers-murder-of-a-millionaire",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 101
+    },
+    {
+      "slug": "cryptic-killers-marine-biologist",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 102
+    },
+    {
+      "slug": "cryptic-killers-movie-theater",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 103
+    },
+    {
+      "slug": "cryptic-killers-mediluck-medicines",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 104
+    },
+    {
+      "slug": "professor-puzzle-murder-in-tinseltown",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 105
+    },
+    {
+      "slug": "murder-mystery-case-files-art-of-murder",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 106
+    },
+    {
+      "slug": "talking-tables-murder-mystery-botanic-gardens",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 107
+    },
+    {
+      "slug": "gibsons-221b-baker-street",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 108
+    },
+    {
+      "slug": "ravensburger-scotland-yard",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 109
+    },
+    {
+      "slug": "chronicles-of-crime",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 110
+    },
+    {
+      "slug": "unsolved-case-files-jamie-banks",
+      "page_type": "page",
+      "page_key": "bookshop-games",
+      "position": 111
+    },
+    {
+      "slug": "murdle-book-1",
+      "page_type": "page",
+      "page_key": "bookshop-gifts",
+      "position": 100
+    },
+    {
+      "slug": "murdle-even-more-killer-puzzles",
+      "page_type": "page",
+      "page_key": "bookshop-gifts",
+      "position": 101
+    },
+    {
+      "slug": "the-ultimate-true-crime-puzzle-book",
+      "page_type": "page",
+      "page_key": "bookshop-gifts",
+      "position": 102
+    },
+    {
+      "slug": "gibsons-221b-baker-street",
+      "page_type": "page",
+      "page_key": "bookshop-gifts",
+      "position": 103
+    },
+    {
+      "slug": "hidden-games-little-gomersal",
+      "page_type": "page",
+      "page_key": "bookshop-gifts",
+      "position": 104
+    },
+    {
+      "slug": "stay-sexy-and-dont-get-murdered",
+      "page_type": "page",
+      "page_key": "bookshop-gifts",
+      "position": 105
+    },
+    {
+      "slug": "sennheiser-momentum-4",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 100
+    },
+    {
+      "slug": "bose-quietcomfort-sc",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 101
+    },
+    {
+      "slug": "soundcore-space-q45",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 102
+    },
+    {
+      "slug": "sennheiser-accentum",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 103
+    },
+    {
+      "slug": "jbl-tune-520bt",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 104
+    },
+    {
+      "slug": "audio-technica-ath-m50x",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 105
+    },
+    {
+      "slug": "sony-wf-c700n",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 106
+    },
+    {
+      "slug": "bose-quietcomfort-ultra-earbuds",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 107
+    },
+    {
+      "slug": "apple-airpods-4",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 108
+    },
+    {
+      "slug": "soundcore-liberty-4-nc",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 109
+    },
+    {
+      "slug": "nothing-ear-a",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 110
+    },
+    {
+      "slug": "beats-studio-buds",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 111
+    },
+    {
+      "slug": "twelve-south-airfly-se",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 112
+    },
+    {
+      "slug": "anker-nano-power-bank-10000",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 113
+    },
+    {
+      "slug": "fifine-ampligame-am8",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 114
+    },
+    {
+      "slug": "maono-pd200x",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 115
+    },
+    {
+      "slug": "rode-nt1-5th-generation",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 116
+    },
+    {
+      "slug": "blue-yeti-usb",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 117
+    },
+    {
+      "slug": "rode-nt-usb-mini",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 118
+    },
+    {
+      "slug": "sony-wh-1000xm5",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 119
+    },
+    {
+      "slug": "apple-airpods-pro-2-usb-c",
+      "page_type": "page",
+      "page_key": "bookshop-listening",
+      "position": 120
+    },
+    {
+      "slug": "say-nothing",
+      "page_type": "case",
+      "page_key": "kristin-smart",
+      "position": 100,
+      "note": "For readers who want long-form missing-person and cold-case investigations. These books cover other cases, not this one."
+    },
+    {
+      "slug": "the-last-stone",
+      "page_type": "case",
+      "page_key": "kristin-smart",
+      "position": 101,
+      "note": "For readers who want long-form missing-person and cold-case investigations. These books cover other cases, not this one."
+    },
+    {
+      "slug": "the-last-stone",
+      "page_type": "case",
+      "page_key": "lynette-dawson",
+      "position": 100,
+      "note": "For readers who want long-form missing-person and cold-case investigations. These books cover other cases, not this one."
+    },
+    {
+      "slug": "say-nothing",
+      "page_type": "case",
+      "page_key": "lynette-dawson",
+      "position": 101,
+      "note": "For readers who want long-form missing-person and cold-case investigations. These books cover other cases, not this one."
+    },
+    {
+      "slug": "the-last-stone",
+      "page_type": "case",
+      "page_key": "maura-murray",
+      "position": 100,
+      "note": "For readers who want long-form missing-person and cold-case investigations. These books cover other cases, not this one."
+    },
+    {
+      "slug": "say-nothing",
+      "page_type": "case",
+      "page_key": "maura-murray",
+      "position": 101,
+      "note": "For readers who want long-form missing-person and cold-case investigations. These books cover other cases, not this one."
+    },
+    {
+      "slug": "the-science-of-evil",
+      "page_type": "case",
+      "page_key": "heaven-s-gate",
+      "position": 100,
+      "note": "Background reading on empathy and cruelty. This book is about the psychology of harm, not the Heaven's Gate case itself."
+    }
+  ]
+}
