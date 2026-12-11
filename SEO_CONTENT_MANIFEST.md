@@ -169,6 +169,49 @@ Peterson guides; `the-clearing` is the real Gimlet / Pineapple Street series,
 so it stays published with its description corrected. The California and
 serial killer books guides no longer link to the removed rows.
 
+## Batch 6 — Twelve more documentary guides (11 Dec 2026)
+
+Audit before writing: none of these titles had a guide (checked against all
+161 posts). Same structure as batch 5. The Sean Combs, Twin Flames and Tiger
+King guides separate jury findings from allegations; the Smollett guide
+explains that the 2024 reversal rested on due process, not on the evidence.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/tiger-king-netflix-joe-exotic-where-is-he-now | tiger king true story / where is joe exotic now | Courtroom, unsolved |
+| /blog/monster-ed-gein-story-netflix-true-story | monster ed gein story true story | Serial killers |
+| /blog/amy-bradley-is-missing-netflix-cruise-disappearance | amy bradley is missing netflix | Missing persons |
+| /blog/sean-combs-the-reckoning-netflix-diddy-case | sean combs the reckoning / diddy sentence appeal | Celebrity trials |
+| /blog/gypsy-rose-blanchard-true-story-where-is-she-now | gypsy rose blanchard true story / where is she now | Courtroom, medical |
+| /blog/lucie-blackman-netflix-joji-obara | lucie blackman netflix / where is joji obara now | Missing persons, UK |
+| /blog/jussie-smollett-netflix-documentary-hoax-case | the truth about jussie smollett netflix | Celebrity trials |
+| /blog/american-manhunt-oj-simpson-netflix-true-story | american manhunt oj simpson | Celebrity trials |
+| /blog/fyre-netflix-billy-mcfarland-where-is-he-now | fyre netflix / where is billy mcfarland now | Fraud |
+| /blog/escaping-twin-flames-netflix-twin-flames-universe | escaping twin flames true story | Cults |
+| /blog/times-square-killer-netflix-richard-cottingham | times square killer netflix / richard cottingham | Serial killers, cold cases |
+| /blog/the-vow-hbo-nxivm-keith-raniere | the vow hbo / keith raniere now | Cults, beyond Netflix |
+
+Incoming links were added from the cult, serial killer, missing persons,
+courtroom, fraud, British, medical and California podcast guides and from the
+Dahmer and Menendez guides. Covers use `GUIDE_COVERS` seeds 150–161.
+
+Also fixed in this batch: 18 internal links that pointed at redirected or
+missing slugs (`best-true-crime-books-2026`, `/podcasts/casefile`,
+`australian-true-crime-meshel-laurie`) or listed `relatedPodcasts` slugs
+that do not exist.
+
+Dated facts to revisit: the Second Circuit's ruling on Sean Combs's appeal
+(argued April 2026, no decision by 11 Dec 2026); any charges from the Michigan
+Attorney General's Twin Flames Universe investigation; the official cause of
+Ken Urker's death; Joe Exotic's custody status.
+
+Database rows to review (not linked from any guide): `escaping-twin-flames`
+and `oj-simpson-the-greatest-crime-story-of-our-time` could not be matched to a
+podcast on Apple Podcasts, and `stolen-youth-inside-the-cult-at-sarah-lawrence`
+shares its title with a Hulu documentary series. All three have no Apple ID and
+an episode count of "Limited series"; 80 published rows share that pattern and
+are worth a single audit pass.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which

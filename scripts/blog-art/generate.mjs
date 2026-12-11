@@ -521,6 +521,18 @@ const GUIDE_COVERS = [
   ['the-ripper-netflix-yorkshire-ripper-peter-sutcliffe', 'THE RIPPER', 'rain', 147],
   ['our-father-netflix-donald-cline-fertility-fraud', 'OUR FATHER', 'suburb', 148],
   ['i-just-killed-my-dad-netflix-anthony-templet', 'I JUST KILLED MY DAD', 'forest', 149],
+  ['tiger-king-netflix-joe-exotic-where-is-he-now', 'TIGER KING', 'road', 150],
+  ['monster-ed-gein-story-netflix-true-story', 'MONSTER: THE ED GEIN STORY', 'snow', 151],
+  ['amy-bradley-is-missing-netflix-cruise-disappearance', 'AMY BRADLEY IS MISSING', 'coast', 152],
+  ['sean-combs-the-reckoning-netflix-diddy-case', 'SEAN COMBS: THE RECKONING', 'court', 153],
+  ['gypsy-rose-blanchard-true-story-where-is-she-now', 'GYPSY ROSE BLANCHARD', 'suburb', 154],
+  ['lucie-blackman-netflix-joji-obara', 'MISSING: LUCIE BLACKMAN', 'city', 155],
+  ['jussie-smollett-netflix-documentary-hoax-case', 'THE TRUTH ABOUT JUSSIE SMOLLETT?', 'rain', 156],
+  ['american-manhunt-oj-simpson-netflix-true-story', 'AMERICAN MANHUNT: O.J. SIMPSON', 'palmsuburb', 157],
+  ['fyre-netflix-billy-mcfarland-where-is-he-now', 'FYRE', 'island', 158],
+  ['escaping-twin-flames-netflix-twin-flames-universe', 'ESCAPING TWIN FLAMES', 'forest', 159],
+  ['times-square-killer-netflix-richard-cottingham', 'THE TIMES SQUARE KILLER', 'city', 160],
+  ['the-vow-hbo-nxivm-keith-raniere', 'THE VOW', 'suburb', 161],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
