@@ -485,6 +485,75 @@ Dated facts to revisit:
 - Colin Pitchfork's parole (refused October 2025).
 - Purdue Pharma's dissolution and successor company (sentenced April 2026).
 
+## Batch 12 — Twelve more documentary and drama guides (12 Dec 2026)
+
+Audit before writing: none of these titles had a guide. Three cover British
+dramas (The Thief, His Wife and the Canoe; A Very English Scandal; and
+Heavenly Creatures, a New Zealand film with a British link), and nine cover
+American films and series (Killers of the Flower Moon, The Good Nurse,
+Monster, Black Mass, Escape at Dannemora, I, Tonya, Capote / In Cold Blood,
+Bernie, Catch Me If You Can). All carry the "TV drama" or "Netflix" tag so
+they appear on /true-crime-documentaries.
+
+Held back (do not publish without a fresh legal check):
+- The Sixth Commandment (BBC, murder of Peter Farquhar): Ben Field's murder
+  conviction was quashed on 16 April 2026 and the Supreme Court rejected the
+  CPS appeal on 2 December 2026. A retrial is pending, so a guide now risks
+  contempt.
+- Lockerbie (Sky drama): the drama has no Wikipedia page to source it from,
+  and Abu Agila Mas'ud's US trial is listed for January 2027.
+- The Wolf of Wall Street and The Good Mothers: no matching podcast episodes
+  in the database.
+
+Legal care and disputed facts:
+- A Very English Scandal: Jeremy Thorpe and his three co-defendants are
+  described as acquitted. Norman Scott's account of a relationship is framed
+  as his allegation, alongside Thorpe's denial. The "sick dog" remark is
+  attributed to Peter Bessell's evidence. The gunman is not named.
+- I, Tonya: Tonya Harding is described as pleading guilty only to conspiracy
+  to hinder prosecution. Her denial of advance knowledge is stated, and she is
+  not described as involved in planning the attack.
+- Catch Me If You Can: documented convictions are listed separately from
+  claims that have been challenged. Every challenge is attributed (Louisiana
+  bar and attorney general's office, Georgia hospital administrators, BYU,
+  FBI spokesperson, Alan C. Logan, Javier Leiva), and Abagnale's own 2002
+  concession and his response to Logan are included.
+- Escape at Dannemora: Joyce Mitchell's denial of the series' sexual
+  relationships is quoted.
+- Black Mass: the FBI's informant claim is set against Bulger's denial.
+- Bernie: Wikipedia gives conflicting figures for the original 1999
+  sentence, so the guide says only "convicted of murder".
+
+Dated facts to revisit: Bernie Tiede becomes eligible for parole on
+3 August 2029. Pauline Parker's death (October 2026) is taken from Wikipedia.
+Recheck the Ben Field retrial and the Mas'ud trial before reconsidering the
+two held-back titles.
+
+Sources: Wikipedia articles for all guides, checked claim by claim against
+the page text. Statements that appeared only in a fetch tool's summary and
+could not be confirmed in the page text were removed (for example, Depp
+being refused a meeting with Bulger, and the name of the Clutters' farm).
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/the-thief-his-wife-and-the-canoe-itv-john-darwin-true-story | the thief his wife and the canoe true story / john darwin | UK, fraud (drama) |
+| /blog/killers-of-the-flower-moon-osage-murders-true-story | killers of the flower moon true story / osage murders | US historical crime (film) |
+| /blog/the-good-nurse-netflix-charles-cullen-true-story | the good nurse true story / charles cullen | US serial killers, medical crime (Netflix) |
+| /blog/a-very-english-scandal-bbc-jeremy-thorpe-true-story | a very english scandal true story / jeremy thorpe | UK, political scandal, courtroom (drama) |
+| /blog/monster-charlize-theron-aileen-wuornos-true-story | monster true story / aileen wuornos | US serial killers, Florida (film) |
+| /blog/black-mass-whitey-bulger-true-story | black mass true story / whitey bulger | US organised crime (film) |
+| /blog/escape-at-dannemora-showtime-true-story | escape at dannemora true story / richard matt david sweat | US, manhunts (drama) |
+| /blog/i-tonya-tonya-harding-nancy-kerrigan-true-story | i tonya true story / tonya harding nancy kerrigan | US, sport (film) |
+| /blog/heavenly-creatures-parker-hulme-murder-true-story | heavenly creatures true story / parker hulme murder | New Zealand historical crime (film) |
+| /blog/capote-in-cold-blood-clutter-family-true-story | capote true story / in cold blood clutter family | US historical crime, books (film) |
+| /blog/bernie-tiede-marjorie-nugent-true-story | bernie true story / bernie tiede | Texas (film) |
+| /blog/catch-me-if-you-can-frank-abagnale-true-story | catch me if you can true story / frank abagnale | Fraud, white-collar (film) |
+
+Incoming links were added from the British, courtroom, fraud, medical crime,
+serial killer, white-collar, Florida, New Zealand, Texas, classic books and
+American books guides, and between the new guides. Covers use `GUIDE_COVERS`
+seeds 221–232.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
