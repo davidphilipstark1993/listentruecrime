@@ -141,6 +141,32 @@ victim's story are not. Keep recommendations relevant — one to three
 genuinely related products per page, never unrelated products added
 to inflate link counts.
 
+## Future articles
+
+Every new article or guide should include relevant affiliate
+recommendations where appropriate, planned in from the first draft
+rather than bolted on afterwards:
+
+- **Genuine relevance only.** Recommend a book, audiobook, game or
+  piece of listening/recording kit because it genuinely fits the
+  article's subject. If nothing fits, include nothing — an article
+  with no affiliate links is always acceptable.
+- **Sensitive cases stay clean.** Child-victim cases and other
+  sensitive stories carry no affiliate recommendations at all.
+  Parallels on case pages must be labelled as a different case.
+- **Ad labelling.** Wholly-affiliate pages set `affiliatePage: true`
+  in frontmatter for the "Ad" badge; mixed editorial carries the
+  "(paid link)" marker, and the Amazon disclosure sentence sits at
+  the top of every page with a link, before the first link.
+- **Tag and verification.** Every Amazon URL carries tag
+  `stark0e5-21` and nothing else. Verify the ASIN before adding a
+  product — a direct `amazon.co.uk/dp/<ASIN>` page seen live means
+  it can go in active (Tier A); anything sourced second-hand goes in
+  inactive (Tier B) until it has been checked live and activated in
+  `/admin/affiliates`. Never invent an ASIN or a tracking ID.
+- **No prices, images, ratings or review quotes**, and no claimed
+  testing — text links with honest, factual copy only.
+
 ## Migrations
 
 - `013_affiliate_products.sql` / `014_affiliate_placement_notes.sql` — the original system.
