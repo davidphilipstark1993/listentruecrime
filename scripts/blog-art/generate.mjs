@@ -592,6 +592,18 @@ const GUIDE_COVERS = [
   ['dopesick-hulu-purdue-pharma-oxycontin-true-story', 'DOPESICK', 'road', 218],
   ['boston-strangler-hulu-film-true-story', 'BOSTON STRANGLER', 'city', 219],
   ['american-crime-story-versace-andrew-cunanan-true-story', 'VERSACE', 'palmsuburb', 220],
+  ['the-thief-his-wife-and-the-canoe-itv-john-darwin-true-story', 'CANOE', 'coast', 221],
+  ['killers-of-the-flower-moon-osage-murders-true-story', 'OSAGE', 'desert', 222],
+  ['the-good-nurse-netflix-charles-cullen-true-story', 'NURSE', 'city', 223],
+  ['a-very-english-scandal-bbc-jeremy-thorpe-true-story', 'THORPE', 'court', 224],
+  ['monster-charlize-theron-aileen-wuornos-true-story', 'WUORNOS', 'road', 225],
+  ['black-mass-whitey-bulger-true-story', 'BULGER', 'city', 226],
+  ['escape-at-dannemora-showtime-true-story', 'DANNEMORA', 'forest', 227],
+  ['i-tonya-tonya-harding-nancy-kerrigan-true-story', 'TONYA', 'snow', 228],
+  ['heavenly-creatures-parker-hulme-murder-true-story', 'CHRISTCHURCH', 'forest', 229],
+  ['capote-in-cold-blood-clutter-family-true-story', 'IN COLD BLOOD', 'desert', 230],
+  ['bernie-tiede-marjorie-nugent-true-story', 'BERNIE', 'suburb', 231],
+  ['catch-me-if-you-can-frank-abagnale-true-story', 'ABAGNALE', 'city', 232],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
