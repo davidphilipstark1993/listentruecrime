@@ -356,6 +356,68 @@ CCRC grounds; Cooper's April 2023 CCRC application; Holmes's custody status
 the BOP locator); Kelly Ellard's parole status after the July 2024
 revocation.
 
+## Batch 10 — Twelve more documentary and drama guides (12 Dec 2026)
+
+Audit before writing: none of these titles had a guide (checked against all
+218 posts); Kim Wall, Anna Stubblefield, Love Has Won, Centra Tech, Rhys
+Jones, Lord Lucan and Rillington Place were not mentioned anywhere on the
+site. Nine guides cover British dramas (Mr Bates vs The Post Office, Maxine,
+Litvinenko, The Moorside, Stephen, Lucan, Rillington Place, Little Boy Blue)
+or a Scandinavian one (The Investigation); three cover documentaries (Tell
+Them You Love Me, Love Has Won, Bitconned). All carry the "TV drama", "TV
+documentary" or "Netflix" tag so they appear on the documentaries hub.
+
+Legal care (UK contempt and defamation):
+- Post Office: Operation Olympos is described only as an investigation into
+  possible offences; no uncharged person is named as an offender.
+- Stephen Lawrence: only Gary Dobson and David Norris, the two men convicted,
+  are named, plus Matthew White, whom the Met named as a suspect in 2023 and
+  who died in 2021. Living unconvicted suspects are not named.
+- Litvinenko: the responsibility of Lugovoy, Kovtun and the Russian state is
+  attributed to the 2016 Owen inquiry and the 2021 ECHR ruling, alongside
+  their denials.
+- Lucan: guilt is attributed to the 1975 inquest verdict, and the guide says
+  he was never tried.
+- Love Has Won: no member is named as an offender, because the charges were
+  dropped.
+- Shannon Matthews: Craig Meehan's separate conviction is stated to have
+  had nothing to do with the kidnapping.
+
+Sources: Wikipedia articles for all guides except Bitconned, which uses the
+SEC litigation release, Decrypt and Netflix Tudum (Wikipedia has no Centra
+Tech article), and Tell Them You Love Me, which uses Netflix Tudum for film
+details. Two official links (sec.gov and police.uk) return 403 to automated
+clients; both were confirmed to exist through search and are kept as the
+primary sources.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/mr-bates-vs-the-post-office-itv-horizon-scandal-true-story | mr bates vs the post office true story / horizon scandal | UK, wrongful conviction, fraud (drama) |
+| /blog/maxine-channel-5-soham-murders-true-story | maxine channel 5 true story / soham murders | UK (drama) |
+| /blog/litvinenko-itv-alexander-litvinenko-poisoning-true-story | litvinenko itvx true story / alexander litvinenko | UK, political crime (drama) |
+| /blog/the-moorside-bbc-shannon-matthews-true-story | the moorside true story / shannon matthews | UK, missing persons (drama) |
+| /blog/stephen-itv-stephen-lawrence-true-story | stephen itv true story / stephen lawrence | UK, police failures (drama) |
+| /blog/lucan-itv-lord-lucan-sandra-rivett-true-story | lucan itv true story / lord lucan | UK, missing persons (drama) |
+| /blog/rillington-place-bbc-john-christie-timothy-evans-true-story | rillington place true story / timothy evans | UK serial killers, wrongful conviction (drama) |
+| /blog/little-boy-blue-itv-rhys-jones-true-story | little boy blue true story / rhys jones | UK, gang violence (drama) |
+| /blog/the-investigation-hbo-kim-wall-true-story | the investigation true story / kim wall | International (drama) |
+| /blog/tell-them-you-love-me-netflix-anna-stubblefield-true-story | tell them you love me true story / anna stubblefield | Courtroom |
+| /blog/love-has-won-hbo-amy-carlson-true-story | love has won true story / amy carlson | Cults |
+| /blog/bitconned-netflix-centra-tech-true-story | bitconned true story / centra tech | Fraud, white-collar |
+
+Incoming links were added from the British, serial killer, wrongful
+conviction, cult, fraud, white-collar, courtroom, missing persons and BBC
+guides. Covers use `GUIDE_COVERS` seeds 198–209. Little Boy Blue has only one
+podcast episode in the database (Spanish-language, Casos Criminales); it is
+labelled as such.
+
+Dated facts to revisit:
+- Operation Olympos charging decisions, reported as not expected before 2027.
+- David Norris's parole, refused December 2025.
+- Anthony Russell's sentence for Ian Huntley's murder (convicted 24 November
+  2026).
+- Any Lucan developments, such as claimed sightings or new theories.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
