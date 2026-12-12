@@ -581,6 +581,17 @@ const GUIDE_COVERS = [
   ['rillington-place-bbc-john-christie-timothy-evans-true-story', 'RILLINGTON PLACE', 'rain', 207],
   ['bitconned-netflix-centra-tech-true-story', 'BITCONNED', 'city', 208],
   ['little-boy-blue-itv-rhys-jones-true-story', 'LITTLE BOY BLUE', 'suburb', 209],
+  ['the-long-shadow-itv-yorkshire-ripper-true-story', 'THE LONG SHADOW', 'city', 210],
+  ['three-girls-bbc-rochdale-true-story', 'THREE GIRLS', 'rain', 211],
+  ['quiz-itv-charles-ingram-millionaire-true-story', 'QUIZ', 'court', 212],
+  ['the-salisbury-poisonings-bbc-novichok-true-story', 'SALISBURY', 'suburb', 213],
+  ['anne-itv-hillsborough-anne-williams-true-story', 'ANNE', 'city', 214],
+  ['the-widower-itv-malcolm-webster-true-story', 'THE WIDOWER', 'road', 215],
+  ['the-hunt-for-raoul-moat-itv-true-story', 'RAOUL MOAT', 'forest', 216],
+  ['code-of-a-killer-itv-colin-pitchfork-dna-true-story', 'CODE OF A KILLER', 'rain', 217],
+  ['dopesick-hulu-purdue-pharma-oxycontin-true-story', 'DOPESICK', 'road', 218],
+  ['boston-strangler-hulu-film-true-story', 'BOSTON STRANGLER', 'city', 219],
+  ['american-crime-story-versace-andrew-cunanan-true-story', 'VERSACE', 'palmsuburb', 220],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {

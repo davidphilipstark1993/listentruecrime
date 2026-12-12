@@ -418,6 +418,73 @@ Dated facts to revisit:
   2026).
 - Any Lucan developments, such as claimed sightings or new theories.
 
+## Batch 11 — Eleven more documentary and drama guides (12 Dec 2026)
+
+Audit before writing: none of these titles had a guide (checked against all
+230 posts). The Yorkshire Ripper already had a Netflix guide (The Ripper), so
+The Long Shadow covers the ITV drama and links to it rather than repeating
+the case. Eight guides cover British dramas (The Long Shadow, Three Girls,
+Quiz, The Salisbury Poisonings, Anne, The Widower, The Hunt for Raoul Moat,
+Code of a Killer); three cover American ones (Dopesick, Boston Strangler,
+The Assassination of Gianni Versace). All carry the "TV drama" tag so they
+appear on the documentaries hub. A twelfth candidate, Netflix's Worst
+Roommate Ever, was dropped: it is an anthology of several cases and could
+not be sourced to the same standard in this batch. Every other candidate
+considered (Des, White House Farm, Four Lives, The Pembrokeshire Murders,
+The Lost Honour of Christopher Jefferies) is already covered.
+
+Legal care (UK contempt and defamation):
+- Hillsborough: David Duckenfield and the three men tried over altered
+  statements are named only alongside their acquittals; the unlawful-killing
+  finding is attributed to the 2016 inquest jury.
+- Salisbury: Russian responsibility is attributed to the UK government, the
+  CPS charging decisions and the 2025 inquiry, alongside Russia's denials.
+  The three GRU officers are described as charged in their absence, not as
+  convicted.
+- Quiz: Charles Ingram's continuing denial is stated, and Jon Ronson's doubts
+  are attributed to him.
+- Three Girls: only convicted men are named.
+- Dopesick: the guide separates Purdue's guilty pleas (2007, 2020) from the
+  Sackler family, who have never been charged and deny wrongdoing.
+- Boston Strangler: Albert DeSalvo is described as having confessed but never
+  been tried, and the DNA result is limited to Mary Sullivan's murder. The
+  film's multiple-killer theory is presented as the film's, and the
+  uncharged men it names are not named.
+- Malcolm Webster: the unproven Abu Dhabi allegations on his Wikipedia page
+  are left out.
+
+Sources: Wikipedia articles for all guides. The Long Shadow also cites the
+ITV press centre casting page, which times out or returns 503 to automated
+clients; it was confirmed to exist through search, and a Stylist article
+(200) is cited alongside it for the cast. Salisbury cites Al Jazeera for the
+2025 inquiry finding.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/the-long-shadow-itv-yorkshire-ripper-true-story | the long shadow true story / yorkshire ripper itv | UK serial killers, police failures (drama) |
+| /blog/three-girls-bbc-rochdale-true-story | three girls true story / rochdale grooming | UK, police failures (drama) |
+| /blog/quiz-itv-charles-ingram-millionaire-true-story | quiz itv true story / charles ingram | UK, courtroom, fraud (drama) |
+| /blog/the-salisbury-poisonings-bbc-novichok-true-story | the salisbury poisonings true story / skripal | UK, political crime (drama) |
+| /blog/anne-itv-hillsborough-anne-williams-true-story | anne itv true story / anne williams hillsborough | UK, miscarriages of justice (drama) |
+| /blog/the-widower-itv-malcolm-webster-true-story | the widower true story / malcolm webster | UK, insurance fraud, murder (drama) |
+| /blog/the-hunt-for-raoul-moat-itv-true-story | the hunt for raoul moat true story / raoul moat | UK, manhunts (drama) |
+| /blog/code-of-a-killer-itv-colin-pitchfork-dna-true-story | code of a killer true story / colin pitchfork | UK, forensics (drama) |
+| /blog/dopesick-hulu-purdue-pharma-oxycontin-true-story | dopesick true story / purdue pharma | White-collar, medical crime (drama) |
+| /blog/boston-strangler-hulu-film-true-story | boston strangler true story / albert desalvo | US serial killers (drama) |
+| /blog/american-crime-story-versace-andrew-cunanan-true-story | assassination of gianni versace true story / andrew cunanan | US serial killers, Florida (drama) |
+
+Incoming links were added from the British, BBC, serial killer, wrongful
+conviction, fraud, white-collar, courtroom, medical crime, Florida and
+forensic guides. Covers use `GUIDE_COVERS` seeds 210–220. Three Girls has no
+matching podcast episode in the database, so it lists none. Dopesick links
+one (RedHanded).
+
+Dated facts to revisit:
+- Shabir Ahmed's deportation (released July 2026; Pakistan refusing return).
+- The three Salisbury suspects (charged in absence; arrest unlikely).
+- Colin Pitchfork's parole (refused October 2025).
+- Purdue Pharma's dissolution and successor company (sentenced April 2026).
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
