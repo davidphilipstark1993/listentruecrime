@@ -569,6 +569,18 @@ const GUIDE_COVERS = [
   ['dirty-john-true-story-john-meehan', 'DIRTY JOHN', 'coast', 195],
   ['murder-in-boston-hbo-charles-stuart-true-story', 'MURDER IN BOSTON', 'city', 196],
   ['killer-sally-netflix-sally-mcneil-true-story', 'KILLER SALLY', 'palmsuburb', 197],
+  ['mr-bates-vs-the-post-office-itv-horizon-scandal-true-story', 'MR BATES', 'court', 198],
+  ['maxine-channel-5-soham-murders-true-story', 'MAXINE', 'suburb', 199],
+  ['litvinenko-itv-alexander-litvinenko-poisoning-true-story', 'LITVINENKO', 'city', 200],
+  ['the-moorside-bbc-shannon-matthews-true-story', 'THE MOORSIDE', 'rain', 201],
+  ['stephen-itv-stephen-lawrence-true-story', 'STEPHEN', 'road', 202],
+  ['lucan-itv-lord-lucan-sandra-rivett-true-story', 'LUCAN', 'city', 203],
+  ['the-investigation-hbo-kim-wall-true-story', 'THE INVESTIGATION', 'coast', 204],
+  ['tell-them-you-love-me-netflix-anna-stubblefield-true-story', 'TELL THEM YOU LOVE ME', 'court', 205],
+  ['love-has-won-hbo-amy-carlson-true-story', 'LOVE HAS WON', 'desert', 206],
+  ['rillington-place-bbc-john-christie-timothy-evans-true-story', 'RILLINGTON PLACE', 'rain', 207],
+  ['bitconned-netflix-centra-tech-true-story', 'BITCONNED', 'city', 208],
+  ['little-boy-blue-itv-rhys-jones-true-story', 'LITTLE BOY BLUE', 'suburb', 209],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
