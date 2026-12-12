@@ -557,6 +557,18 @@ const GUIDE_COVERS = [
   ['candy-love-and-death-candy-montgomery-true-story', 'CANDY AND LOVE & DEATH', 'palmsuburb', 183],
   ['paradise-lost-west-memphis-three-true-story', 'PARADISE LOST', 'forest', 184],
   ['four-lives-bbc-stephen-port-true-story', 'FOUR LIVES', 'city', 185],
+  ['fred-and-rose-west-british-horror-story-netflix', 'FRED & ROSE WEST', 'suburb', 186],
+  ['lost-honour-of-christopher-jefferies-itv-joanna-yeates-true-story', 'JOANNA YEATES', 'snow', 187],
+  ['white-house-farm-itv-jeremy-bamber-true-story', 'WHITE HOUSE FARM', 'road', 188],
+  ['pembrokeshire-murders-itv-john-cooper-true-story', 'PEMBROKESHIRE', 'coast', 189],
+  ['manhunt-itv-levi-bellfield-milly-dowler-true-story', 'MANHUNT', 'rain', 190],
+  ['dr-death-peacock-christopher-duntsch-true-story', 'DR. DEATH', 'city', 191],
+  ['girl-from-plainville-hulu-michelle-carter-true-story', 'PLAINVILLE', 'road', 192],
+  ['under-the-bridge-hulu-reena-virk-true-story', 'UNDER THE BRIDGE', 'forest', 193],
+  ['the-dropout-hulu-elizabeth-holmes-true-story', 'THE DROPOUT', 'palmsuburb', 194],
+  ['dirty-john-true-story-john-meehan', 'DIRTY JOHN', 'coast', 195],
+  ['murder-in-boston-hbo-charles-stuart-true-story', 'MURDER IN BOSTON', 'city', 196],
+  ['killer-sally-netflix-sally-mcneil-true-story', 'KILLER SALLY', 'palmsuburb', 197],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {

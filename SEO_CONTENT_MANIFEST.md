@@ -301,6 +301,61 @@ outcome; any Garda charge in the du Plantier case; results of Damien Echols's
 DNA testing (reported as scheduled for 2026); Jules Thomas's suit against
 Netflix; IOPC gross misconduct investigation into the Stephen Port case.
 
+## Batch 9 — Twelve more documentary and drama guides (12 Dec 2026)
+
+Audit before writing: none of these titles had a guide (checked against all
+206 posts). Fred and Rose West, Elizabeth Holmes and Dr Death were mentioned
+only in list posts, and `podcasts-like-dirty-john` serves the "podcasts like"
+intent rather than the true story, so the new guides do not duplicate them.
+Nine guides cover dramas (White House Farm, The Pembrokeshire Murders,
+Manhunt, The Lost Honour of Christopher Jefferies, Dr. Death, The Girl from
+Plainville, Under the Bridge, The Dropout, Dirty John) and say where the
+drama departs from the record; all carry the "TV drama", "TV documentary" or
+"Netflix" tag so they appear on the documentaries hub.
+
+**Topic dropped for legal reasons:** a planned guide to The Sixth Commandment
+(BBC, Peter Farquhar/Ben Field) was not written. Field's murder conviction
+was quashed by the Court of Appeal on 16 April 2026 with a retrial ordered,
+and a 2 December 2026 ITV report says the Supreme Court has found the
+conviction unsafe and a retrial will follow. With criminal proceedings
+active in England, a "true story" guide risks contempt of court. No existing
+page on the site mentions the case. Revisit only after the retrial ends. The
+Lost Honour of Christopher Jefferies guide replaced it.
+
+Allegations are kept apart from court findings: Jeremy Bamber denies the
+White House Farm murders and his CCRC application was still partly under
+review in 2025; Bellfield's claimed confessions to other crimes (Russell,
+Gold) are reported as claims; Sally McNeil's self-defence account is set
+against the jury's verdict; Holmes's testimony about Balwani is attributed,
+with his denial.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/fred-and-rose-west-british-horror-story-netflix | fred and rose west netflix / british horror story | UK serial killers |
+| /blog/lost-honour-of-christopher-jefferies-itv-joanna-yeates-true-story | lost honour of christopher jefferies / joanna yeates | UK, press ethics (drama) |
+| /blog/white-house-farm-itv-jeremy-bamber-true-story | white house farm true story / jeremy bamber | UK, disputed conviction (drama) |
+| /blog/pembrokeshire-murders-itv-john-cooper-true-story | pembrokeshire murders true story / john cooper | UK, cold cases (drama) |
+| /blog/manhunt-itv-levi-bellfield-milly-dowler-true-story | manhunt itv true story / levi bellfield | UK serial killers (drama) |
+| /blog/dr-death-peacock-christopher-duntsch-true-story | dr death true story / christopher duntsch | Medical crime, Texas (drama) |
+| /blog/girl-from-plainville-hulu-michelle-carter-true-story | girl from plainville true story / michelle carter | Courtroom, New England (drama) |
+| /blog/under-the-bridge-hulu-reena-virk-true-story | under the bridge true story / reena virk | Canada (drama) |
+| /blog/the-dropout-hulu-elizabeth-holmes-true-story | the dropout true story / elizabeth holmes now | Fraud, California (drama) |
+| /blog/dirty-john-true-story-john-meehan | dirty john true story / john meehan | Romance fraud, California (drama) |
+| /blog/murder-in-boston-hbo-charles-stuart-true-story | murder in boston hbo / charles stuart | Wrongful suspicion, Massachusetts |
+| /blog/killer-sally-netflix-sally-mcneil-true-story | killer sally netflix / sally mcneil now | California, courtroom |
+
+Incoming links were added from the British, serial killer, wrongful
+conviction, Canadian, Texas, medical crime, fraud, California, courtroom and
+cold case guides and from podcasts-like-dirty-john. Covers use `GUIDE_COVERS`
+seeds 186–197. No dedicated New England hub exists, so the Carter and Stuart
+guides link to each other.
+
+Dated facts to revisit: the Ben Field retrial (see above); Bamber's remaining
+CCRC grounds; Cooper's April 2023 CCRC application; Holmes's custody status
+(reported 2026 sentence reduction and planned 2027 halfway-house move, check
+the BOP locator); Kelly Ellard's parole status after the July 2024
+revocation.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
