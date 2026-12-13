@@ -128,10 +128,10 @@ advertising") and the footer links to `/terms#affiliate-links`.
 5. Check the link (HEAD request) and confirm availability by hand.
    "Unverified" is the default — a product can be live while
    unverified, but check it before promoting it.
-6. Clicks by marketplace, product, page and provider are on the same
-   admin page. **Never present estimated commissions as earnings** —
-   there is no earnings import yet; when one is built it will import
-   official Associates reports only.
+6. Clicks by article/page, product, category, marketplace and provider
+   are on the same admin page (see "Analytics and earnings" below).
+   **Never present estimated commissions as earnings** — earnings
+   figures come only from imported official Associates reports.
 
 ## Editorial sensitivity
 
@@ -201,6 +201,38 @@ rather than bolted on afterwards:
 - **No prices, images, ratings or review quotes**, and no claimed
   testing — text links with honest, factual copy only.
 
+## Analytics and earnings
+
+`/admin/affiliates` carries the dashboard below the product manager:
+
+- **Click analytics** with a 30 / 90 / 365-day range: best commercial
+  articles (blog pages by clicks), clicks by article/page, product,
+  category, marketplace and provider. Capped at the 10,000 most
+  recent clicks in the period.
+- **Monetisation opportunities**: pages carrying live affiliate links
+  with no clicks in the period, plus live products placed nowhere.
+  There is no per-page traffic data in the database — check Search
+  Console / GA4 before changing products on a quiet page.
+- **Missing or invalid tracking**: live products with no `tag=`
+  (the `affiliate_products_missing_tag` view), per-marketplace links
+  with no tag, switched-off products whose link has no tag, and URLs
+  that are invalid for their provider.
+- **Earnings (actuals only)**: import the official earnings report
+  CSV from Associates Central (Reports → download report) using the
+  form in the earnings section, choosing the marketplace the report
+  came from. Column names vary by marketplace, so headers are mapped
+  flexibly and anything unrecognised is reported back, never silently
+  dropped. Rows upsert on a natural key (date, marketplace, tracking
+  ID, ASIN, title, currency), so re-importing the same file updates
+  in place instead of double-counting, and a restated report replaces
+  the earlier figures. Totals are shown by currency, marketplace,
+  tracking ID and month; amounts in different currencies are never
+  added together.
+- **Actuals vs estimates**: the only earnings figures shown anywhere
+  are imported actuals, labelled as such. LTC never estimates
+  commissions (no click × assumed-rate maths) and no estimate may be
+  presented as earnings in admin, reports or chat.
+
 ## Migrations
 
 - `013_affiliate_products.sql` / `014_affiliate_placement_notes.sql` — the original system.
@@ -208,12 +240,15 @@ rather than bolted on afterwards:
   `is_featured`, `last_verified_at`, `availability_status`.
 - `040_affiliate_click_marketplace.sql` — `affiliate_clicks.marketplace`,
   `affiliate_product_checks`, `affiliate_products_missing_tag` view.
+- `042_affiliate_earnings.sql` — `affiliate_earnings`, imported
+  Associates report actuals with a unique dedupe key.
 
 Migrations are **not** applied by the site or by CI. Daveo applies
 them in the Supabase SQL editor (or `supabase db push`) from his
-laptop. The code is written to fail soft if 039/040 are not applied
-yet: marketplace links are skipped, clicks are recorded without a
-marketplace, and the admin shows a banner instead of breaking.
+laptop. The code is written to fail soft if 039/040/042 are not
+applied yet: marketplace links are skipped, clicks are recorded
+without a marketplace, the earnings section shows a banner instead
+of breaking, and the earnings import is refused with a clear message.
 
 ## Key files
 
@@ -223,7 +258,10 @@ marketplace, and the admin shows a banner instead of breaking.
 - `lib/affiliates/mdx.ts` — inline slug extraction from MDX
 - `components/affiliates/` — `affiliate-link.tsx` (tracking + `rel="sponsored nofollow noopener"`), `affiliate-product-card.tsx`, `further-reading.tsx`, `affiliate-disclosure.tsx`
 - `components/admin/affiliate-manager.tsx` — product form, placements, marketplace links, link verification
-- `app/admin/affiliates/page.tsx` — admin list, missing-tag alerts, no-placement report, click analytics
+- `lib/affiliates/analytics.ts` — placement→path mapping, monetised/zero-click pages, category tally
+- `lib/affiliates/earnings.ts` — Associates report CSV parser, dedupe keys, currency-safe totals
+- `components/admin/earnings-import.tsx` — earnings report upload form
+- `app/admin/affiliates/page.tsx` — admin list, missing-tag alerts, no-placement report, click analytics, earnings actuals
 - `app/api/affiliate-clicks/route.ts` — click logging (always 204)
-- `app/api/admin/affiliates/` — product CRUD, placements, marketplace links, link verification
-- `supabase/migrations/039_*.sql`, `040_*.sql`
+- `app/api/admin/affiliates/` — product CRUD, placements, marketplace links, link verification, earnings import
+- `supabase/migrations/039_*.sql`, `040_*.sql`, `042_*.sql`
