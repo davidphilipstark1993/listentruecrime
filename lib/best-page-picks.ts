@@ -36,6 +36,20 @@ export const BEST_PICKS: string[] = [
   'murder-mile-uk-true-crime',
 ]
 
+/** One-line reason to choose each of the top ten, for the comparison table. Add one when a show enters the top ten. */
+export const TOP_TEN_REASONS: Record<string, string> = {
+  'serial': 'The place to start: one case, twelve episodes in Season 1',
+  'in-the-dark': 'The most rigorous investigative reporting',
+  'casefile-true-crime': 'Detailed, host-led case histories with a huge back catalogue',
+  'the-teachers-pet': 'A cold case that ended in a murder conviction',
+  's-town': 'Literary storytelling; more portrait than crime story',
+  'west-cork': 'An unsolved Irish murder with real ambiguity',
+  'bear-brook': 'Forensic science and genetic genealogy',
+  'your-own-backyard': 'One person’s reinvestigation of a missing student',
+  'dr-death': 'Medical crime in a short, shocking binge',
+  'crime-junkie': 'Quick, conversational weekly cases',
+}
+
 /** Date the picks were last reviewed. Shown on the page and used in schema. Bump when the list changes. */
 export const BEST_PICKS_UPDATED = '2026-11-11'
 

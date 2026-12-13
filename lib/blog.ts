@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
 import readingTime from 'reading-time'
+import TAG_ALIASES from '@/lib/seo/tag-aliases.json'
 
 const BLOG_DIR = path.join(process.cwd(), 'content/blog')
 
@@ -66,7 +67,16 @@ function ensureBlogDir() {
   if (!fs.existsSync(BLOG_DIR)) fs.mkdirSync(BLOG_DIR, { recursive: true })
 }
 
+let postsCache: BlogPost[] | null = null
+
+/** Every post, newest first. Parsed once per process (not in dev, so edits show); callers get their own array to sort. */
 export function getAllPosts(): BlogPost[] {
+  if (process.env.NODE_ENV === 'development') return readAllPosts()
+  postsCache ??= readAllPosts()
+  return [...postsCache]
+}
+
+function readAllPosts(): BlogPost[] {
   ensureBlogDir()
   const files = fs.readdirSync(BLOG_DIR).filter(f => f.endsWith('.mdx'))
   return files
@@ -151,10 +161,21 @@ export function getPostsByCategory(category: string): BlogPost[] {
   )
 }
 
+/** URL slug of a tag, with synonyms ("UK true crime", "British true crime") folded into one. */
+export function tagSlug(tag: string): string {
+  let slug = tagSlugs.get(tag)
+  if (slug === undefined) {
+    const own = slugifyCategory(tag)
+    slug = (TAG_ALIASES as Record<string, string>)[own] ?? own
+    tagSlugs.set(tag, slug)
+  }
+  return slug
+}
+const tagSlugs = new Map<string, string>()
+
 export function getPostsByTag(tag: string): BlogPost[] {
-  return getAllPosts().filter(p =>
-    p.tags.map(t => t.toLowerCase()).includes(tag.toLowerCase())
-  )
+  const slug = tagSlug(tag)
+  return getAllPosts().filter(p => p.tags.some(t => tagSlug(t) === slug))
 }
 
 /** Tags that put a post in the Netflix & TV documentaries section (/true-crime-documentaries). Non-Netflix scripted dramas use 'TV drama'; `screen` says which it is. */
@@ -189,21 +210,27 @@ export function getAllTags(): { name: string; slug: string; count: number }[] {
   posts.forEach(p => {
     const seen = new Set<string>()
     p.tags.forEach(tag => {
-      const slug = slugifyCategory(tag)
+      const slug = tagSlug(tag)
       if (seen.has(slug)) return
       seen.add(slug)
       const entry = bySlug.get(slug)
-      if (entry) entry.count++
-      else bySlug.set(slug, { name: tag, slug, count: 1 })
+      // Name the page after the tag it is addressed by, not after a synonym.
+      const isOwnName = slugifyCategory(tag) === slug
+      if (entry) {
+        entry.count++
+        if (isOwnName && slugifyCategory(entry.name) !== slug) entry.name = tag
+      } else bySlug.set(slug, { name: tag, slug, count: 1 })
     })
   })
   return Array.from(bySlug.values()).sort((a, b) => b.count - a.count)
 }
 
-// A tag page is only a list of post cards, so with one or two posts it is
-// a thin near-duplicate of those posts. Below this it is noindexed and left
-// out of the sitemap (still reachable for visitors).
-export const MIN_INDEXABLE_TAG_POSTS = 3
+// A tag page is only a list of post cards, so with a handful of posts it is a
+// thin near-duplicate of those posts. Below this it is noindexed and left out
+// of the sitemap (still reachable for visitors). Raised from 3 to 5 on
+// 13 Dec 2026: all tag pages together earned 1 click and 584 impressions in
+// three months, and 21 of them sat in "Crawled - currently not indexed".
+export const MIN_INDEXABLE_TAG_POSTS = 5
 
 /**
  * Guides that feature a podcast (frontmatter relatedPodcasts), for linking from its page.

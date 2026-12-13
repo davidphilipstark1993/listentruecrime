@@ -74,8 +74,19 @@ export function podcastsLikeHref(slug: string, blogSlugs: string[]): string {
   return post ? `/blog/${post}` : `/podcasts-like/${slug}`
 }
 
-/** Pages with proven Search Console clicks that the demand proxy would miss. */
-export const PODCASTS_LIKE_ALLOWLIST = new Set<string>(['love-trapped', 'wind-of-change'])
+/**
+ * Pages with proven Search Console clicks that the demand proxy would miss.
+ * Rule used on 13 Dec 2026: 2+ clicks in the previous three months.
+ */
+export const PODCASTS_LIKE_ALLOWLIST = new Set<string>([
+  'love-trapped',
+  'wind-of-change',
+  'manhunt-finding-kevin-parle',
+  'sea-of-lies-uncover',
+  'death-of-an-artist',
+  'the-deck',
+  'missing-maura-murray',
+])
 
 type RecRow = { slug: string; if_you_liked_this: string[] | null }
 
