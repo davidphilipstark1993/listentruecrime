@@ -3,7 +3,7 @@
 Persistent record of the documentary-guide programme, so work can resume
 without repeating research. Update this file at the end of each batch.
 
-Last updated: 10 December 2026 (batch 1).
+Last updated: 13 December 2026 (weekly documentary report).
 
 ## How a guide is made
 
@@ -707,6 +707,44 @@ the drafts claim by claim; film articles via verbatim-only research notes.
 Claims that existed only in summaries (for example Public Enemies'
 historical-accuracy list and the Boys Don't Cry lawsuit detail) were either
 re-sourced from the case article or left out.
+
+## Weekly documentary report — assessed 13 Dec 2026
+
+The report was used as a shortlist. 17 of its 19 leads already had a guide, so
+no duplicate was written. Two new guides, three refreshes.
+
+New guides (each had no page; Etan Patz had only a paragraph in the New York
+round-up, which now links to the guide):
+
+| URL | Primary query targeted (hypothesis, no volume measured) | Cluster |
+|---|---|---|
+| /blog/etan-patz-boy-on-the-milk-carton-pedro-hernandez | etan patz pedro hernandez conviction / boy on the milk carton documentary | Missing persons, courtroom |
+| /blog/my-brothers-killer-billy-newton-hbo-max-true-story | my brother's killer billy newton / who killed billy newton | Cold cases, California |
+
+Refreshed after release: `murder-of-jonbenet-ramsey-…`, `who-the-hell-is-hamish-…`,
+`what-happened-to-todd-stermer-…` (all still described their titles as upcoming).
+
+Left alone on purpose, already current and edited 5–11 December: Adnan Syed,
+Karen Read, Banker's Widow, Pamela Smart. GSC, 14 Nov – 11 Dec 2026: Adnan
+14 clicks / 2,236 impressions / position 6.1; Karen Read 15 / 1,830 / 7.9;
+Banker's Widow 39 / 2,360 / 5.1; Pamela Smart 0 / 47 / 9.8.
+
+Held back (do not publish without a fresh check):
+- **Hunting Gary Glitter**: Netflix pulled the series in September 2026 citing
+  "new legal information" and gave no new date. Contempt risk if UK
+  proceedings are active.
+- **Criminopatía**: the Netflix series has no release date.
+- **Phoenix Jones** (Netflix US, 12 December): a profile of a vigilante, not a
+  case with matching podcasts.
+
+Legal care: the Patz guide says the conviction stands, and attributes the
+wrongful-conviction view to the director and defence. The man whose basement
+was searched in 2012 was never charged and is not named. The Newton guide says
+Madden confessed but was never charged or tried over his death.
+
+Dated facts to revisit: UK, Canadian and Australian release of both films; any
+further Hernandez appeal; Pamela Smart after 16 December; the Franke and
+Hildebrandt parole decisions; the Sukesh Chandrashekhar release (18 December).
 
 ## Technical changes in batch 1
 
