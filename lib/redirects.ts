@@ -54,9 +54,22 @@ async function loadRedirects(): Promise<RedirectMap> {
   }
 }
 
+/**
+ * Target for a path in a redirect map. When a podcast profile redirects to
+ * another profile, its /podcasts-like page follows it (it would 404 otherwise).
+ */
+export function resolveRedirect(pathname: string, map: RedirectMap): string | null {
+  const path = normalisePath(pathname)
+  if (Object.hasOwn(map, path)) return map[path]
+  if (path.startsWith('/podcasts-like/')) {
+    const key = path.replace('/podcasts-like/', '/podcasts/')
+    const target = Object.hasOwn(map, key) ? map[key] : null
+    if (target?.startsWith('/podcasts/')) return target.replace('/podcasts/', '/podcasts-like/')
+  }
+  return null
+}
+
 /** Target path for an admin-defined redirect, or null. Changes take effect within ~60s per server instance. */
 export async function lookupRedirect(pathname: string): Promise<string | null> {
-  const map = await loadRedirects()
-  const target = map[normalisePath(pathname)]
-  return target ?? null
+  return resolveRedirect(pathname, await loadRedirects())
 }

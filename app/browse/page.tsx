@@ -58,7 +58,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   // this page targets the full catalogue rather than a ranked list.
   const total = roundedPodcastCount(await getPodcastCount())
   const title = `All True Crime Podcasts: Search & Filter ${total} Shows${pageNum > 1 ? ` (Page ${pageNum})` : ''}`
-  const description = `Search all ${total} true crime podcasts we have reviewed. Filter by case type, country, platform, format and binge score to find your next listen.`
+  const description = pageNum > 1
+    ? `Page ${pageNum} of our directory of ${total} true crime podcasts. Filter by case type, country, platform, format and binge score.`
+    : `Search all ${total} true crime podcasts we have reviewed. Filter by case type, country, platform, format and binge score to find your next listen.`
 
   return {
     title: { absolute: title },
