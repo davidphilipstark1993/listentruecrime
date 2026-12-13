@@ -18,7 +18,7 @@ export default async function BookshopListeningPage() {
       crumbs={[{ label: 'Listening Gear' }]}
       intro={[
         'Spoken word is forgiving in a way music is not. A narrator does not need the widest soundstage or the deepest bass — they need to be clear, steady and easy to follow for an hour at a time. This shelf is the gear our guides recommend for people who listen a lot: at home, on the move, or in bed.',
-        'Comfort matters more than specifications here. The right headphones are the ones you will actually wear for a full episode, and the right microphone is the one that makes a beginner sound like they know what they are doing. Our guides test for that, and say plainly where a cheaper option is the honest choice.',
+        'Comfort matters more than specifications here. The right headphones are the ones you will actually wear for a full episode, and the right microphone is the one that makes a beginner sound like they know what they are doing. Our guides start from that, and say plainly where a cheaper option is the honest choice.',
       ]}
       pageKey="bookshop-listening"
       placement="bookshop-listening"
