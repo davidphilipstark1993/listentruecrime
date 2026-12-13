@@ -628,6 +628,18 @@ const GUIDE_COVERS = [
   ['richard-jewell-olympic-park-bombing-true-story', 'RICHARD JEWELL', 'city', 254],
   ['honour-itv-banaz-mahmod-true-story', 'HONOUR', 'rain', 255],
   ['the-bling-ring-hollywood-burglaries-true-story', 'BLING RING', 'palmsuburb', 256],
+  ['zodiac-2007-film-zodiac-killer-true-story', 'ZODIAC', 'city', 257],
+  ['my-friend-dahmer-film-jeffrey-dahmer-true-story', 'MY FRIEND DAHMER', 'suburb', 258],
+  ['the-gold-bbc-brinks-mat-robbery-true-story', 'THE GOLD', 'city', 259],
+  ['king-of-thieves-hatton-garden-heist-true-story', 'HATTON GARDEN', 'rain', 260],
+  ['harold-shipman-doctor-death-itv-true-story', 'SHIPMAN', 'suburb', 261],
+  ['deceit-channel-4-colin-stagg-rachel-nickell-true-story', 'DECEIT', 'forest', 262],
+  ['bronson-film-charles-bronson-true-story', 'BRONSON', 'court', 263],
+  ['the-stranger-netflix-daniel-morcombe-true-story', 'THE STRANGER', 'road', 264],
+  ['appropriate-adult-itv-fred-west-janet-leach-true-story', 'APPROPRIATE ADULT', 'rain', 265],
+  ['manhunt-unabomber-netflix-ted-kaczynski-true-story', 'UNABOMBER', 'forest', 266],
+  ['escape-from-alcatraz-frank-morris-anglin-brothers-true-story', 'ALCATRAZ', 'coast', 267],
+  ['all-the-presidents-men-watergate-true-story', 'WATERGATE', 'city', 268],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
