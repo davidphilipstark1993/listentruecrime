@@ -34,7 +34,7 @@ export default async function AdminCampaignsPage() {
         <Link href="/admin/promotion-enquiries" className="underline hover:text-stone">promotion enquiry</Link>. Nothing here sends email, bills anyone or changes a review or score.
       </p>
 
-      {error && <p role="alert" className="card p-4 mb-6 text-amber-400 text-sm">Could not load campaigns: {error.message}. If the table is missing, run supabase/migrations/043_promotion_campaigns.sql.</p>}
+      {error && <p role="alert" className="card p-4 mb-6 text-amber-400 text-sm">Could not load campaigns: {error.message}. If the table is missing, run supabase/migrations/044_promotion_campaigns.sql.</p>}
 
       <div className="card overflow-x-auto mb-8">
         <table className="w-full text-sm">

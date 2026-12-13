@@ -5,13 +5,13 @@ import { sanitizeEnv } from '@/lib/utils'
  * SendGrid then Resend — whichever is actually configured — instead of
  * hard-requiring SendGrid, which silently no-ops in this project's
  * production/CI env (see lib/email/newsletter-campaign.ts for the same
- * split on the subscriber-facing send).
+ * split on the subscriber-facing send). Resolves to whether it was sent.
  */
-export async function notifyAdmin(subject: string, text: string): Promise<void> {
+export async function notifyAdmin(subject: string, text: string): Promise<boolean> {
   const adminEmails = (process.env.ADMIN_EMAILS ?? '').split(',').map(e => e.trim()).filter(Boolean)
   if (!adminEmails.length) {
     console.log(`(no ADMIN_EMAILS configured — would have notified: ${subject})`)
-    return
+    return false
   }
 
   const sendgridKey = process.env.SENDGRID_API_KEY ? sanitizeEnv(process.env.SENDGRID_API_KEY) : undefined
@@ -32,7 +32,7 @@ export async function notifyAdmin(subject: string, text: string): Promise<void> 
       }),
     })
     if (!res.ok) console.error(`Admin notification (SendGrid) failed: ${res.status} ${await res.text()}`)
-    return
+    return res.ok
   }
 
   if (resendKey) {
@@ -45,8 +45,9 @@ export async function notifyAdmin(subject: string, text: string): Promise<void> 
       body: JSON.stringify({ from: `${fromName} <${fromEmail}>`, to: adminEmails, subject, text }),
     })
     if (!res.ok) console.error(`Admin notification (Resend) failed: ${res.status} ${await res.text()}`)
-    return
+    return res.ok
   }
 
   console.log(`(no SENDGRID_API_KEY/RESEND_API_KEY configured — would have notified: ${subject})`)
+  return false
 }

@@ -657,6 +657,51 @@ possible Mindhunter revival (reported 2025, not confirmed).
 
 Held back: The Irishman (one DB episode; Sheeran's claims are disputed).
 
+## Batch 15 — Twelve more film and drama guides (13 Dec 2026)
+
+Audit before writing: none of these titles had a guide. Zodiac, Dahmer,
+Fred and Rose West and Rachel Nickell had documentary guides only, and
+those are now linked both ways. Every case has matching episodes from
+published shows in the database. Guides: Zodiac (2007), My Friend Dahmer,
+The Gold (BBC, Brink's-Mat), King of Thieves (Hatton Garden), Harold
+Shipman: Doctor Death (ITV), Deceit (Channel 4, Colin Stagg), Bronson, The
+Stranger (Netflix, Daniel Morcombe), Appropriate Adult (ITV, Janet Leach),
+Manhunt: Unabomber, Escape from Alcatraz and All the President's Men.
+Covers use seeds 257 to 268. Eight hubs were linked (serial killer,
+British, California, Australian, wrongful conviction, FBI profiling books,
+American, Ohio), plus back-links from seven related guides.
+
+Legal care and disputed facts:
+- Zodiac: Arthur Leigh Allen is described as the only suspect police named.
+  He was never charged and denied it. The 2002 DNA non-match and Toschi's
+  2010 remark are included. The guide notes that the film follows
+  Graysmith's case against Allen.
+- Deceit: Colin Stagg is described throughout as acquitted, and the judge's
+  ruling is quoted. Robert Napper is named as the man who admitted
+  manslaughter on the grounds of diminished responsibility. The undercover
+  officer is referred to only by her codename.
+- The Gold: acquittals (Noye and Reader for Fordham's murder, John Palmer,
+  one case thrown out) are stated as such. The 'curse' deaths are
+  attributed to underworld belief, not court findings. Noye's 2000 murder
+  conviction is sourced to his Wikipedia article.
+- King of Thieves: only convicted men are named. The acquitted defendant is
+  not named.
+- Appropriate Adult: John Bennett's criticism and ITV's reply are both
+  attributed. Leach's evidence is described as her testimony.
+- The Stranger: the Morcombe family's objection and the producers' position
+  are both reported.
+- Bronson: parole status is as of November 2026 (ninth refusal).
+- Manhunt: Fitzgerald's 'composite' remark and Stejskal's criticism are
+  attributed. Kaczynski's exact number of life terms is disputed, so the
+  guide says 'several consecutive life terms'.
+
+Dated facts to revisit: Charles Salvador (Bronson) parole; the US Marshals'
+Alcatraz warrants (due to expire between September 2026 and May 2031).
+
+Held back: American Gangster, Blow, Narcos, Spotlight and Dead Man Walking.
+Database search found no episodes about these cases, only unrelated
+matches.
+
 Sources: Wikipedia case articles fetched as plain text and checked against
 the drafts claim by claim; film articles via verbatim-only research notes.
 Claims that existed only in summaries (for example Public Enemies'

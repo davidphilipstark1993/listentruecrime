@@ -3,7 +3,7 @@ import { CAMPAIGN_STATUSES, PAYMENT_STATUSES, RENEWAL_CONSENTS } from './campaig
 
 // Validation for the admin campaign form. The form always sends every field,
 // so create and update share one schema. The cross-field rules mirror the
-// CHECK constraints in migration 043, with readable messages.
+// CHECK constraints in migration 044, with readable messages.
 
 const text = (max: number) => z.string().trim().max(max).nullable().optional().transform(v => v || null)
 

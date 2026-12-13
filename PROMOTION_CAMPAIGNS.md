@@ -1,6 +1,6 @@
 # Promotion campaigns
 
-Fulfilment for `/promote-your-podcast`. Admin only, at `/admin/campaigns`. Needs migration `043_promotion_campaigns.sql`.
+Fulfilment for `/promote-your-podcast`. Admin only, at `/admin/campaigns`. Needs migration `044_promotion_campaigns.sql`.
 
 **It never** bills, invoices, emails, renews, publishes a listing, sends a newsletter or changes a score or ranking. Free listings are separate and need no campaign.
 
@@ -28,9 +28,9 @@ Choose the sponsor in **This Week's Newsletter**. Changing the sponsor, its adve
 | Part | Where |
 |---|---|
 | Lead | `podcast_promotion_enquiries` (012) |
-| Agreement | `promotion_campaigns` (043) |
-| Placements | `ads.campaign_id` (025 + 043) |
+| Agreement | `promotion_campaigns` (044) |
+| Placements | `ads.campaign_id` (025 + 044) |
 | Counts | `ad_events` (025), no visitor data |
-| Newsletter slot | `newsletters.sponsor_ad_id` (043) |
+| Newsletter slot | `newsletters.sponsor_ad_id` (044) |
 
 Newsletter clicks need SendGrid's event webhook. Without it the report says they were not recorded.
