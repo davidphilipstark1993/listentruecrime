@@ -15,6 +15,11 @@ const UNIQUE: Record<string, string[][]> = {
   referrals: [['referred_id']],
   discount_campaigns: [['prefix']],
   discount_codes: [['code'], ['owner_subscriber_id', 'campaign_id', 'reward_tier']],
+  // Growth reporting (migration 043)
+  growth_sources: [['source']],
+  growth_daily: [['source', 'metric', 'date', 'dimension']],
+  growth_breakdowns: [['source', 'window_key', 'dimension', 'key']],
+  growth_weekly: [['week_start']],
 }
 
 const REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
@@ -45,6 +50,7 @@ export function createFakeDb() {
     let onConflict: string | undefined
     let wantRows = false
     let limitN: number | undefined
+    let rangeN: [number, number] | undefined
     let orderBy: { col: string; asc: boolean } | undefined
 
     const run = (): { data: any; error: any } => {
@@ -79,8 +85,10 @@ export function createFakeDb() {
             row.owner_subscriber_id ??= null; row.reward_tier ??= null; row.email_sent_at ??= null
           }
           if (violatesUnique(name, rows, row)) {
-            if (op === 'upsert' && onConflict) {
-              const cols = onConflict.split(',')
+            // Like PostgREST, an upsert without onConflict merges on the primary key.
+            const target = onConflict ?? (name.startsWith('growth_') ? UNIQUE[name][0].join(',') : undefined)
+            if (op === 'upsert' && target) {
+              const cols = target.split(',')
               const existing = rows.find(r => cols.every(c => r[c] === row[c]))
               if (existing) { Object.assign(existing, item); out.push(existing); continue }
             }
@@ -105,6 +113,7 @@ export function createFakeDb() {
         return { data: matched, error: null }
       }
       if (orderBy) matched = [...matched].sort((a, b) => (a[orderBy!.col] > b[orderBy!.col] ? 1 : -1) * (orderBy!.asc ? 1 : -1))
+      if (rangeN) matched = matched.slice(rangeN[0], rangeN[1] + 1)
       if (limitN != null) matched = matched.slice(0, limitN)
       return { data: matched, error: null }
     }
@@ -126,6 +135,7 @@ export function createFakeDb() {
       lte(c: string, v: any) { filters.push(r => r[c] != null && r[c] <= v); return q },
       order(col: string, o?: { ascending?: boolean }) { orderBy = { col, asc: o?.ascending ?? true }; return q },
       limit(n: number) { limitN = n; return q },
+      range(from: number, to: number) { rangeN = [from, to]; return q },
       single() { const r = run(); return Promise.resolve({ data: r.data?.[0] ? { ...r.data[0] } : null, error: r.error ?? (r.data?.[0] ? null : { message: 'not found' }) }) },
       maybeSingle() { const r = run(); return Promise.resolve({ data: r.data?.[0] ? { ...r.data[0] } : null, error: r.error }) },
       then(resolve: any, reject: any) {

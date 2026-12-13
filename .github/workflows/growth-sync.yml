@@ -1,0 +1,58 @@
+name: Growth Report Sync
+
+on:
+  schedule:
+    # 05:20 UTC daily. The job only ever reports completed days, so a late
+    # start (GitHub delays scheduled runs under load) changes nothing.
+    - cron: '20 5 * * *'
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: 'Re-read all available history (normally automatic)'
+        type: boolean
+        default: false
+
+# Read-only: used to list merged pull requests and job results.
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: growth-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # npm install rather than npm ci: see weekly-newsletter-send.yml.
+      - run: npm install
+
+      # This repository is public, so this log is too: the script prints
+      # statuses only, never figures. Results are in /admin/growth.
+      - name: Sync growth report
+        run: npx tsx scripts/growth/sync.ts
+        env:
+          GROWTH_BACKFILL: ${{ inputs.backfill || 'false' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
+          SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+          SENDGRID_UNSUBSCRIBE_GROUP_ID: ${{ secrets.SENDGRID_UNSUBSCRIBE_GROUP_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          # One-time grants — see GROWTH_REPORTING.md. Until set, the Google
+          # sources show as "access needed" and everything else still syncs.
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
+          GROWTH_SHEET_ID: ${{ secrets.GROWTH_SHEET_ID }}
