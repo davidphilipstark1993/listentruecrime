@@ -640,6 +640,8 @@ const GUIDE_COVERS = [
   ['manhunt-unabomber-netflix-ted-kaczynski-true-story', 'UNABOMBER', 'forest', 266],
   ['escape-from-alcatraz-frank-morris-anglin-brothers-true-story', 'ALCATRAZ', 'coast', 267],
   ['all-the-presidents-men-watergate-true-story', 'WATERGATE', 'city', 268],
+  ['etan-patz-boy-on-the-milk-carton-pedro-hernandez', 'THE ETAN PATZ CASE', 'city', 270],
+  ['my-brothers-killer-billy-newton-hbo-max-true-story', "MY BROTHER'S KILLER", 'palmsuburb', 271],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
