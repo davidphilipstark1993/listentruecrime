@@ -18,7 +18,8 @@ Admin: `/admin/affiliates`. Code: `lib/affiliates/`, `components/affiliates/`.
 
 - **UK (amazon.co.uk): `stark0e5-21`** — the only Associates tag in use.
   It is the tag on the UK affiliate URL of every live product.
-- No other tracking ID exists yet. **Never invent a tracking ID or an
+- Other Amazon accounts exist (see Marketplaces) but their tags are not used
+  on the site. **Never invent a tracking ID or an
   ASIN.** A marketplace link is only added once its Associates account
   has issued a real tag, copied from Associates Central.
 - Tracking IDs are recorded in Associates Central and in the database
@@ -27,31 +28,32 @@ Admin: `/admin/affiliates`. Code: `lib/affiliates/`, `components/affiliates/`.
 
 ## Marketplaces
 
-| Marketplace | Store | Programme | Status |
-|---|---|---|---|
-| UK | amazon.co.uk | Amazon Associates UK | Live — `stark0e5-21` |
-| US | amazon.com | Amazon Associates US | **Account still needed** — apply; it is the OneLink / Global Earning anchor |
-| Canada | amazon.ca | — | No separate account — covered from the US store ID via OneLink / Global Earning (tick Canada in the OneLink setup) |
-| Australia | amazon.com.au | Amazon Associates AU | **Account still needed** — separate AU account, then link it to the US account |
-| Ireland | amazon.ie | Amazon Associates IE | Optional — separate IE programme exists, but it is not a OneLink destination; Irish visitors are redirected to amazon.co.uk under OneLink's neighbour rule |
-| New Zealand | — | None | No programme and no amazon.co.nz. NZ visitors are served the AU link (amazon.com.au ships to NZ) |
-| South Africa | amazon.co.za | None | No Associates programme. ZA visitors fall back to the UK link |
+Checked in Associates Central on 13 Dec 2026. Every link on the site is an
+amazon.co.uk link tagged `stark0e5-21`. **Amazon does the country routing**:
+OneLink sends an overseas visitor to their local store, matches the product
+(or searches for its title) and credits us. The site must not do its own
+routing on top.
 
-At signup: separate tracking IDs per channel (site vs email); OneLink
-redirect preference "Close match" per tracking ID; every property
-where links appear listed on each account; payment/tax setup completed
-in **each** portal. New accounts are provisional — 3 qualifying sales
-within 180 days or the application can be withdrawn.
+| Visitors from | How we earn | Status |
+|---|---|---|
+| UK | Directly, on `stark0e5-21` | Live |
+| US, Canada, France, Germany, Italy, Netherlands, Poland, Spain, Sweden | Global Earning on the UK store | On for `stark0e5-21` |
+| Australia | Separate AU account, linked to the UK store through OneLink | Account open; **stores not linked yet** |
+| Ireland | OneLink sends Irish visitors to their nearest store | Nothing to set up |
+| New Zealand, South Africa | No programme | UK link |
 
-Per-marketplace links live in `affiliate_product_links`
-(migration 039): one row per product per marketplace, unique on
-(product, marketplace). **Visitor routing is not switched on**: the
-lookup exists (`lib/affiliates/queries.ts`, `marketplaceFromCountry()`
-in `lib/affiliates/providers.ts`) but no page passes a marketplace, so
-everyone gets the UK link. Pages are ISR-cached and shared by every
-country, so adding rows to `affiliate_product_links` changes nothing on
-its own. Wire routing up (client-side, or with OneLink) once a second
-store has a real tracking ID and verified ASINs.
+A separate US account also exists. It isn't needed for links on this site
+while Global Earning covers the US; don't mix its tag into UK links.
+
+To connect Australia, in UK Associates Central with store `stark0e5-21`
+selected: Account Settings → Link store IDs → link the AU store, then set its
+default tracking ID at `/p/stores/oneLinkPreference`. Redirect preference
+stays on "Close match". Payment and tax details must be complete in each
+portal, and new accounts can be withdrawn without 3 qualifying sales in
+180 days.
+
+`affiliate_product_links` (migration 039) can hold per-store links, but no
+page uses them. Leave it empty unless OneLink stops being enough.
 
 ## Caching: why a shelf can look empty after a script
 
@@ -76,7 +78,8 @@ launching anything new.
   in 30 days per marketplace, and access can be lost — do not build
   templates that depend on it. LTC's own photos/illustrations, or no
   image, are the only options at launch.
-- **No scraping.** Availability is checked with a single HTTP HEAD
+- **No scraping.** Availability is confirmed by opening the product page in a
+  browser. The admin button only makes a single HTTP HEAD
   request from `/admin/affiliates` (the "Check links now" button),
   and the availability status is then confirmed by a human in the
   product form. No response body is ever read.
@@ -139,7 +142,9 @@ advertising") and the footer links to `/terms#affiliate-links`.
 4. Place it on pages (placements) or inline in an article. Featured
    products (`is_featured`) are the ones shown in the bookshop and
    featured lists.
-5. Check the link (HEAD request) and confirm availability by hand.
+5. Open the link in a browser and confirm the product and availability by
+   hand. The HEAD check proves nothing: Amazon answers 200 even for ASINs
+   that don't exist.
    "Unverified" is the default — a product can be live while
    unverified, but check it before promoting it.
 6. Clicks by article/page, product, category, marketplace and provider

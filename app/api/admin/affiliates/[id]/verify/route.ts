@@ -17,7 +17,7 @@ interface Props {
 // The availability status itself is NOT changed here: an admin
 // confirms it in the product form (the "human confirmation" step),
 // because a 200 from Amazon doesn't prove the right product is on
-// the other end, and a redirect or a blocked HEAD doesn't prove it's
+// the other end (Amazon answers 200 even for ASINs that don't exist), and a redirect or a blocked HEAD doesn't prove it's
 // gone. Only last_verified_at is updated automatically.
 
 interface CheckResult {
@@ -36,7 +36,12 @@ async function headCheck(url: string): Promise<{ status: number | null; note: st
       signal: AbortSignal.timeout(10000),
       headers: { 'User-Agent': 'ListenTrueCrime-LinkCheck/1.0 (+https://www.listentruecrime.com)' },
     })
-    return { status: res.status, note: res.status === 405 ? 'HEAD not allowed by the server — check the link in a browser instead' : null }
+    return { status: res.status, note: res.status === 405
+        ? 'HEAD not allowed by the server — check the link in a browser instead'
+        : res.ok
+          ? 'Amazon answers this even for products that don’t exist — check the page in a browser'
+          : null,
+    }
   } catch (err) {
     return { status: null, note: err instanceof Error ? err.message.slice(0, 200) : 'Request failed' }
   }

@@ -491,10 +491,8 @@ function MarketplaceLinksEditor({ productId, links }: { productId: string; links
     <div className="mt-8 pt-6 border-t border-white/[0.06]">
       <h3 className="text-sm font-medium text-stone mb-1">Marketplace links</h3>
       <p className="text-2xs text-stone-subtle mb-3">
-        One Associates link per marketplace. Visitors are served their marketplace&apos;s link when one exists, otherwise
-        the UK link above. Tracking IDs come from Associates Central — paste the link as given and the tag is picked up
-        automatically. Only the UK has a tracking ID today (<code className="text-crimson">stark03a-21</code>); the US and
-        AU accounts still need creating — see AFFILIATES.md.
+        Not shown on the site: every visitor gets the UK link above, and Amazon OneLink sends overseas visitors to their
+        local store. Leave this empty unless that changes — see AFFILIATES.md.
       </p>
       <ul className="space-y-1.5 mb-4">
         {links.map(l => (
