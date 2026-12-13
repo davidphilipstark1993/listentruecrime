@@ -44,3 +44,41 @@ describe('newsletter sections', () => {
     expect(text.indexOf('5. Pod 5')).toBeLessThan(text.indexOf('CONC'))
   })
 })
+
+describe('From the bookshop section', () => {
+  it('appears by default, Ad-labelled, linking only to LTC pages', () => {
+    const html = renderNewsletterHtml(base())
+    expect(html).toContain('Ad · From the bookshop')
+    expect(html).toContain('As an Amazon Associate, ListenTrueCrime earns from qualifying purchases.')
+    expect(html).toMatch(/href="https:\/\/www\.listentruecrime\.com\/bookshop\/games"/)
+    expect(html).not.toMatch(/href="[^"]*amazon\./)
+    expect(html.indexOf('From the bookshop')).toBeLessThan(html.indexOf('Unsubscribe'))
+  })
+
+  it('appears in the plain-text version with LTC URLs only', () => {
+    const text = renderNewsletterPlainText(base())
+    expect(text).toContain('FROM THE BOOKSHOP (Ad)')
+    expect(text).toContain('https://www.listentruecrime.com/bookshop/listening')
+    expect(text).not.toMatch(/amazon\.(co\.uk|com)/)
+  })
+
+  it('can be left out of an issue', () => {
+    expect(renderNewsletterHtml({ ...base(), bookshop: false })).not.toContain('From the bookshop')
+    expect(renderNewsletterPlainText({ ...base(), bookshop: false })).not.toContain('FROM THE BOOKSHOP')
+  })
+
+  it('drops any pick that is not a site-relative LTC path', () => {
+    const html = renderNewsletterHtml({
+      ...base(),
+      bookshopPicks: [
+        { title: 'Direct Amazon link', description: 'Must never render', path: 'https://www.amazon.co.uk/dp/B000000000?tag=x-21' },
+        { title: 'Protocol-relative', description: 'Must never render', path: '//www.amazon.co.uk/dp/B000000000' },
+        { title: 'Bookshop shelf', description: 'Fine', path: '/bookshop/books' },
+      ],
+    })
+    expect(html).not.toContain('Direct Amazon link')
+    expect(html).not.toContain('Protocol-relative')
+    expect(html).not.toMatch(/href="[^"]*amazon\./)
+    expect(html).toContain('Bookshop shelf')
+  })
+})
