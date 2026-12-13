@@ -708,6 +708,63 @@ Claims that existed only in summaries (for example Public Enemies'
 historical-accuracy list and the Boys Don't Cry lawsuit detail) were either
 re-sourced from the case article or left out.
 
+## Batch 16 — Twelve more film and drama guides (13 Dec 2026)
+
+Audit before writing: none of these titles or cases had a guide. Every case
+has matching episodes from published shows in the database. Guides:
+Griselda (Netflix), Steeltown Murders (BBC, Joseph Kappen), In Plain Sight
+(ITV, Peter Manuel), Reversal of Fortune (von Bülow), Once Upon a Time in
+Hollywood (Tate–LaBianca murders), Mississippi Burning, The Trial of
+Christine Keeler (BBC, Profumo affair; also covers the 1989 film Scandal),
+American Animals (Transylvania University book heist), Lizzie (2018,
+Lizzie Borden), The Hillside Strangler (2004; also covers the 1989 TV film),
+The Black Dahlia (2006) and The Untouchables (1987). Covers use seeds 272
+to 283. Seven hubs were linked (British, serial killer, California,
+American, wrongful conviction, cold case, genetic genealogy), plus
+back-links from twelve related guides.
+
+Legal care and disputed facts:
+- Reversal of Fortune: Claus von Bülow is described as acquitted at the
+  1985 retrial after both 1982 convictions were reversed. The film's
+  ambiguity is reported without suggesting guilt.
+- Steeltown Murders: Kappen died in 1990 and was never charged. The guide
+  says police declared the case closed on a DNA match from his exhumed
+  remains. His family's denials are reported. Maureen Mulcahy's 1976 murder
+  is described as unsolved, with Kappen a suspect only.
+- In Plain Sight: William Watt is described as wrongly suspected and never
+  convicted. Victims' relatives' objection to the drama is reported.
+- The Black Dahlia: unsolved. George Hodel is described as accused by his
+  son and never charged. Other named suspects are listed as authors'
+  theories only. The film's solution is labelled fiction.
+- Lizzie: Lizzie Borden is described as acquitted. The Lizzie–Bridget
+  romance is attributed to Ed McBain's 1984 novel and labelled speculation.
+- The Trial of Christine Keeler: Stephen Ward's conviction is reported, along
+  with the later criticism and the CCRC's 2014 decision not to refer. Lucky
+  Gordon is named only as convicted at the 1963 trial.
+- Once Upon a Time in Hollywood: only the five convicted people are named as
+  perpetrators. The film's fictional ending is stated plainly.
+- The Untouchables: Wikipedia's Capone and Ness articles disagree on how
+  many counts Capone was convicted on (five against three). The guide says
+  so instead of picking one.
+- Griselda: the family lawsuit's outcome is attributed to Wikipedia's article
+  on the series ("dismissed with prejudice"). A conflicting headline about a
+  settlement was found only in summary text, so it was left out.
+
+Dated facts to revisit: Kenneth Bianchi's parole (last denied in 2025);
+parole status of the Manson Family members still in prison.
+
+Held back: the Hulu Amanda Knox drama (a Netflix documentary guide exists),
+Underbelly, Gotti, Mrs Biggs and Bloody Sunday (needs particular legal care:
+Soldier F was acquitted). Lockerbie is held back because of active US
+proceedings.
+
+Sources: Wikipedia film and case articles, read through verbatim-quote
+research notes. Claims that existed only in model summaries were cut or
+confirmed against Wikipedia's page summaries. Left out: the details of
+Once Upon a Time in Hollywood's alternative ending, Capone's transfer to
+Alcatraz, and Malone being fictional. Frank Nitti's 1943 suicide was
+confirmed from his own Wikipedia article.
+
 ## Weekly documentary report — assessed 13 Dec 2026
 
 The report was used as a shortlist. 17 of its 19 leads already had a guide, so
