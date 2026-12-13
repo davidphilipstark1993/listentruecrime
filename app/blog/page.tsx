@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Rss } from 'lucide-react'
-import { getAllPosts, getAllCategories, getAllTags } from '@/lib/blog'
+import { getAllPosts, getAllCategories, getAllTags, MIN_INDEXABLE_TAG_POSTS } from '@/lib/blog'
 import { getAllCases } from '@/lib/cases'
 import { PostCard } from '@/components/blog/PostCard'
 import { Pagination } from '@/components/ui/pagination'
@@ -23,8 +23,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
   return {
     title: `True Crime Podcast Blog${suffix}`,
-    description:
-      'Expert guides to the best true crime podcasts. Beginner guides, deep dives, comparisons, and recommendations for every type of true crime listener.',
+    // Each page is self-canonical and indexable, so it needs its own description.
+    description: pageNum > 1
+      ? `Page ${pageNum} of the ListenTrueCrime blog: more true crime podcast guides, case explainers, comparisons and recommendations.`
+      : 'Expert guides to the best true crime podcasts. Beginner guides, deep dives, comparisons, and recommendations for every type of true crime listener.',
     alternates: {
       canonical: pageNum > 1 ? `${BASE}/blog?page=${pageNum}` : `${BASE}/blog`,
       types: { 'application/rss+xml': `${BASE}/blog/feed.xml` },
@@ -33,7 +35,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       type: 'website',
       title: `True Crime Podcast Blog${suffix} | ListenTrueCrime`,
       description: 'Expert guides, comparisons, and recommendations for true crime podcast lovers.',
-      url: `${BASE}/blog`,
+      url: pageNum > 1 ? `${BASE}/blog?page=${pageNum}` : `${BASE}/blog`,
       images: [{
         url: `${BASE}/og?${new URLSearchParams({ title: 'The Blog', sub: 'Guides, Reviews & Recommendations' }).toString()}`,
         width: 1200,
@@ -64,7 +66,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
   const tags = getAllTags()
   const series = getAllCases()
     .map(c => tags.find(t => c.aliases.some(a => a.toLowerCase() === t.name.toLowerCase())))
-    .filter((t): t is NonNullable<typeof t> => Boolean(t) && t!.count >= 3)
+    .filter((t): t is NonNullable<typeof t> => Boolean(t) && t!.count >= MIN_INDEXABLE_TAG_POSTS)
     .sort((a, b) => b.count - a.count)
     .slice(0, 3)
   // Featured strip only makes sense as a "start here" on page 1 — later

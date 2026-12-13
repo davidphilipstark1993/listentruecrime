@@ -17,7 +17,7 @@ import { FurtherReading } from '@/components/affiliates/further-reading'
 import { POPULAR_GUIDES } from '@/lib/seo/popular-guides'
 import { rankPodcasts } from '@/lib/best-of-meta'
 import {
-  BEST_PICKS, BEST_PICKS_UPDATED, BEST_TYPE_SECTIONS, formatPicksDate, isMustListen, orderPicks,
+  BEST_PICKS, BEST_PICKS_UPDATED, BEST_TYPE_SECTIONS, formatPicksDate, isMustListen, orderPicks, TOP_TEN_REASONS,
 } from '@/lib/best-page-picks'
 import type { RatingStats } from '@/lib/types/database'
 
@@ -279,6 +279,29 @@ export default async function BestTrueCrimePodcastsPage() {
                 </li>
               ))}
             </ol>
+            <div className="max-w-4xl mx-auto mt-10 overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <caption className="heading-section text-xl text-left mb-4">Top 10 true crime podcasts of {YEAR} compared</caption>
+                <thead>
+                  <tr className="border-b border-white/10 text-stone-subtle">
+                    <th scope="col" className="py-2 pr-4 font-medium">Podcast</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Best for</th>
+                    <th scope="col" className="py-2 font-medium">Format</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {picks.slice(0, 10).map((p, i) => (
+                    <tr key={p.id} className="border-b border-white/[0.06] align-top">
+                      <th scope="row" className="py-3 pr-4 font-medium text-stone">
+                        {i + 1}. <Link href={`/podcasts/${p.slug}`} className="hover:text-white underline decoration-white/20 underline-offset-4">{p.title}</Link>
+                      </th>
+                      <td className="py-3 pr-4 text-stone-muted">{TOP_TEN_REASONS[p.slug] ?? ''}</td>
+                      <td className="py-3 text-stone-muted">{p.format_type === 'Episodic' ? 'New case each episode' : p.format_type === 'Serialized' ? 'One story per season' : 'Mixed'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
 

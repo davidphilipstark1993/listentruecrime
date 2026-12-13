@@ -1,6 +1,12 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
+
+export const metadata: Metadata = {
+  title: 'Sign-in link error',
+  robots: { index: false, follow: false },
+}
 
 export default async function AuthErrorPage({
   searchParams,
