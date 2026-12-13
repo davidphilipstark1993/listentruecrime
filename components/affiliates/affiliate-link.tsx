@@ -28,10 +28,23 @@ interface AffiliateLinkProps {
   children?: ReactNode
 }
 
+const REPEAT_CLICK_MS = 10_000
+let lastClick = { key: '', at: 0 }
+
+/** Global Privacy Control / Do Not Track: leave these visitors out of Google Analytics. */
+function analyticsOptedOut(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean }
+  return nav.globalPrivacyControl === true || nav.doNotTrack === '1'
+}
+
 function trackAffiliateClick(params: { provider: string; product?: string; placement?: string; marketplace?: string }) {
   const page_path = window.location.pathname
+  // A double click is one visit to the store. Held in memory only.
+  const key = [page_path, params.provider, params.product, params.placement].join('|')
+  if (lastClick.key === key && Date.now() - lastClick.at < REPEAT_CLICK_MS) return
+  lastClick = { key, at: Date.now() }
   try {
-    sendGAEvent('event', 'affiliate_click', {
+    if (!analyticsOptedOut()) sendGAEvent('event', 'affiliate_click', {
       affiliate_provider: params.provider,
       affiliate_product: params.product ?? '',
       affiliate_placement: params.placement ?? '',
