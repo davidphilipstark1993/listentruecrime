@@ -141,6 +141,40 @@ victim's story are not. Keep recommendations relevant — one to three
 genuinely related products per page, never unrelated products added
 to inflate link counts.
 
+## The newsletter ("From the bookshop")
+
+The Sunday newsletter carries a recurring **"From the bookshop"**
+section (`lib/newsletter/bookshop.ts`, rendered by
+`lib/newsletter/render.ts` in both the HTML and plain-text email,
+after the conclusion and before the footer).
+
+- **Never link to Amazon from an email.** Amazon Associates forbids
+  affiliate links in email. Picks link only to ListenTrueCrime pages
+  — `/bookshop`, a category shelf, or a buying guide — and the
+  affiliate links live on that page. The renderer enforces this:
+  only site-relative paths render, so an `amazon.*` URL pasted into
+  the picks config is dropped, not sent.
+- **"Ad" labelling up front.** The section heading is
+  "Ad · From the bookshop" and the disclosure line under the picks
+  includes Amazon's sentence ("As an Amazon Associate,
+  ListenTrueCrime earns from qualifying purchases.").
+- **Changing the picks:** edit `BOOKSHOP_PICKS` in
+  `lib/newsletter/bookshop.ts` (2–3 picks: title, one line, LTC
+  path). There is deliberately no admin field for this — the
+  newsletter text boxes (editor's note / body / conclusion) stay
+  editorial-only so an affiliate block can't be pasted in without
+  its "Ad" label.
+- **Leaving it out of an issue:** set `BOOKSHOP_SECTION_ENABLED` to
+  `false` in the same file (or empty the picks list), then change it
+  back after that issue. The approval/sending flow is unchanged —
+  the section is part of the rendered issue Daveo previews and
+  approves.
+- **Tracking ID:** email-driven clicks currently land on LTC pages
+  carrying the site tag `stark0e5-21`. When a separate email-channel
+  tracking ID exists (see "At signup" under Marketplaces), use it
+  for the bookshop pages the newsletter links to so email earnings
+  can be told apart from site earnings. Never invent one.
+
 ## Future articles
 
 Every new article or guide should include relevant affiliate

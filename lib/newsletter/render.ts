@@ -1,4 +1,7 @@
 import { BASE } from '@/lib/seo/config'
+import { BOOKSHOP_DISCLOSURE, BOOKSHOP_PICKS, BOOKSHOP_SECTION_ENABLED, type BookshopPick } from './bookshop'
+
+export type { BookshopPick }
 
 export interface NewsletterRenderItem {
   position: number
@@ -27,6 +30,14 @@ export interface NewsletterRenderInput {
   body?: string | null
   /** Wrap-up / preview of the next issue, shown after the five podcasts. */
   conclusion?: string | null
+  /**
+   * "From the bookshop" affiliate section (Ad-labelled, links to LTC
+   * pages only — never Amazon; see ./bookshop.ts). Shown by default;
+   * set false to leave it out of an issue.
+   */
+  bookshop?: boolean
+  /** Override the configured picks (defaults to BOOKSHOP_PICKS). */
+  bookshopPicks?: BookshopPick[]
   items: NewsletterRenderItem[]
 }
 
@@ -50,6 +61,39 @@ function textBlockRow(kicker: string | null, text: string | null | undefined, op
       <tr>
         <td style="padding:${opts.top}px 32px ${opts.bottom}px;">
           ${opts.accent ? `<div style="border-left:3px solid #be123c;padding:2px 0 2px 16px;">${inner}</div>` : inner}
+        </td>
+      </tr>`
+}
+
+/**
+ * Picks that are safe to put in an email: site-relative LTC paths only.
+ * Amazon Associates forbids affiliate links in email, so an absolute or
+ * protocol-relative URL (amazon.* included) is dropped rather than
+ * rendered — the affiliate links live on the LTC page being linked to.
+ */
+function safeBookshopPicks(input: NewsletterRenderInput): BookshopPick[] {
+  if (input.bookshop === false || !BOOKSHOP_SECTION_ENABLED) return []
+  return (input.bookshopPicks ?? BOOKSHOP_PICKS).filter(
+    p => p.title.trim() && p.path.startsWith('/') && !p.path.startsWith('//'),
+  )
+}
+
+function bookshopRowHtml(input: NewsletterRenderInput): string {
+  const picks = safeBookshopPicks(input)
+  if (!picks.length) return ''
+  const items = picks.map(p => `
+          <p style="margin:0 0 12px;">
+            <a href="${BASE}${escHtml(p.path)}" style="color:#ffffff;font-weight:700;font-size:15px;font-family:Georgia,serif;text-decoration:none;">${escHtml(p.title)} →</a>
+            <span style="display:block;color:#b4b4b4;font-size:13px;line-height:1.5;margin-top:2px;">${escHtml(p.description)}</span>
+          </p>`).join('')
+  return `
+      <tr>
+        <td style="padding:28px 32px 8px;">
+          <div style="border:1px solid #262626;border-radius:10px;padding:20px 22px;">
+            <p style="${KICKER_STYLE}">Ad · From the bookshop</p>
+            ${items}
+            <p style="color:#777;font-size:11px;line-height:1.5;margin:4px 0 0;">${escHtml(BOOKSHOP_DISCLOSURE)}</p>
+          </div>
         </td>
       </tr>`
 }
@@ -135,6 +179,7 @@ export function renderNewsletterHtml(input: NewsletterRenderInput): string {
       ${textBlockRow(null, input.body ?? input.intro, { top: 24, bottom: 4 })}
       <tr><td><table width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
       ${textBlockRow('Wrapping up', input.conclusion, { top: 28, bottom: 8 })}
+      ${bookshopRowHtml(input)}
       <tr>
         <td style="padding:20px 32px;text-align:center;">
           <p style="color:#999;font-size:12px;margin:0 0 6px;">
@@ -174,6 +219,14 @@ export function renderNewsletterPlainText(input: NewsletterRenderInput): string 
   }
 
   if (input.conclusion?.trim()) parts.push('WRAPPING UP', input.conclusion.trim(), '')
+
+  const picks = safeBookshopPicks(input)
+  if (picks.length) {
+    parts.push('FROM THE BOOKSHOP (Ad)')
+    for (const p of picks) parts.push(`- ${p.title}: ${p.description}`, `  ${BASE}${p.path}`)
+    parts.push(BOOKSHOP_DISCLOSURE, '')
+  }
+
   parts.push(`— ListenTrueCrime (${BASE})`)
   return parts.join('\n')
 }
