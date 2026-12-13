@@ -30,6 +30,7 @@ export function AudiobookLine({ audiobook, placement, className }: { audiobook: 
         variant="text"
         className="text-xs"
       />
+      {audiobook.disclosure_required && <AffiliateTag className="ml-2" />}
     </p>
   )
 }

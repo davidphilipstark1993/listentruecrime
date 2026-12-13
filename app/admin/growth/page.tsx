@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { SOURCE_LABELS } from '@/lib/growth/labels'
+import { FLOWS } from '@/lib/growth/metrics'
 import { gaugeLine, isStale, loadReport, metricLine, windowsFor, type Comparison, type Format, type GrowthReport, type MetricLine, type TopItem } from '@/lib/growth/report'
 import type { SourceRow } from '@/lib/growth/types'
 
@@ -34,7 +35,8 @@ function Badge({ s, now }: { s?: SourceRow; now: Date }) {
 
 /** Where a section's figures come from, what they cover, and anything wrong with them. */
 function SourceLine({ s, name, now }: { s?: SourceRow; name: string; now: Date }) {
-  const w = windowsFor(s)
+  // Only sources with daily figures are compared period against period.
+  const w = FLOWS[name] ? windowsFor(s) : null
   return (
     <div className="text-xs text-stone-subtle space-y-1 mb-3">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -350,12 +352,13 @@ export default async function GrowthPage({ searchParams }: { searchParams: { day
           <Table head={['Week', 'Search clicks', 'Affiliate clicks', 'Enquiries', 'Receipts', 'Refunds', 'Delivered', 'Articles', 'Status']}>
             {report.weeks.map(w => {
               const m = (source: string, metric: string, f: Format = 'number') => <td className={`${td} text-right text-stone-muted`}>{show(w.payload.metrics[source]?.[metric] ?? null, f)}</td>
+              const missing = Object.keys(w.payload.gaps).map(g => SOURCE_LABELS[g] ?? g)
               return (
                 <tr key={w.week_start}>
                   <td className={`${td} text-stone whitespace-nowrap`}>{span({ start: w.week_start, end: w.week_end })}</td>
                   {m('gsc', 'clicks')}{m('affiliate_clicks', 'clicks')}{m('leads', 'enquiries')}
                   {m('shop', 'gross_receipts_pence', 'pence')}{m('shop', 'refunds_pence', 'pence')}{m('newsletter', 'delivered')}{m('content', 'articles')}
-                  <td className={`${td} text-right text-stone-muted`}>{w.status === 'complete' ? 'Complete' : 'Provisional'}</td>
+                  <td className={`${td} text-right text-stone-muted`}>{w.status === 'provisional' ? 'Provisional' : missing.length ? <>Final, without {missing.join(', ')}</> : 'Final'}</td>
                 </tr>
               )
             })}

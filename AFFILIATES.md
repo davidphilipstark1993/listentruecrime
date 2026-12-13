@@ -45,9 +45,23 @@ within 180 days or the application can be withdrawn.
 
 Per-marketplace links live in `affiliate_product_links`
 (migration 039): one row per product per marketplace, unique on
-(product, marketplace). The visitor is served their marketplace's link
-when one exists, otherwise the UK default (`lib/affiliates/queries.ts`,
-`marketplaceFromCountry()` in `lib/affiliates/providers.ts`).
+(product, marketplace). **Visitor routing is not switched on**: the
+lookup exists (`lib/affiliates/queries.ts`, `marketplaceFromCountry()`
+in `lib/affiliates/providers.ts`) but no page passes a marketplace, so
+everyone gets the UK link. Pages are ISR-cached and shared by every
+country, so adding rows to `affiliate_product_links` changes nothing on
+its own. Wire routing up (client-side, or with OneLink) once a second
+store has a real tracking ID and verified ASINs.
+
+## Caching: why a shelf can look empty after a script
+
+Pages are cached for an hour. Saving in `/admin/affiliates` clears that
+cache; a script writing straight to the database does not. After running
+a loader, save any product in `/admin/affiliates` (or POST to
+`/api/admin/revalidate` while signed in as admin) to show the change at
+once. Affiliate reads are also keyed to the deployment, so a deploy
+always starts from the current database, and a bookshop page whose
+refresh fails keeps its last good version.
 
 ## What the site may and may not show
 
