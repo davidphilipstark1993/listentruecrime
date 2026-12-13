@@ -39,7 +39,7 @@ routing on top.
 | UK | Directly, on `stark0e5-21` | Live |
 | US, Canada, France, Germany, Italy, Netherlands, Poland, Spain, Sweden | Global Earning on the UK store | On for `stark0e5-21` |
 | Australia | Separate AU account, linked to the UK store through OneLink | Linked 13 Dec 2026; default tracking ID set |
-| Ireland | OneLink sends Irish visitors to their nearest store | Nothing to set up |
+| Ireland | Not confirmed. Amazon's OneLink FAQ says Irish visitors go to their nearest store; the Global Earning page says Ireland earns through a linked store | No Irish store linked |
 | New Zealand, South Africa | No programme | UK link |
 
 A separate US account also exists. It isn't needed for links on this site
