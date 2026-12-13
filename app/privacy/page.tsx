@@ -84,7 +84,7 @@ export default function PrivacyPage() {
                 our <Link href="/terms#affiliate-links" className="text-crimson hover:underline">affiliate disclosure</Link>),
                 we record which link was clicked, on which page, and when. We don&apos;t record your IP address, device
                 details or account, so this record can&apos;t identify you. The click is also counted in Google
-                Analytics. Once you arrive on the retailer&apos;s site (for example Amazon), its own privacy and cookie
+                Analytics, unless your browser sends a Global Privacy Control or Do Not Track signal. Once you arrive on the retailer&apos;s site (for example Amazon), its own privacy and cookie
                 policies apply, and it may use cookies to attribute your purchase to us.
               </p>
               {!shopEnabled() && (

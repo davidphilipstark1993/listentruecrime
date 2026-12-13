@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import { isBot } from '@/lib/ads/track'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { AFFILIATE_MARKETPLACE_VALUES, AFFILIATE_PROVIDER_IDS } from '@/lib/affiliates/providers'
 
@@ -19,6 +20,12 @@ const clickSchema = z.object({
 })
 
 export async function POST(req: Request) {
+  // Headers are only looked at to turn away crawlers and other sites; nothing
+  // from them is stored.
+  if (isBot(req.headers.get('user-agent')) || req.headers.get('sec-fetch-site') === 'cross-site') {
+    return new NextResponse(null, { status: 204 })
+  }
+
   let body: unknown
   try {
     body = await req.json()

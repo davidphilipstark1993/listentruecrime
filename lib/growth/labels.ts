@@ -1,0 +1,16 @@
+export const SOURCE_LABELS: Record<string, string> = {
+  gsc: 'Google Search Console',
+  url_inspection: 'URL Inspection sample',
+  ga4: 'Google Analytics 4',
+  affiliate_clicks: 'Affiliate click log',
+  commissions: 'Amazon Associates reports',
+  leads: 'Promotion enquiries',
+  shop: 'Shop orders (Stripe webhooks)',
+  subscribers: 'Newsletter subscribers',
+  newsletter: 'SendGrid (LTC issues only)',
+  content: 'Published content',
+  technical_seo: 'Live site checks',
+  tasks: 'GitHub',
+  weekly_snapshot: 'Weekly snapshot',
+  drive_export: 'Private Drive export',
+}
