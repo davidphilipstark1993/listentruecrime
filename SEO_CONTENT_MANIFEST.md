@@ -615,6 +615,54 @@ Incoming links were added from the New York, Irish, Australian, wrongful
 conviction, British, BBC, serial killer, Florida and courtroom guides, and
 between the new guides. Covers use `GUIDE_COVERS` seeds 233–244.
 
+## Batch 14 — Twelve more film and drama guides (13 Dec 2026)
+
+Audit before writing: none of these titles had a guide (Bonnie and Clyde
+and Richard Jewell had only passing mentions). Every case has matching
+episodes from published shows in the database. Guides: Bonnie and Clyde
+(1967), Public Enemies (Dillinger), Mindhunter (Ed Kemper), Badlands
+(Starkweather and Fugate), Boys Don't Cry (Brandon Teena), Changeling
+(Wineville), Foxcatcher (du Pont), All the Money in the World (Getty
+kidnapping), Donnie Brasco (Pistone), Richard Jewell, Honour (ITV, Banaz
+Mahmod) and The Bling Ring. Covers use seeds 245 to 256. Eleven hubs were
+linked (Texas, American, Illinois, FBI profiling books, serial killer,
+California, Pennsylvania, Georgia, New York, British, wrongful conviction).
+
+Legal care and disputed facts:
+- Badlands: Caril Ann Fugate is alive and maintains her innocence. The guide
+  states her conviction, sets Starkweather's changing accounts against it,
+  and records the 2020 pardon refusal, which victims' relatives supported.
+- Boys Don't Cry: Brandon's name and pronouns are used throughout. Nissen's
+  2007 recantation and the courts' rejection of Lotter's appeals are stated.
+  No deadname.
+- Honour: only convicted men are named as offenders. The officer criticised
+  by the IPCC is not named. The guide notes that critics said the drama
+  sidelined Banaz.
+- The Bling Ring: only Lee, Prugo and Neiers are named, as people who pleaded
+  no contest and have since given public accounts. Other members are not
+  named as offenders. Prugo's account of events is attributed to him.
+- Getty: the 'Ndrangheta figures who were acquitted are described as
+  acquitted, not as kidnappers.
+- Foxcatcher: no motive is asserted (police established none). Allegations
+  in an earlier settled lawsuit and third-party blame of a staff member are
+  left out.
+- Richard Jewell: the dispute over Kathy Scruggs's portrayal is attributed
+  (the AJC, Kent Alexander and Warner Bros.). Disciplined FBI agents are not
+  named.
+- Dillinger: he was charged with only one homicide and never convicted of
+  it; the guide says so.
+
+Dated facts to revisit: Ed Kemper's next parole eligibility (2031); a
+possible Mindhunter revival (reported 2025, not confirmed).
+
+Held back: The Irishman (one DB episode; Sheeran's claims are disputed).
+
+Sources: Wikipedia case articles fetched as plain text and checked against
+the drafts claim by claim; film articles via verbatim-only research notes.
+Claims that existed only in summaries (for example Public Enemies'
+historical-accuracy list and the Boys Don't Cry lawsuit detail) were either
+re-sourced from the case article or left out.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which

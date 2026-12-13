@@ -616,6 +616,18 @@ const GUIDE_COVERS = [
   ['pain-and-gain-sun-gym-gang-true-story', 'SUN GYM', 'palmsuburb', 242],
   ['a-cruel-love-ruth-ellis-true-story', 'RUTH ELLIS', 'rain', 243],
   ['the-great-train-robbery-bbc-1963-true-story', 'TRAIN ROBBERY', 'road', 244],
+  ['bonnie-and-clyde-1967-film-true-story', 'BONNIE & CLYDE', 'road', 245],
+  ['public-enemies-john-dillinger-true-story', 'DILLINGER', 'city', 246],
+  ['mindhunter-netflix-ed-kemper-true-story', 'MINDHUNTER', 'coast', 247],
+  ['badlands-starkweather-fugate-true-story', 'BADLANDS', 'snow', 248],
+  ['boys-dont-cry-brandon-teena-true-story', 'BRANDON TEENA', 'suburb', 249],
+  ['changeling-wineville-chicken-coop-murders-true-story', 'CHANGELING', 'palmsuburb', 250],
+  ['foxcatcher-john-du-pont-dave-schultz-true-story', 'FOXCATCHER', 'forest', 251],
+  ['all-the-money-in-the-world-getty-kidnapping-true-story', 'GETTY', 'island', 252],
+  ['donnie-brasco-joseph-pistone-true-story', 'DONNIE BRASCO', 'city', 253],
+  ['richard-jewell-olympic-park-bombing-true-story', 'RICHARD JEWELL', 'city', 254],
+  ['honour-itv-banaz-mahmod-true-story', 'HONOUR', 'rain', 255],
+  ['the-bling-ring-hollywood-burglaries-true-story', 'BLING RING', 'palmsuburb', 256],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {
