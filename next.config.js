@@ -1,3 +1,6 @@
+// Synonym blog tags merged into one page each (see tagSlug in lib/blog.ts).
+const TAG_ALIASES = require('./lib/seo/tag-aliases.json')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -60,7 +63,7 @@ const nextConfig = {
   // 301'd to their canonical (see scripts/one-off/ltc-cms-cleanup-2026-09-17.js
   // and the critical-*-2026-09-11 source packs).
   async redirects() {
-    return [
+    const redirects = [
       { source: '/podcasts/murder-mile-uk-true-crime-podcast', destination: '/podcasts/murder-mile-uk-true-crime', permanent: true },
       { source: '/podcasts/cults-parcast', destination: '/podcasts/cults', permanent: true },
       { source: '/podcasts/serial-killers-parcast', destination: '/podcasts/serial-killers', permanent: true },
@@ -85,7 +88,27 @@ const nextConfig = {
       { source: '/podcasts/uncover', destination: '/podcasts/uncover-cbc', permanent: true },
       // 10 Dec 2026: annual books guide rolled over from 2026 to 2027 (PR #148 follow-up, Batch 1 guides).
       { source: '/blog/best-true-crime-books-2026', destination: '/blog/best-true-crime-books-2027', permanent: true },
+      // 13 Dec 2026: old category address, same page (GSC 404 report).
+      { source: '/category/cult', destination: '/category/cults', permanent: true },
+      // Slugs that never existed but were linked and crawled (GSC 404 report);
+      // the /podcasts versions are handled by lib/seo/slug-aliases.ts.
+      { source: '/podcasts-like/casefile', destination: '/blog/podcasts-like-casefile', permanent: true },
+      { source: '/podcasts-like/teachers-pet', destination: '/podcasts-like/the-teachers-pet', permanent: true },
+      ...Object.entries(TAG_ALIASES).map(([from, to]) => ({
+        source: `/blog/tag/${from}`, destination: `/blog/tag/${to}`, permanent: true,
+      })),
     ]
+    // When one podcast profile is merged into another, its /podcasts-like page
+    // merges too; without this it 404s. Profiles that redirect to a blog post
+    // have no equivalent /podcasts-like page, so those stay 404.
+    const merged = redirects
+      .filter(r => r.source.startsWith('/podcasts/') && r.destination.startsWith('/podcasts/'))
+      .map(r => ({
+        ...r,
+        source: r.source.replace('/podcasts/', '/podcasts-like/'),
+        destination: r.destination.replace('/podcasts/', '/podcasts-like/'),
+      }))
+    return [...redirects, ...merged]
   },
 }
 

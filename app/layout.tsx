@@ -44,23 +44,19 @@ export const metadata: Metadata = {
     'Discover, rate, and review the best true crime podcasts. Expert reviews, community ratings, and curated lists — find your next obsession.',
   authors: [{ name: 'ListenTrueCrime' }],
   creator: 'ListenTrueCrime',
+  // Never put a canonical, og:url, or an openGraph/twitter title, description or
+  // image-specific text here: every route without its own would inherit the
+  // homepage's (that is how 128 pages came to share og:url = the homepage).
+  // Next fills og/twitter titles and descriptions from each page's own metadata.
+  // lib/seo/route-metadata.test.ts guards this.
   openGraph: {
     type: 'website',
     locale: 'en_GB',
-    url: BASE,
     siteName: 'ListenTrueCrime',
-    title: 'ListenTrueCrime — Discover Your Next True Crime Podcast',
-    description: 'Discover, rate, and review the best true crime podcasts. Expert reviews, community ratings, and curated lists.',
     images: [{ url: '/og', width: 1200, height: 630, alt: 'ListenTrueCrime' }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'ListenTrueCrime',
-    description: 'Discover your next true crime podcast.',
-    images: ['/og'],
-  },
+  twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
-  alternates: { canonical: BASE },
 }
 
 const websiteSchema = {

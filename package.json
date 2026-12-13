@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seo:check": "node scripts/seo/check-indexability.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.2.10",

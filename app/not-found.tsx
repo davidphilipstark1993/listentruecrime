@@ -12,10 +12,6 @@ export const metadata: Metadata = {
   title: 'Page Not Found',
   description: "The page you're looking for doesn't exist or has moved.",
   robots: { index: false, follow: true },
-  // Explicit overrides, not omissions — the root layout sets a homepage
-  // canonical and homepage openGraph as its site-wide default, and a missing
-  // URL has no page of its own to canonicalize or represent as an OG object.
-  alternates: {},
   openGraph: {
     type: 'website',
     title: 'Page Not Found | ListenTrueCrime',

@@ -93,6 +93,16 @@ export default async function PlatformPage({ params }: Props) {
   const podcasts = (data ?? []) as (Podcast & { rating_stats: RatingStats | null })[]
   const totalCount = count ?? podcasts.length
 
+  // Every other indexable platform page, so none is reachable only from the
+  // sitemap, plus any non-platform links the copy asks for.
+  const { platforms: platformCounts } = await getListingCounts()
+  const otherPlatforms = [
+    ...PLATFORMS
+      .filter(p => p !== name && (platformCounts[p] ?? 0) >= MIN_INDEXABLE_PLATFORM_PODCASTS)
+      .map(p => ({ href: platformHref(p), label: PLATFORM_SEO[p]?.h1 ?? `True crime podcasts on ${p}` })),
+    ...(seo?.relatedLinks ?? []).filter(l => !l.href.startsWith('/platform/')),
+  ]
+
   const faqSchema = seo?.faqs ? buildFAQSchema(seo.faqs) : null
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: BASE },
@@ -214,11 +224,11 @@ export default async function PlatformPage({ params }: Props) {
         )}
 
         {/* ── Related platforms ── */}
-        {seo?.relatedLinks && (
+        {otherPlatforms.length > 0 && (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 section-divider">
             <h2 className="heading-section text-xl mb-6">Other platforms</h2>
             <div className="flex flex-wrap gap-3">
-              {seo.relatedLinks.map(link => (
+              {otherPlatforms.map(link => (
                 <Link
                   key={link.href}
                   href={link.href}

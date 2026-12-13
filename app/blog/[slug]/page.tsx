@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { getAllPosts, getAllTags, getPostBySlug, getRelatedPosts, extractTOC, slugifyCategory, MIN_INDEXABLE_TAG_POSTS } from '@/lib/blog'
+import { getAllPosts, getAllTags, getPostBySlug, getRelatedPosts, extractTOC, slugifyCategory, tagSlug, MIN_INDEXABLE_TAG_POSTS } from '@/lib/blog'
 import { getAuthor } from '@/lib/authors'
 import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 import { AuthorBox } from '@/components/blog/AuthorBox'
@@ -353,7 +353,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     // Only tags with enough posts to be indexed get a link: the
                     // rest are noindexed one- or two-post lists, and linking them
                     // from every article fills the crawl with excluded URLs.
-                    const slug = slugifyCategory(tag)
+                    const slug = tagSlug(tag)
                     const cls = 'inline-flex items-center min-h-[44px] sm:min-h-[36px] text-xs px-3 rounded-full border border-white/[0.08] text-stone-subtle'
                     return indexableTags.has(slug) ? (
                       <Link key={tag} href={`/blog/tag/${slug}`} className={`${cls} hover:text-stone hover:border-white/[0.15] transition-all`}>
