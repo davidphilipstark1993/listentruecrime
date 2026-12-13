@@ -5,7 +5,7 @@ import Link from 'next/link'
 import toast from 'react-hot-toast'
 import type { AdStatus } from '@/lib/ads/schedule'
 
-export function AdRowActions({ id, title, status, isActive }: { id: string; title: string; status: AdStatus; isActive: boolean }) {
+export function AdRowActions({ id, title, status, isActive, canDelete = true }: { id: string; title: string; status: AdStatus; isActive: boolean; canDelete?: boolean }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
 
@@ -39,7 +39,7 @@ export function AdRowActions({ id, title, status, isActive }: { id: string; titl
       <button disabled={busy} className={link} onClick={() => call('PATCH', { archived: !archived }, archived ? 'Advert restored (inactive)' : 'Advert archived')}>
         {archived ? 'Restore' : 'Archive'}
       </button>
-      <button
+      {canDelete && <button
         disabled={busy}
         className="text-xs text-crimson/80 hover:text-crimson disabled:opacity-40"
         onClick={() => {
@@ -49,7 +49,7 @@ export function AdRowActions({ id, title, status, isActive }: { id: string; titl
         }}
       >
         Delete
-      </button>
+      </button>}
     </div>
   )
 }

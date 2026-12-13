@@ -9,6 +9,13 @@ export const AD_UTM_MEDIUM = 'cross_promo'
 // the owner's own sites rather than third-party advertising.
 export const AD_LABEL = 'From our network'
 
+// Promotion campaigns (/promote-your-podcast). Third-party advertising, so the
+// label says "Ad" first, in plain words, and the note keeps it apart from our
+// editorial coverage.
+export const PROMOTED_LABEL = 'Ad · Promoted podcast'
+export const PROMOTED_NOTE = 'Promoted placement. It has no effect on our reviews, ratings or recommendations.'
+export const PROMOTED_UTM_MEDIUM = 'promoted'
+
 // Hosts in the owner's network. Links to these are plain `noopener` links so
 // the sites pass authority to each other; any other host is marked `sponsored`.
 export const NETWORK_HOSTS = ['listentruecrime.com', 'softplaynearme.co.uk', 'aifounderfiles.com']
@@ -26,6 +33,15 @@ export const AD_IMAGE_LIMITS = {
 export function adImageUrl(imagePath: string): string {
   const base = sanitizeEnv(process.env.NEXT_PUBLIC_SUPABASE_URL!).replace(/\/$/, '')
   return `${base}/storage/v1/object/public/${AD_BUCKET}/${imagePath}`
+}
+
+/** This site itself, where UTM tags would overwrite the visitor's real source. */
+export function isOwnUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '').toLowerCase() === NETWORK_HOSTS[0]
+  } catch {
+    return false
+  }
 }
 
 export function isNetworkUrl(url: string): boolean {

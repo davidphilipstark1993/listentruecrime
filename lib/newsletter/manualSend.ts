@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { renderNewsletterHtml, renderNewsletterPlainText, type NewsletterRenderItem, type NewsletterRenderInput } from './render'
+import { renderNewsletterHtml, renderNewsletterPlainText, type NewsletterRenderItem, type NewsletterRenderInput, type NewsletterSponsor } from './render'
 import { sendNewsletterCampaign } from '@/lib/email/newsletter-campaign'
+import { loadIssueSponsor } from '@/lib/promotion/newsletter-sponsor'
 import type { Newsletter, NewsletterSubmission } from '@/lib/types/database'
 
 /**
@@ -43,8 +44,8 @@ async function buildRenderItems(supabase: SupabaseClient, approved: NewsletterSu
   }))
 }
 
-function newsletterRenderInput(n: Newsletter, items: NewsletterRenderItem[]): NewsletterRenderInput {
-  return { title: n.title, intro: n.intro, editorsNote: n.editors_note, body: n.body, conclusion: n.conclusion, items }
+function newsletterRenderInput(n: Newsletter, items: NewsletterRenderItem[], sponsor: NewsletterSponsor | null): NewsletterRenderInput {
+  return { title: n.title, intro: n.intro, editorsNote: n.editors_note, body: n.body, conclusion: n.conclusion, sponsor, items }
 }
 
 async function loadApprovedSubmissions(supabase: SupabaseClient, newsletterId: string): Promise<NewsletterSubmission[]> {
@@ -68,12 +69,13 @@ export async function previewManualNewsletter(supabase: SupabaseClient, newslett
 
   const approved = await loadApprovedSubmissions(supabase, newsletterId)
   const items = await buildRenderItems(supabase, approved)
-  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items)
+  const { sponsor } = await loadIssueSponsor(supabase, newsletter)
+  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items, sponsor)
   return { newsletter, html: renderNewsletterHtml(input) }
 }
 
 export type SendResult =
-  | { ok: true; sentCount: number; campaignId: string }
+  | { ok: true; sentCount: number; campaignId: string; sponsorLeftOut: string | null }
   | { ok: false; reason: 'not_ready'; approvedCount: number; explicitlyApproved: boolean }
   | { ok: false; reason: 'no_subscribers' }
 
@@ -111,7 +113,15 @@ export async function sendApprovedManualNewsletter(supabase: SupabaseClient, new
     }))
   )
 
-  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items)
+  // Re-checked at the moment of sending: a campaign that was paused, cancelled
+  // or ran out after approval is left out rather than holding up the issue.
+  const { sponsor, problem: sponsorLeftOut } = await loadIssueSponsor(supabase, newsletter)
+  if (sponsorLeftOut) {
+    console.warn(`Sponsored slot left out of issue #${newsletter.issue_number}: ${sponsorLeftOut}`)
+    await supabase.from('newsletters').update({ sponsor_ad_id: null }).eq('id', newsletterId) // so reports never claim it ran
+  }
+
+  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items, sponsor)
   const html_content = renderNewsletterHtml(input)
   const plain_text_content = renderNewsletterPlainText(input)
   await supabase.from('newsletters').update({ html_content, plain_text_content }).eq('id', newsletterId)
@@ -126,5 +136,5 @@ export async function sendApprovedManualNewsletter(supabase: SupabaseClient, new
     .update({ status: 'sent', sent_at: new Date().toISOString(), sendgrid_campaign_id: campaignId })
     .eq('id', newsletterId)
 
-  return { ok: true, sentCount, campaignId }
+  return { ok: true, sentCount, campaignId, sponsorLeftOut }
 }

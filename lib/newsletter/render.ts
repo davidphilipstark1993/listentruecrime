@@ -20,6 +20,15 @@ export interface NewsletterRenderItem {
   listenUrl: string | null
 }
 
+/** The single paid slot in an issue. Always rendered with its "Ad · Sponsored" label. */
+export interface NewsletterSponsor {
+  title: string
+  description: string | null
+  buttonText: string
+  imageUrl: string
+  href: string
+}
+
 export interface NewsletterRenderInput {
   title: string
   /** Legacy single intro paragraph; only used when `body` is empty. */
@@ -38,6 +47,8 @@ export interface NewsletterRenderInput {
   bookshop?: boolean
   /** Override the configured picks (defaults to BOOKSHOP_PICKS). */
   bookshopPicks?: BookshopPick[]
+  /** Campaign sponsor, already checked by loadIssueSponsor (lib/promotion/newsletter-sponsor.ts). */
+  sponsor?: NewsletterSponsor | null
   items: NewsletterRenderItem[]
 }
 
@@ -93,6 +104,31 @@ function bookshopRowHtml(input: NewsletterRenderInput): string {
             <p style="${KICKER_STYLE}">Ad · From the bookshop</p>
             ${items}
             <p style="color:#777;font-size:11px;line-height:1.5;margin:4px 0 0;">${escHtml(BOOKSHOP_DISCLOSURE)}</p>
+          </div>
+        </td>
+      </tr>`
+}
+
+const SPONSOR_NOTE = 'Paid placement. Sponsors have no say in our five picks, reviews or ratings.'
+
+function sponsorRowHtml(s: NewsletterSponsor | null | undefined): string {
+  if (!s) return ''
+  return `
+      <tr>
+        <td style="padding:28px 32px 8px;">
+          <div style="border:1px solid #262626;border-radius:10px;padding:20px 22px;">
+            <p style="${KICKER_STYLE}">Ad · Sponsored</p>
+            <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td width="80" valign="top" style="padding-right:16px;">
+                <img src="${escHtml(s.imageUrl)}" width="80" height="80" alt="" style="border-radius:10px;display:block;object-fit:cover;" />
+              </td>
+              <td valign="top">
+                <p style="color:#ffffff;font-weight:700;font-size:17px;font-family:Georgia,serif;margin:0 0 6px;">${escHtml(s.title)}</p>
+                ${s.description ? `<p style="color:#e5e5e5;font-size:14px;line-height:1.6;margin:0 0 10px;">${escHtml(s.description)}</p>` : ''}
+                <a href="${escHtml(s.href)}" rel="sponsored" style="color:#be123c;text-decoration:none;font-size:13px;font-weight:600;">${escHtml(s.buttonText)} →</a>
+              </td>
+            </tr></table>
+            <p style="color:#777;font-size:11px;line-height:1.5;margin:12px 0 0;">${SPONSOR_NOTE}</p>
           </div>
         </td>
       </tr>`
@@ -178,6 +214,7 @@ export function renderNewsletterHtml(input: NewsletterRenderInput): string {
       ${textBlockRow("Editor's note", input.editorsNote, { accent: true, top: 28, bottom: 4 })}
       ${textBlockRow(null, input.body ?? input.intro, { top: 24, bottom: 4 })}
       <tr><td><table width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
+      ${sponsorRowHtml(input.sponsor)}
       ${textBlockRow('Wrapping up', input.conclusion, { top: 28, bottom: 8 })}
       ${bookshopRowHtml(input)}
       <tr>
@@ -216,6 +253,11 @@ export function renderNewsletterPlainText(input: NewsletterRenderInput): string 
     if (item.spotifyUrl) parts.push(`Spotify: ${item.spotifyUrl}`)
     if (item.listenUrl) parts.push(`Listen: ${item.listenUrl}`)
     parts.push('')
+  }
+
+  if (input.sponsor) {
+    const s = input.sponsor
+    parts.push('SPONSORED (Ad)', s.title, ...(s.description ? [s.description] : []), `${s.buttonText}: ${s.href}`, SPONSOR_NOTE, '')
   }
 
   if (input.conclusion?.trim()) parts.push('WRAPPING UP', input.conclusion.trim(), '')

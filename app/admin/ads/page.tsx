@@ -7,7 +7,10 @@ import { adStatus, type AdStatus } from '@/lib/ads/schedule'
 import { RANGES, formatCtr, getAdStats, parseRange } from '@/lib/ads/stats'
 import { AdBarChart } from '@/components/admin/ad-bar-chart'
 import { AdRowActions } from '@/components/admin/ad-row-actions'
+import { withinCampaign, type CampaignSchedule } from '@/lib/promotion/campaigns'
 import type { Ad } from '@/lib/ads/types'
+
+type ListedAd = Ad & { campaign: (CampaignSchedule & { name: string }) | null }
 
 export const dynamic = 'force-dynamic'
 
@@ -30,12 +33,12 @@ export default async function AdminAdsPage({ searchParams }: { searchParams: { r
 
   const admin = createAdminClient()
   const [{ data, error }, stats] = await Promise.all([
-    admin.from('ads').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
+    admin.from('ads').select('*, campaign:promotion_campaigns(name, status, starts_on, ends_on)').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
     getAdStats(range.days),
   ])
 
   const missingTable = Boolean(error)
-  const all = (data ?? []) as Ad[]
+  const all = (data ?? []) as unknown as ListedAd[]
   const now = new Date()
   const ads = all.filter(a => (showArchived ? !!a.archived_at : !a.archived_at))
   const archivedCount = all.filter(a => a.archived_at).length
@@ -143,7 +146,9 @@ export default async function AdminAdsPage({ searchParams }: { searchParams: { r
       ) : (
         <ul className="space-y-3">
           {ads.map(ad => {
-            const status = adStatus(ad, now)
+            // A campaign advert is only as live as its campaign
+            const inCampaign = withinCampaign(ad)
+            const status = inCampaign ? adStatus(inCampaign, now) : ad.archived_at ? 'archived' : 'inactive'
             const c = s?.byAd.get(ad.id) ?? { impressions: 0, clicks: 0 }
             return (
               <li key={ad.id} className="card p-4 flex flex-col sm:flex-row gap-4">
@@ -155,13 +160,16 @@ export default async function AdminAdsPage({ searchParams }: { searchParams: { r
                     <span className={`px-2 py-0.5 rounded-full border text-2xs font-semibold uppercase tracking-wide ${STATUS_STYLE[status]}`}>{STATUS_LABEL[status]}</span>
                   </div>
                   <a href={ad.destination_url} target="_blank" rel="noopener noreferrer" className="text-xs text-stone-subtle hover:text-stone break-all">{ad.destination_url}</a>
+                  {ad.campaign && (
+                    <p className="text-xs mt-1.5"><Link href={`/admin/campaigns/${ad.campaign_id}`} className="text-crimson hover:underline">Campaign: {ad.campaign.name}</Link></p>
+                  )}
                   <p className="text-xs text-stone-muted mt-1.5">{ad.placements.map(k => getPlacement(k)?.label ?? k).join(' · ')}</p>
                   <p className="text-2xs text-stone-subtle mt-1">
                     Order {ad.sort_order}
                     {ad.starts_at && ` · starts ${dateFmt(ad.starts_at)}`}
                     {ad.ends_at && ` · ends ${dateFmt(ad.ends_at)}`}
                   </p>
-                  <div className="mt-3"><AdRowActions id={ad.id} title={ad.title} status={status} isActive={ad.is_active} /></div>
+                  <div className="mt-3"><AdRowActions id={ad.id} title={ad.title} status={status} isActive={ad.is_active} canDelete={!ad.campaign_id} /></div>
                 </div>
                 <dl className="grid grid-cols-3 sm:grid-cols-1 gap-x-4 gap-y-1 text-xs sm:text-right sm:w-28 shrink-0">
                   <div><dt className="text-stone-subtle">Impressions</dt><dd className="text-stone tabular-nums">{fmt(c.impressions)}</dd></div>

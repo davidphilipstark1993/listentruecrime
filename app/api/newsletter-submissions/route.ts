@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils'
 import { getOrCreateThisWeeksNewsletter, recomputeNewsletterStatus } from '@/lib/newsletter/week'
+import { loadIssueSponsor, sponsorOptions } from '@/lib/promotion/newsletter-sponsor'
 import { findDuplicate, type ComparableRecord } from '@/scripts/discovery/duplicateCheck'
 
 async function requireAdmin() {
@@ -49,7 +50,12 @@ export async function GET() {
     }
   })
 
-  return NextResponse.json({ newsletter, submissions: annotated })
+  const [options, { problem: sponsorProblem }] = await Promise.all([
+    sponsorOptions(admin, newsletter.publication_date),
+    loadIssueSponsor(admin, newsletter),
+  ])
+
+  return NextResponse.json({ newsletter, submissions: annotated, sponsorOptions: options, sponsorProblem })
 }
 
 // POST: add a podcast to this week's newsletter. Blocks exact/near-certain

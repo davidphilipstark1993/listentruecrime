@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { PROMOTED_NOTE } from '@/lib/ads/config'
 import { inWindow } from '@/lib/ads/schedule'
 import type { AdLayout } from '@/lib/ads/placements'
 import type { PublicAd } from '@/lib/ads/types'
@@ -53,13 +54,17 @@ export function AdSlotClient({ ads, placement, layout, maxAds, className }: Prop
   // Two adverts share a row as stacked cards rather than two cramped side-by-side panels
   const effective: AdLayout = layout === 'feature' && visible.length > 1 ? 'card' : layout
 
+  // A slot is either all campaign adverts or all house adverts (see fitsSlot)
+  const sponsored = visible[0].sponsored
+
   return (
-    <aside aria-label="Recommended from our network" className={className}>
+    <aside aria-label={sponsored ? 'Advertisement' : 'Recommended from our network'} className={className}>
       <div className={cn(visible.length > 1 && 'grid gap-5 sm:grid-cols-2')}>
         {visible.map(ad => (
           <AdCard key={ad.id} ad={ad} layout={effective} placement={placement} uniform={visible.length > 1} />
         ))}
       </div>
+      {sponsored && <p className="text-stone-subtle text-2xs mt-2">{PROMOTED_NOTE}</p>}
     </aside>
   )
 }

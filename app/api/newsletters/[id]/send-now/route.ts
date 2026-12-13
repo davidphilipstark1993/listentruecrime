@@ -42,7 +42,7 @@ export async function POST(_req: Request, { params }: Props) {
       return NextResponse.json({ error: message }, { status: 400 })
     }
 
-    return NextResponse.json({ ok: true, sentCount: result.sentCount, campaignId: result.campaignId })
+    return NextResponse.json({ ok: true, sentCount: result.sentCount, campaignId: result.campaignId, sponsorLeftOut: result.sponsorLeftOut })
   } catch (err) {
     console.error('Newsletter send-now error:', err)
     return NextResponse.json({ error: err instanceof Error ? err.message : 'Send failed' }, { status: 500 })

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { loadIssueSponsor } from '@/lib/promotion/newsletter-sponsor'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -32,6 +33,9 @@ export async function POST(_req: Request, { params }: Props) {
   if (approvedCount !== 5) {
     return NextResponse.json({ error: `Exactly 5 approved podcasts are required — currently ${approvedCount}` }, { status: 400 })
   }
+
+  const { problem } = await loadIssueSponsor(admin, newsletter)
+  if (problem) return NextResponse.json({ error: `Sponsored slot: ${problem}. Remove or change it, then approve.` }, { status: 400 })
 
   const { error } = await admin.from('newsletters').update({ status: 'approved' }).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

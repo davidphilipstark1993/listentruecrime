@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
+import { AdSlot } from '@/components/ads/ad-slot'
+import { relevantToCategory } from '@/lib/promotion/relevance'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { NewsletterLeadMagnet } from '@/components/newsletter/newsletter-lead-magnet'
@@ -197,6 +199,8 @@ export default async function CategoryPage({ params }: Props) {
             </div>
           )}
         </section>
+
+        <AdSlot placement="promoted_category" isRelevant={p => relevantToCategory(p, slug)} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-8" />
 
         {/* ── Newsletter CTA ── */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

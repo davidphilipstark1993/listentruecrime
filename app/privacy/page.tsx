@@ -87,6 +87,14 @@ export default function PrivacyPage() {
                 Analytics. Once you arrive on the retailer&apos;s site (for example Amazon), its own privacy and cookie
                 policies apply, and it may use cookies to attribute your purchase to us.
               </p>
+              <p className="mt-3">
+                <strong className="text-stone">Adverts and promoted podcasts</strong> — when an advert or promoted
+                podcast on our site is seen or clicked, we count it: which advert, on which page, and when. To avoid
+                counting the same view twice, your browser makes a random code for that tab; we only keep a scrambled
+                version of it, and don&apos;t record your IP address, device details or account. Clicks are also counted
+                in Google Analytics. We may share the totals with the podcast being promoted, never anything about
+                individual visitors.
+              </p>
               {!shopEnabled() && (
                 <p className="mt-3">
                   We do not collect payment information — you never buy anything on this site itself.
@@ -109,6 +117,7 @@ export default function PrivacyPage() {
               <ul className="space-y-2 list-disc pl-5 mt-3">
                 <li><strong className="text-stone">Essential cookies</strong> set by Supabase to keep you signed in.</li>
                 <li><strong className="text-stone">Analytics cookies</strong> set by Google Analytics to measure site usage. You can opt out using your browser&apos;s cookie settings or an extension such as Google&apos;s Analytics opt-out add-on.</li>
+                <li><strong className="text-stone">Session storage (not a cookie, cleared when you close the tab)</strong> so that we don&apos;t count the same advert twice.</li>
                 <li><strong className="text-stone">Local storage (not a cookie, stays on your device)</strong> for a couple of small preferences: whether you&apos;ve dismissed the &quot;before you go&quot; pop-up, and, if you rate a podcast without signing in, that rating.</li>
               </ul>
             </section>

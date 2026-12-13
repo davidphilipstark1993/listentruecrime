@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { campaignTimingLabel, promotionInterestLabel, PROMOTION_ENQUIRY_STATUSES, type PromotionEnquiryStatus } from '@/lib/promotion/packages'
 import type { PodcastPromotionEnquiry } from '@/lib/types/database'
@@ -13,7 +14,12 @@ const STATUS_COLOR: Record<PromotionEnquiryStatus, string> = {
   completed: 'bg-white/5 text-stone-muted',
 }
 
-export function PromotionEnquiryRow({ enquiry }: { enquiry: PodcastPromotionEnquiry }) {
+interface Props {
+  enquiry: PodcastPromotionEnquiry
+  campaigns: { id: string; label: string }[]
+}
+
+export function PromotionEnquiryRow({ enquiry, campaigns }: Props) {
   const [status, setStatus] = useState(enquiry.status)
   const [notes, setNotes] = useState(enquiry.admin_notes ?? '')
   const [savedNotes, setSavedNotes] = useState(enquiry.admin_notes ?? '')
@@ -84,6 +90,10 @@ export function PromotionEnquiryRow({ enquiry }: { enquiry: PodcastPromotionEnqu
           <button onClick={() => setOpen(o => !o)} className="text-xs text-stone-muted hover:text-stone" aria-expanded={open}>
             {open ? 'Hide' : 'Details'}
           </button>
+          {campaigns.map(c => (
+            <Link key={c.id} href={`/admin/campaigns/${c.id}`} className="block text-xs text-crimson hover:underline mt-1">Campaign: {c.label}</Link>
+          ))}
+          <Link href={`/admin/campaigns/new?enquiry=${enquiry.id}`} className="block text-xs text-stone-muted hover:text-stone mt-1">New campaign</Link>
         </td>
       </tr>
       {open && (

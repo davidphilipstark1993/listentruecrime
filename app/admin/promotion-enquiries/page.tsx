@@ -1,9 +1,19 @@
 import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PromotionEnquiryRow } from '@/components/admin/promotion-enquiry-row'
+import { CAMPAIGN_STATE_LABEL, campaignState, type CampaignSchedule } from '@/lib/promotion/campaigns'
 import type { PodcastPromotionEnquiry } from '@/lib/types/database'
 
 export const dynamic = 'force-dynamic'
+
+// enquiry id -> its campaigns, newest first
+async function getCampaigns() {
+  const { data } = await createAdminClient()
+    .from('promotion_campaigns')
+    .select('id, name, enquiry_id, status, starts_on, ends_on')
+    .order('created_at', { ascending: false })
+  return (data ?? []) as (CampaignSchedule & { id: string; name: string; enquiry_id: string })[]
+}
 
 async function getEnquiries() {
   const admin = createAdminClient()
@@ -15,7 +25,7 @@ async function getEnquiries() {
 }
 
 export default async function AdminPromotionEnquiriesPage() {
-  const { enquiries, error } = await getEnquiries()
+  const [{ enquiries, error }, campaigns] = await Promise.all([getEnquiries(), getCampaigns()])
   const newCount = enquiries.filter(e => e.status === 'new').length
 
   return (
@@ -45,7 +55,13 @@ export default async function AdminPromotionEnquiriesPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.04]">
-            {enquiries.map(e => <PromotionEnquiryRow key={e.id} enquiry={e} />)}
+            {enquiries.map(e => (
+              <PromotionEnquiryRow
+                key={e.id}
+                enquiry={e}
+                campaigns={campaigns.filter(c => c.enquiry_id === e.id).map(c => ({ id: c.id, label: CAMPAIGN_STATE_LABEL[campaignState(c)] }))}
+              />
+            ))}
             {enquiries.length === 0 && !error && (
               <tr>
                 <td colSpan={6} className="px-4 py-8 text-center text-stone-subtle text-sm">No enquiries yet.</td>

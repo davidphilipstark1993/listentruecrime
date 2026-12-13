@@ -1,3 +1,5 @@
+import { AD_SOURCE_SITE, AD_UTM_MEDIUM, PROMOTED_UTM_MEDIUM, isNetworkUrl, isOwnUrl } from './config'
+
 export interface UtmParams {
   source: string
   medium: string
@@ -37,4 +39,21 @@ export function buildTrackedUrl(destination: string, utm: UtmParams): string {
   const suffix = extra.toString()
   if (suffix) url.search = url.search ? `${url.search}&${suffix}` : `?${suffix}`
   return url.toString()
+}
+
+/** The link and rel a visitor gets for an advert in a placement. Shared by the site and the admin preview. */
+export function adLink(
+  ad: { destination_url: string; title: string; utm_campaign: string | null },
+  placement: string,
+  sponsored: boolean
+): { href: string; rel: string } {
+  const href = sponsored && isOwnUrl(ad.destination_url)
+    ? ad.destination_url
+    : buildTrackedUrl(ad.destination_url, {
+        source: AD_SOURCE_SITE,
+        medium: sponsored ? PROMOTED_UTM_MEDIUM : AD_UTM_MEDIUM,
+        campaign: ad.utm_campaign || slugifyCampaign(ad.title),
+        content: placement,
+      })
+  return { href, rel: !sponsored && isNetworkUrl(ad.destination_url) ? 'noopener' : 'sponsored noopener' }
 }
