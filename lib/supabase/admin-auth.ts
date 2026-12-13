@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -16,4 +17,9 @@ export async function requireAdmin(): Promise<{ error: NextResponse | null }> {
   if (!profile?.is_admin) return { error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) }
 
   return { error: null }
+}
+
+/** The same check for an admin page, so it never relies on middleware alone. Answers 404 to everyone else. */
+export async function requireAdminPage(): Promise<void> {
+  if ((await requireAdmin()).error) notFound()
 }

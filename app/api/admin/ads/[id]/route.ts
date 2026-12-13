@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { requireAdmin } from '@/lib/supabase/admin-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { adPatchSchema } from '@/lib/ads/schema'
+import { PLACEMENT_MISMATCH, adPatchSchema } from '@/lib/ads/schema'
+import { placementsMatch } from '@/lib/ads/placements'
+import { adConflict } from '@/lib/promotion/inventory'
+import { reopenSponsoredIssues } from '@/lib/promotion/newsletter-sponsor'
 import { AD_BUCKET } from '@/lib/ads/config'
 
 interface Props {
@@ -41,7 +44,7 @@ export async function PATCH(req: Request, { params }: Props) {
   if (Object.keys(update).length === 0) return NextResponse.json({ error: 'Nothing to update' }, { status: 400 })
 
   const admin = createAdminClient()
-  const { data: before } = await admin.from('ads').select('image_path, starts_at, ends_at').eq('id', id).maybeSingle()
+  const { data: before } = await admin.from('ads').select('image_path, starts_at, ends_at, placements, campaign_id').eq('id', id).maybeSingle()
   if (!before) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   // Date rule must hold against the stored value when only one end is being changed
@@ -51,9 +54,19 @@ export async function PATCH(req: Request, { params }: Props) {
     return NextResponse.json({ error: 'The end date must be after the start date', fieldErrors: { ends_at: ['The end date must be after the start date'] } }, { status: 400 })
   }
 
+  if (fields.placements && !placementsMatch(fields.placements, Boolean(before.campaign_id))) {
+    return NextResponse.json({ error: PLACEMENT_MISMATCH, fieldErrors: { placements: [PLACEMENT_MISMATCH] } }, { status: 400 })
+  }
+  // Re-check the slot on every change except switching off or archiving
+  if (before.campaign_id && !archived && fields.is_active !== false) {
+    const problem = await adConflict(admin, before.campaign_id, { placements: fields.placements ?? before.placements, adId: id })
+    if (problem) return NextResponse.json({ error: problem, fieldErrors: { placements: [problem] } }, { status: 409 })
+  }
+
   const { data, error } = await admin.from('ads').update(update).eq('id', id).select('*').single()
   if (error || !data) return NextResponse.json({ error: error?.message ?? 'Not found' }, { status: 400 })
 
+  if (before.campaign_id) await reopenSponsoredIssues(admin, [id])
   if (fields.image_path && fields.image_path !== before.image_path) await removeImageIfUnused(before.image_path)
 
   revalidatePath('/', 'layout')
@@ -70,7 +83,10 @@ export async function DELETE(_req: Request, { params }: Props) {
   if (!UUID.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   const admin = createAdminClient()
-  const { data: ad } = await admin.from('ads').select('image_path').eq('id', id).maybeSingle()
+  const { data: ad } = await admin.from('ads').select('image_path, campaign_id').eq('id', id).maybeSingle()
+  if (ad?.campaign_id) {
+    return NextResponse.json({ error: 'Campaign adverts are kept for reporting. Archive it instead.' }, { status: 409 })
+  }
   const { error } = await admin.from('ads').delete().eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   await removeImageIfUnused(ad?.image_path)

@@ -73,7 +73,7 @@ async function main() {
     console.log(`Sent to ${result.sentCount} subscribers. Campaign id: ${result.campaignId}`)
     await notifyAdmin(
       `Newsletter sent — issue #${newsletter.issue_number}`,
-      `This week's newsletter was sent successfully.\n\nRecipients: ${result.sentCount}\nSendGrid campaign id: ${result.campaignId}\nSent at: ${new Date().toISOString()}\n\nArchive page: ${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/newsletter/${newsletter.slug}`
+      `This week's newsletter was sent successfully.\n\nRecipients: ${result.sentCount}\nSendGrid campaign id: ${result.campaignId}\nSent at: ${new Date().toISOString()}\n${result.sponsorLeftOut ? `Sponsored slot LEFT OUT: ${result.sponsorLeftOut}\n` : ''}\nArchive page: ${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/newsletter/${newsletter.slug}`
     )
   }
 }

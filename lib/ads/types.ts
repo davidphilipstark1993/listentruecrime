@@ -17,6 +17,8 @@ export interface Ad {
   ends_at: string | null
   utm_campaign: string | null
   archived_at: string | null
+  /** The promotion campaign this advert fulfils; null for house adverts. */
+  campaign_id: string | null
 }
 
 /** What a visitor's browser receives: no admin fields, URL already UTM-tagged. */
@@ -26,6 +28,8 @@ export interface PublicAd {
   description: string | null
   href: string
   rel: string
+  /** Part of a promotion campaign: labelled as an ad, never as "From our network". */
+  sponsored: boolean
   buttonText: string
   imageUrl: string
   imageAlt: string

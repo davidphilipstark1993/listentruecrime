@@ -5,8 +5,8 @@ import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { ImagePlus, Loader2 } from 'lucide-react'
 import { AD_PLACEMENTS, RECOMMENDED_ASPECT, RECOMMENDED_SIZE_LABEL, getPlacement, type AdLayout } from '@/lib/ads/placements'
-import { AD_IMAGE_LIMITS, AD_SOURCE_SITE, AD_UTM_MEDIUM, adImageUrl, isNetworkUrl } from '@/lib/ads/config'
-import { buildTrackedUrl, slugifyCampaign } from '@/lib/ads/utm'
+import { AD_IMAGE_LIMITS, adImageUrl } from '@/lib/ads/config'
+import { adLink, slugifyCampaign } from '@/lib/ads/utm'
 import type { Ad, PublicAd } from '@/lib/ads/types'
 
 type FieldErrors = Record<string, string[] | undefined>
@@ -26,12 +26,22 @@ const WIDTHS = [
   { label: 'Desktop', px: 1200 },
 ] as const
 
-export function AdForm({ ad }: { ad?: Ad }) {
+interface AdFormProps {
+  ad?: Ad
+  /** Set when this advert fulfils a promotion campaign: promoted slots only, and dates come from the campaign. */
+  campaign?: { id: string; name: string }
+  defaults?: { title: string; description: string; destination_url: string }
+}
+
+export function AdForm({ ad, campaign: promotion, defaults }: AdFormProps) {
   const router = useRouter()
-  const [title, setTitle] = useState(ad?.title ?? '')
-  const [description, setDescription] = useState(ad?.description ?? '')
-  const [url, setUrl] = useState(ad?.destination_url ?? '')
-  const [buttonText, setButtonText] = useState(ad?.button_text ?? 'Discover more')
+  const sponsored = Boolean(promotion)
+  const doneHref = promotion ? `/admin/campaigns/${promotion.id}` : '/admin/ads'
+  const slots = AD_PLACEMENTS.filter(p => Boolean(p.promoted) === sponsored)
+  const [title, setTitle] = useState(ad?.title ?? defaults?.title ?? '')
+  const [description, setDescription] = useState(ad?.description ?? defaults?.description ?? '')
+  const [url, setUrl] = useState(ad?.destination_url ?? defaults?.destination_url ?? '')
+  const [buttonText, setButtonText] = useState(ad?.button_text ?? (sponsored ? 'Listen now' : 'Discover more'))
   const [alt, setAlt] = useState(ad?.image_alt ?? '')
   const [placements, setPlacements] = useState<string[]>(ad?.placements ?? [])
   const [order, setOrder] = useState(String(ad?.sort_order ?? 10))
@@ -53,12 +63,12 @@ export function AdForm({ ad }: { ad?: Ad }) {
   const [frameReady, setFrameReady] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
 
-  const activePreviewPlacement = placements.includes(previewPlacement) ? previewPlacement : placements[0] ?? 'homepage_promo'
+  const activePreviewPlacement = placements.includes(previewPlacement) ? previewPlacement : placements[0] ?? slots[0].key
   const layout: AdLayout = getPlacement(activePreviewPlacement)?.layout ?? 'card'
 
   const trackedUrl = useMemo(
-    () => buildTrackedUrl(url, { source: AD_SOURCE_SITE, medium: AD_UTM_MEDIUM, campaign: campaign || slugifyCampaign(title || 'cross-promo'), content: activePreviewPlacement }),
-    [url, campaign, title, activePreviewPlacement]
+    () => adLink({ destination_url: url, title: title || 'cross-promo', utm_campaign: campaign || null }, activePreviewPlacement, sponsored).href,
+    [url, campaign, title, activePreviewPlacement, sponsored]
   )
 
   // Live preview: post the draft to the iframe (a real page, so breakpoints are accurate)
@@ -69,7 +79,8 @@ export function AdForm({ ad }: { ad?: Ad }) {
       title: title || 'Your advert title',
       description: description || null,
       href: '#',
-      rel: isNetworkUrl(url) ? 'noopener' : 'sponsored noopener',
+      rel: 'noopener',
+      sponsored,
       buttonText: buttonText || 'Discover more',
       imageUrl: adImageUrl(image.path),
       imageAlt: alt,
@@ -80,7 +91,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
       visibleAtRender: true,
     }
     return { ad: publicAd, layout, placement: activePreviewPlacement }
-  }, [ad?.id, image, title, description, url, buttonText, alt, layout, activePreviewPlacement])
+  }, [ad?.id, image, title, description, url, buttonText, alt, layout, activePreviewPlacement, sponsored])
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -96,7 +107,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
   }, [frameReady, draft])
 
   const ratio = image ? image.width / image.height : null
-  const offRatio = ratio !== null && Math.abs(ratio - RECOMMENDED_ASPECT) > 0.08
+  const offRatio = ratio !== null && Math.abs(ratio - (sponsored ? 1 : RECOMMENDED_ASPECT)) > 0.08
 
   async function upload(file: File) {
     setUploading(true)
@@ -144,6 +155,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
       starts_at: fromLocalInput(starts),
       ends_at: fromLocalInput(ends),
       utm_campaign: campaign || null,
+      ...(ad ? {} : { campaign_id: promotion?.id ?? null }),
     }
     try {
       const res = await fetch(ad ? `/api/admin/ads/${ad.id}` : '/api/admin/ads', {
@@ -158,7 +170,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
         return
       }
       toast.success(ad ? 'Advert saved' : 'Advert created')
-      router.push('/admin/ads')
+      router.push(doneHref)
       router.refresh()
     } finally {
       setSaving(false)
@@ -175,7 +187,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
         <section className="card p-5">
           <h2 className="text-sm font-medium text-stone mb-1">Image</h2>
           <p className="text-xs text-stone-subtle mb-4">
-            Recommended: {RECOMMENDED_SIZE_LABEL}. JPEG, PNG or WebP, up to {AD_IMAGE_LIMITS.maxBytes / 1024 / 1024} MB, at least {AD_IMAGE_LIMITS.minWidth} px wide.
+            Recommended: {sponsored ? 'square podcast cover art, 1400 × 1400 px' : RECOMMENDED_SIZE_LABEL}. JPEG, PNG or WebP, up to {AD_IMAGE_LIMITS.maxBytes / 1024 / 1024} MB, at least {AD_IMAGE_LIMITS.minWidth} px wide.
           </p>
           <div className="flex items-center gap-4">
             {image && (
@@ -192,7 +204,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
             </div>
           </div>
           {offRatio && (
-            <p className="text-xs text-gold-light mt-3">This isn&apos;t 16:9 landscape. It will work, but may be cropped slightly in some placements. Check the preview.</p>
+            <p className="text-xs text-gold-light mt-3">This isn&apos;t {sponsored ? 'square' : '16:9 landscape'}. It will work, but may be cropped slightly in some placements. Check the preview.</p>
           )}
           {err('image_path')}
           <label className={`${label} mt-4`} htmlFor="ad-alt">Alternative text (optional)</label>
@@ -233,7 +245,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
           <h2 className="text-sm font-medium text-stone mb-1">Where it appears</h2>
           <p className="text-xs text-stone-subtle mb-4">Choose one or more. Each spot only ever shows a small number of adverts.</p>
           <div className="space-y-3">
-            {AD_PLACEMENTS.map(p => (
+            {slots.map(p => (
               <label key={p.key} className="flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" className="mt-1 accent-[#be123c]" checked={placements.includes(p.key)} onChange={() => togglePlacement(p.key)} />
                 <span>
@@ -249,6 +261,11 @@ export function AdForm({ ad }: { ad?: Ad }) {
         {/* PUBLISHING */}
         <section className="card p-5 space-y-4">
           <h2 className="text-sm font-medium text-stone">Publishing</h2>
+          {promotion && (
+            <p className="text-xs text-stone-muted">
+              Part of the campaign &ldquo;{promotion.name}&rdquo;. It only shows while that campaign is active and between its agreed dates, so leave the dates below blank unless this advert should run for a shorter time.
+            </p>
+          )}
           <label className="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" className="accent-[#be123c] w-4 h-4" checked={active} onChange={e => setActive(e.target.checked)} />
             <span className="text-sm text-stone">Active <span className="text-stone-subtle">(untick to keep it as a draft)</span></span>
@@ -287,7 +304,7 @@ export function AdForm({ ad }: { ad?: Ad }) {
           <button onClick={save} disabled={saving || uploading} className="btn-primary px-6">
             {saving && <Loader2 size={15} className="animate-spin" />} {ad ? 'Save changes' : 'Create advert'}
           </button>
-          <Link href="/admin/ads" className="btn-ghost">Cancel</Link>
+          <Link href={doneHref} className="btn-ghost">Cancel</Link>
         </div>
       </div>
 

@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { LayoutDashboard, Mic2, MessageSquare, Upload, ArrowLeft, Users, Star, Compass, Mail, CalendarCheck, ImageIcon, Megaphone, Link2, PanelTop, Store, CornerUpRight, Send, TrendingUp } from 'lucide-react'
+import { LayoutDashboard, Mic2, MessageSquare, Upload, ArrowLeft, Users, Star, Compass, Mail, CalendarCheck, ImageIcon, Megaphone, Link2, PanelTop, Store, CornerUpRight, Send, Handshake, TrendingUp } from 'lucide-react'
 
 // Admin pages read live data (subscribers, reviews, ratings…). Without this,
 // pages with no dynamic APIs are prerendered at build time and only show data
 // as of the last deploy.
 export const dynamic = 'force-dynamic'
 
+// Middleware already turns visitors away; this keeps admin pages out of search
+// results even if one is ever served to a crawler.
 export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 const navItems = [
@@ -22,6 +24,7 @@ const navItems = [
   { href: '/admin/reviews', label: 'Reviews', icon: MessageSquare },
   { href: '/admin/newsletter', label: 'Subscribers', icon: Users },
   { href: '/admin/promotion-enquiries', label: 'Promotion Enquiries', icon: Megaphone },
+  { href: '/admin/campaigns', label: 'Promotion Campaigns', icon: Handshake },
   { href: '/admin/ads', label: 'Advertisements', icon: PanelTop },
   { href: '/admin/affiliates', label: 'Affiliate Products', icon: Link2 },
   { href: '/admin/shop', label: 'Shop Management', icon: Store },

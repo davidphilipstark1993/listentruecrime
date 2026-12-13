@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AD_PLACEMENT_KEYS } from './placements'
+import { AD_PLACEMENT_KEYS, placementsMatch } from './placements'
 
 const optionalText = (max: number) =>
   z.string().trim().max(max).nullable().optional().transform(v => v || null)
@@ -58,7 +58,19 @@ function checkDates(v: { starts_at?: string | null; ends_at?: string | null }, c
   }
 }
 
-export const adSchema = base.superRefine(checkDates)
+export const PLACEMENT_MISMATCH = 'Campaign adverts can only use promoted slots, and house adverts can only use the other slots'
+
+export const adSchema = base
+  .extend({
+    /** Set when the advert belongs to a promotion campaign. Fixed once created. */
+    campaign_id: z.string().uuid().nullable().optional().transform(v => v || null),
+  })
+  .superRefine(checkDates)
+  .superRefine((v, ctx) => {
+    if (!placementsMatch(v.placements, Boolean(v.campaign_id))) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['placements'], message: PLACEMENT_MISMATCH })
+    }
+  })
 
 // Partial update (toggle live, archive, quick edits). Unspecified fields are untouched.
 export const adPatchSchema = base

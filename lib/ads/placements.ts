@@ -5,7 +5,7 @@
 // in code (lib/ads/schema.ts), and the admin form builds its checkboxes
 // from it.
 
-export type AdLayout = 'feature' | 'card' | 'banner'
+export type AdLayout = 'feature' | 'card' | 'banner' | 'promoted'
 
 export interface AdPlacement {
   key: string
@@ -16,6 +16,16 @@ export interface AdPlacement {
   layout: AdLayout
   /** Most adverts shown at once in this placement. Keep this low: they should read as recommendations. */
   maxAds: number
+  /**
+   * A slot sold through /promote-your-podcast. Promoted slots only ever show
+   * adverts linked to a campaign, and every other slot only ever shows house
+   * adverts, so a paid advert can't appear under the house label or vice versa.
+   */
+  promoted?: boolean
+  /** 'own_podcast': only shown on the profile of the podcast being promoted. */
+  scope?: 'own_podcast'
+  /** Where it is delivered. Newsletter slots are never rendered on a web page. */
+  channel?: 'newsletter'
 }
 
 export const AD_PLACEMENTS: readonly AdPlacement[] = [
@@ -54,9 +64,56 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
     layout: 'card',
     maxAds: 1,
   },
+  {
+    key: 'promoted_home',
+    label: 'Promoted: homepage',
+    where: 'A labelled strip on the homepage, below the newest additions and separate from every editorial list.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+  },
+  {
+    key: 'promoted_browse',
+    label: 'Promoted: podcast directory',
+    where: 'A labelled strip above the results on /browse. It does not change the results or their order.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+  },
+  {
+    key: 'promoted_category',
+    label: 'Promoted: relevant category pages',
+    where: 'A labelled strip below the list on category pages that match the podcast. Never on score-based categories.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+  },
+  {
+    key: 'promoted_profile',
+    label: 'Promoted: the podcast’s own profile',
+    where: 'A labelled badge and link on the promoted podcast’s own profile page only.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+    scope: 'own_podcast',
+  },
+  {
+    key: 'newsletter_sponsor',
+    label: 'Newsletter: sponsored slot',
+    where: 'One labelled block per issue. Choose the issue in This Week’s Newsletter, then approve it as usual. Never sent automatically.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+    channel: 'newsletter',
+  },
 ] as const
 
 export const AD_PLACEMENT_KEYS = AD_PLACEMENTS.map(p => p.key) as [string, ...string[]]
+
+/** Promoted slots take campaign adverts only; house slots take house adverts only. */
+export function placementsMatch(placements: string[], isCampaignAd: boolean): boolean {
+  return placements.every(k => Boolean(getPlacement(k)?.promoted) === isCampaignAd)
+}
 
 export function getPlacement(key: string): AdPlacement | undefined {
   return AD_PLACEMENTS.find(p => p.key === key)

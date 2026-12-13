@@ -28,6 +28,7 @@ export function WeeklyNewsletterManager() {
   const [sending, setSending] = useState(false)
   const [sections, setSections] = useState({ editors_note: '', body: '', conclusion: '' })
   const [savingSections, setSavingSections] = useState(false)
+  const [sponsor, setSponsor] = useState<{ options: { id: string; title: string; campaign: string }[]; problem: string | null }>({ options: [], problem: null })
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -42,6 +43,7 @@ export function WeeklyNewsletterManager() {
         conclusion: data.newsletter.conclusion ?? '',
       })
       setSubmissions(data.submissions)
+      setSponsor({ options: data.sponsorOptions ?? [], problem: data.sponsorProblem ?? null })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to load')
     } finally {
@@ -143,6 +145,15 @@ export function WeeklyNewsletterManager() {
     }
   }
 
+  const saveSponsor = async (adId: string | null) => {
+    if (!newsletter) return
+    const res = await fetch(`/api/newsletters/${newsletter.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sponsor_ad_id: adId }) })
+    const data = await res.json()
+    if (!res.ok) { toast.error(data.error); return }
+    toast.success(newsletter.status === 'approved' ? 'Saved — re-approve for Sunday sending' : 'Saved')
+    load()
+  }
+
   const approveForSending = async () => {
     if (!newsletter) return
     if (!confirm('Approve this newsletter for Sunday sending? You can still edit podcasts until then, but any change will require re-approval.')) return
@@ -169,6 +180,7 @@ export function WeeklyNewsletterManager() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
       toast.success(`Sent to ${data.sentCount} subscribers`)
+      if (data.sponsorLeftOut) toast.error(`Sponsored slot left out: ${data.sponsorLeftOut}`)
       load()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Send failed')
@@ -237,6 +249,20 @@ export function WeeklyNewsletterManager() {
             {sectionsChanged && <span className="text-2xs text-amber-400">Unsaved changes — save before previewing or approving</span>}
           </div>
         )}
+      </div>
+
+      <div className="card p-4 mb-6">
+        <label htmlFor="sponsor" className="font-serif text-base text-stone mb-1 block">Sponsored slot</label>
+        <p className="text-stone-subtle text-xs mb-3">
+          One labelled advert after the five picks, from a running <Link href="/admin/campaigns" className="underline hover:text-stone">campaign</Link>. Changing it means re-approving the issue.
+        </p>
+        <select id="sponsor" className="input-base text-sm" disabled={newsletter.status === 'sent'} value={newsletter.sponsor_ad_id ?? ''} onChange={e => saveSponsor(e.target.value || null)}>
+          <option value="">No sponsor</option>
+          {newsletter.sponsor_ad_id && !sponsor.options.some(o => o.id === newsletter.sponsor_ad_id) && <option value={newsletter.sponsor_ad_id}>Current sponsor (cannot run)</option>}
+          {sponsor.options.map(o => <option key={o.id} value={o.id}>{o.campaign}: {o.title}</option>)}
+        </select>
+        {sponsor.problem && <p className="text-2xs text-amber-400 mt-2">{sponsor.problem}. It will be left out, and the issue can&apos;t be approved until you change it.</p>}
+        {!sponsor.options.length && !newsletter.sponsor_ad_id && <p className="text-2xs text-stone-subtle mt-2">No running campaign has a newsletter advert for this issue&apos;s date.</p>}
       </div>
 
       <div className="space-y-3 mb-8">

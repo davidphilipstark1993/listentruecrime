@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { BrowseControls } from '@/components/browse/browse-controls'
+import { AdSlot } from '@/components/ads/ad-slot'
 import { Pagination } from '@/components/ui/pagination'
 import { BASE, ogDefaults } from '@/lib/seo/config'
 import { getPodcastCount, roundedPodcastCount } from '@/lib/podcast-count'
@@ -180,6 +181,8 @@ export default async function BrowsePage({ searchParams }: Props) {
         </div>
 
         <BrowseControls />
+
+        <AdSlot placement="promoted_browse" className="max-w-3xl mb-6 sm:mb-8" />
 
         {podcasts.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">

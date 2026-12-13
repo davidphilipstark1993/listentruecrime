@@ -730,6 +730,9 @@ export default async function PodcastPage({ params }: Props) {
               {/* Editorially chosen affiliate products — only when added in /admin/affiliates */}
               <FurtherReading products={affiliateProducts.products} note={affiliateProducts.note} placement="podcast-sidebar" variant="sidebar" headingAs="h3" />
 
+              {/* This podcast's own promotion campaign, if one is running */}
+              <AdSlot placement="promoted_profile" podcastId={podcast.id} />
+
               {/* Cross-promotion (managed in /admin/ads) */}
               <AdSlot placement="podcast_review" />
 

@@ -322,6 +322,8 @@ export interface Newsletter {
   sent_at: string | null
   sendgrid_campaign_id: string | null
   updated_at: string
+  /** Campaign advert in this issue's sponsored slot (migration 044). */
+  sponsor_ad_id: string | null
 }
 
 export interface NewsletterPodcast {
