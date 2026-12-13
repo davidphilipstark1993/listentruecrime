@@ -4,8 +4,22 @@ import { AUDIOBOOK_SLUG_SUFFIX, type AffiliateMarketplace, type AffiliatePageTyp
 
 // Public-page reads. A product is only ever returned when it is active AND
 // has an affiliate URL — so products added in admin without a real link
-// never reach the site. Errors (e.g. a migration not yet applied) return
-// empty results rather than breaking the page.
+// never reach the site. Errors (e.g. a migration not yet applied) are
+// logged and return empty results rather than breaking the page, unless
+// the caller asks for `throwOnError` (see getAffiliateProductsForPage).
+
+/**
+ * Next's fetch cache outlives deployments, and a build renders pages from
+ * whatever it already holds, even when that entry has expired. So after a
+ * script adds products straight to the database, the next deploy could
+ * prerender the bookshop from the old, empty response. Request headers are
+ * part of the cache key: naming the deployment in one gives every deploy a
+ * fresh read, while hourly ISR keeps working within it.
+ */
+function affiliateClient() {
+  const deployment = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || 'local'
+  return createAdminClient({ headers: { 'x-ltc-deployment': deployment } })
+}
 
 const PUBLIC_COLUMNS = 'id, slug, provider, title, creator, description, affiliate_url, link_text, image_url, category, disclosure_required'
 
@@ -46,7 +60,7 @@ async function resolveMarketplaceLinks(
   const base = products.filter(isRenderable).map(p => ({ ...p, marketplace: 'uk' as AffiliateMarketplace }))
   if (marketplace === 'uk' || base.length === 0) return base
   try {
-    const supabase = createAdminClient()
+    const supabase = affiliateClient()
     const { data, error } = await supabase
       .from('affiliate_product_links')
       .select('product_id, affiliate_url')
@@ -65,14 +79,17 @@ async function resolveMarketplaceLinks(
 
 async function fetchLiveBySlugs(slugs: string[], marketplace: AffiliateMarketplace): Promise<PublicAffiliateProduct[]> {
   if (!slugs.length) return []
-  const supabase = createAdminClient()
+  const supabase = affiliateClient()
   const { data, error } = await supabase
     .from('affiliate_products')
     .select(PUBLIC_COLUMNS)
     .in('slug', slugs)
     .eq('active', true)
     .not('affiliate_url', 'is', null)
-  if (error || !data) return []
+  if (error || !data) {
+    console.error('Affiliate products read failed:', error?.message)
+    return []
+  }
   return resolveMarketplaceLinks(data as unknown as PublicRow[], marketplace)
 }
 
@@ -95,12 +112,19 @@ async function withAudiobooks(products: PublicAffiliateProduct[], marketplace: A
     })
 }
 
+/**
+ * Products placed on a page. With `throwOnError`, a failed read throws
+ * instead of returning nothing: for pages that are nothing but products,
+ * that makes an ISR refresh keep the last good page rather than cache an
+ * empty shelf for an hour.
+ */
 export async function getAffiliateProductsForPage(
   pageType: AffiliatePageType,
   pageKey: string,
   marketplace: AffiliateMarketplace = 'uk',
+  { throwOnError = false }: { throwOnError?: boolean } = {},
 ): Promise<PageAffiliates> {
-  const supabase = createAdminClient()
+  const supabase = affiliateClient()
   const { data, error } = await supabase
     .from('affiliate_placements')
     .select(`position, note, product:affiliate_products!inner(${PUBLIC_COLUMNS})`)
@@ -110,7 +134,12 @@ export async function getAffiliateProductsForPage(
     .not('product.affiliate_url', 'is', null)
     .order('position', { ascending: true })
 
-  if (error || !data) return { products: [], note: null }
+  if (error || !data) {
+    const message = `Affiliate placements read failed for ${pageType}:${pageKey}: ${error?.message ?? 'no data'}`
+    if (throwOnError) throw new Error(message)
+    console.error(message)
+    return { products: [], note: null }
+  }
   const products = await resolveMarketplaceLinks(data.map(row => row.product as unknown as PublicRow), marketplace)
   const note = data.map(row => row.note as string | null).find(Boolean) ?? null
   return { products: await withAudiobooks(products, marketplace), note }
@@ -133,7 +162,7 @@ export async function getFeaturedAffiliateProducts(
   marketplace: AffiliateMarketplace = 'uk',
 ): Promise<PublicAffiliateProduct[]> {
   try {
-    const supabase = createAdminClient()
+    const supabase = affiliateClient()
     const { data, error } = await supabase
       .from('affiliate_products')
       .select(`${PUBLIC_COLUMNS}, is_featured`)

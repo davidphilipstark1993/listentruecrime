@@ -18,7 +18,7 @@ export default async function BookshopBooksPage() {
       crumbs={[{ label: 'True Crime Books' }]}
       intro={[
         'A podcast can carry a case for ten hours and still leave things out. A book has the space for the documents, the dead ends and the people the episode only had a minute for. This shelf is the books our guides return to: reported investigations, memoirs, and courtroom accounts that have stood up to years of readers and later reporting.',
-        'We do not list a book here because it is new. New releases get their own section in our yearly guide, and a book only earns a place on the main shelf once it has been tested. Where a book has a known problem — a disputed claim, an author with an axe to grind — our guides say so, and the shelf follows the guides.',
+        'We do not list a book here because it is new. New releases get their own section in our yearly guide, and a book only earns a place on the main shelf once readers and later reporting have had time to challenge it. Where a book has a known problem — a disputed claim, an author with an axe to grind — our guides say so, and the shelf follows the guides.',
       ]}
       pageKey="bookshop-books"
       placement="bookshop-books"

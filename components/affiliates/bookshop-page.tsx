@@ -96,7 +96,11 @@ export async function BookshopPage({
   showGuides,
   productsHeading = 'On the shelf',
 }: BookshopPageProps) {
-  const { products, note } = await getAffiliateProductsForPage('page', pageKey)
+  // A failed refresh keeps the last good shelf. Not during a build, where
+  // there is no earlier page to keep and throwing would fail the deploy.
+  const { products, note } = await getAffiliateProductsForPage('page', pageKey, 'uk', {
+    throwOnError: process.env.NEXT_PHASE !== 'phase-production-build',
+  })
   const extras = (extraProducts ?? []).filter(p => !products.some(own => own.slug === p.slug))
   // The Associates sentence must appear even if no product is live yet on
   // this shelf, so default to the Amazon provider when there is nothing to

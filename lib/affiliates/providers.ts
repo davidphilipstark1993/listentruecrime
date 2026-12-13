@@ -72,7 +72,7 @@ export const AFFILIATE_CATEGORIES = [
 ] as const
 
 // Amazon Associates marketplaces LTC can link to. Only the UK has a
-// tracking ID today (stark03a-21); the others exist so admin can store
+// tracking ID today (stark0e5-21); the others exist so admin can store
 // links the moment their accounts are created — no tag is ever invented.
 // New Zealand has no Associates programme: NZ visitors are served the
 // AU link (amazon.com.au ships to NZ). South Africa has no programme:
