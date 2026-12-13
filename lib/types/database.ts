@@ -223,6 +223,28 @@ export interface AffiliateProductClickStats {
   last_click_at: string | null
 }
 
+/**
+ * One line of an imported Amazon Associates earnings report
+ * (migration 042). Actuals as reported by Amazon — never estimated.
+ */
+export interface AffiliateEarning {
+  id: string
+  report_date: string
+  marketplace: 'uk' | 'us' | 'ca' | 'au' | 'ie'
+  tracking_id: string | null
+  asin: string | null
+  product_title: string | null
+  clicks: number
+  ordered_items: number
+  shipped_items: number
+  revenue: number
+  earnings: number
+  currency: string
+  source_filename: string | null
+  imported_at: string
+  dedupe_key: string
+}
+
 // ============================================================
 // Podcast discovery / newsletter automation types
 // ============================================================
