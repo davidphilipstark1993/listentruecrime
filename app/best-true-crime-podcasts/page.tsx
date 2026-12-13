@@ -240,6 +240,9 @@ export default async function BestTrueCrimePodcastsPage() {
             <Link href="/blog/best-short-true-crime-podcasts" className="text-stone hover:text-white underline decoration-white/20 underline-offset-4">short true crime podcasts</Link>.
             New to the genre? Start with our{' '}
             <Link href="/blog/best-true-crime-podcasts-for-beginners" className="text-stone hover:text-white underline decoration-white/20 underline-offset-4">guide for beginners</Link>,
+            browse{' '}
+            <Link href="/best/serialized" className="text-stone hover:text-white underline decoration-white/20 underline-offset-4">serialised podcasts</Link>{' '}
+            that tell one story in order,
             or pick a complete series from our list of{' '}
             <Link href="/blog/best-true-crime-podcasts-binge-weekend" className="text-stone hover:text-white underline decoration-white/20 underline-offset-4">true crime podcasts to binge</Link>.
             To search everything we have reviewed, use the{' '}
