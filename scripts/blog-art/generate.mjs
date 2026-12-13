@@ -604,6 +604,18 @@ const GUIDE_COVERS = [
   ['capote-in-cold-blood-clutter-family-true-story', 'IN COLD BLOOD', 'desert', 230],
   ['bernie-tiede-marjorie-nugent-true-story', 'BERNIE', 'suburb', 231],
   ['catch-me-if-you-can-frank-abagnale-true-story', 'ABAGNALE', 'city', 232],
+  ['goodfellas-henry-hill-lufthansa-heist-true-story', 'LUFTHANSA', 'city', 233],
+  ['dog-day-afternoon-john-wojtowicz-true-story', 'DOG DAY', 'city', 234],
+  ['legend-kray-twins-true-story', 'THE KRAYS', 'city', 235],
+  ['let-him-have-it-derek-bentley-true-story', 'BENTLEY', 'court', 236],
+  ['in-the-name-of-the-father-guildford-four-true-story', 'GUILDFORD FOUR', 'court', 237],
+  ['see-no-evil-moors-murders-itv-true-story', 'THE MOORS', 'forest', 238],
+  ['a-cry-in-the-dark-lindy-chamberlain-true-story', 'ULURU', 'desert', 239],
+  ['snowtown-film-bodies-in-barrels-murders-true-story', 'SNOWTOWN', 'suburb', 240],
+  ['the-iceman-richard-kuklinski-true-story', 'THE ICEMAN', 'snow', 241],
+  ['pain-and-gain-sun-gym-gang-true-story', 'SUN GYM', 'palmsuburb', 242],
+  ['a-cruel-love-ruth-ellis-true-story', 'RUTH ELLIS', 'rain', 243],
+  ['the-great-train-robbery-bbc-1963-true-story', 'TRAIN ROBBERY', 'road', 244],
 ]
 for (const [slug, kicker, m, seed] of GUIDE_COVERS) {
   SETS[slug] = {

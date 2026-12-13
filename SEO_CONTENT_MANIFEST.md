@@ -554,6 +554,67 @@ serial killer, white-collar, Florida, New Zealand, Texas, classic books and
 American books guides, and between the new guides. Covers use `GUIDE_COVERS`
 seeds 221–232.
 
+## Batch 13 — Twelve classic film and drama guides (13 Dec 2026)
+
+Audit before writing: none of these titles had a guide. The batch moves into
+classic and older screen adaptations, where search demand is steady. Every
+case has matching podcast episodes in the database. Six are British
+(Legend, Let Him Have It, In the Name of the Father, See No Evil: The Moors
+Murders, A Cruel Love / Dance with a Stranger, The Great Train Robbery), two
+are Australian (A Cry in the Dark, Snowtown), and four are American
+(Goodfellas, Dog Day Afternoon, The Iceman, Pain & Gain). All carry the
+"TV drama" tag so they appear on /true-crime-documentaries.
+
+Next candidates with DB episodes: Bonnie and Clyde, Public Enemies
+(Dillinger) and The Bling Ring. The Bling Ring involves defendants who
+were young at the time, so it needs a careful legal read first.
+
+Legal care and disputed facts:
+- Goodfellas: James Burke is described as reputed mastermind, never charged
+  over the Lufthansa heist; the murders linked to it are framed as
+  allegations. Vincent Asaro's 2015 acquittal is stated.
+- The Iceman: Kuklinski's convictions are kept separate from his claims of
+  100 to 200 murders, which are attributed to him and set against named
+  investigators who dispute them.
+- Let Him Have It: the 1998 Court of Appeal ruling is described as quashing
+  the conviction for misdirection, not as a finding of innocence.
+- In the Name of the Father: the three police officers are described as
+  acquitted (1993).
+- Pain & Gain: Marc Schiller's defamation suit against the producers and its
+  2016 settlement are noted, and the film's composite and invented elements
+  are identified.
+- Snowtown: victims are described only as the killers' targets. Bunting's
+  stated reasons for choosing them are attributed to him and not presented
+  as fact.
+
+Dated facts to revisit: James Vlassakis's parole (confirmed September 2026);
+Ruth Ellis's conditional pardon (8 July 2026); Lugo and Doorbal resentenced
+to life (December 2024).
+
+Sources: Wikipedia articles for every guide, checked claim by claim against
+the page text. Where Wikipedia contradicts itself (James Burke's sentence for
+the Eaton murder, the Moors trial start date, Kuklinski's number of counts),
+the guide either avoids the disputed figure or says the sources differ.
+
+| URL | Primary query targeted | Cluster |
+|---|---|---|
+| /blog/goodfellas-henry-hill-lufthansa-heist-true-story | goodfellas true story / lufthansa heist | US organised crime, New York (film) |
+| /blog/dog-day-afternoon-john-wojtowicz-true-story | dog day afternoon true story / john wojtowicz | New York, heists (film) |
+| /blog/legend-kray-twins-true-story | legend true story / kray twins | UK organised crime (film) |
+| /blog/let-him-have-it-derek-bentley-true-story | let him have it true story / derek bentley | UK, miscarriages of justice (film) |
+| /blog/in-the-name-of-the-father-guildford-four-true-story | in the name of the father true story / guildford four | UK and Ireland, miscarriages of justice (film) |
+| /blog/see-no-evil-moors-murders-itv-true-story | see no evil moors murders / brady hindley | UK serial killers (drama) |
+| /blog/a-cry-in-the-dark-lindy-chamberlain-true-story | a cry in the dark true story / lindy chamberlain | Australia, miscarriages of justice (film) |
+| /blog/snowtown-film-bodies-in-barrels-murders-true-story | snowtown true story / snowtown murders | Australia, serial killers (film) |
+| /blog/the-iceman-richard-kuklinski-true-story | the iceman true story / richard kuklinski | US organised crime (film) |
+| /blog/pain-and-gain-sun-gym-gang-true-story | pain and gain true story / sun gym gang | Florida (film) |
+| /blog/a-cruel-love-ruth-ellis-true-story | a cruel love true story / ruth ellis | UK, death penalty, courtroom (drama and film) |
+| /blog/the-great-train-robbery-bbc-1963-true-story | great train robbery true story / bbc drama | UK heists (drama) |
+
+Incoming links were added from the New York, Irish, Australian, wrongful
+conviction, British, BBC, serial killer, Florida and courtroom guides, and
+between the new guides. Covers use `GUIDE_COVERS` seeds 233–244.
+
 ## Technical changes in batch 1
 
 - `best-north-carolina-true-crime-cases` was saved as `.md`, which
