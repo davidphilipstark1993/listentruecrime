@@ -83,7 +83,7 @@ export function AdCard({ ad, layout, placement, preview = false, uniform = false
           <p className="text-2xs font-semibold uppercase tracking-widest text-crimson mb-2">{ad.sponsored ? PROMOTED_LABEL : AD_LABEL}</p>
           <h3 className={cn('font-serif font-semibold text-stone leading-snug', isFeature ? 'text-xl md:text-2xl' : 'text-lg')}>{ad.title}</h3>
           {ad.description && (
-            <p className={cn('text-stone-muted text-sm leading-relaxed mt-2', isBanner && 'line-clamp-2')}>{ad.description}</p>
+            <p className={cn('text-stone-muted text-sm leading-relaxed mt-2', isBanner && 'line-clamp-2', isPromoted && 'line-clamp-3 sm:line-clamp-none')}>{ad.description}</p>
           )}
         </div>
         {/* The button is the card's only link; its ::after stretches it over the whole card,
