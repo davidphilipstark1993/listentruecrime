@@ -31,12 +31,16 @@ type PodcastWithStats = Podcast & { rating_stats: RatingStats | null }
 
 async function getSourcePodcast(slug: string): Promise<PodcastWithStats | null> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('podcasts')
     .select(`*, rating_stats:podcast_rating_stats(*)`)
     .eq('slug', slug)
     .eq('is_published', true)
     .single()
+  // PGRST116 is "no rows" (a genuinely unknown slug -> 404). Any other error is
+  // transient (timeout, connection): throw so the request 500s and ISR keeps the
+  // last good page, instead of serving and caching a false 404.
+  if (error && error.code !== 'PGRST116') throw new Error(`getSourcePodcast(${slug}) failed: ${error.message}`)
   return data
 }
 

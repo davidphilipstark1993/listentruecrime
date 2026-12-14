@@ -146,7 +146,9 @@ function getWhoIsItFor(podcast: any): string[] {
   if (podcast.case_types?.includes('Cold Case')) lines.push('Cold case enthusiasts who love decades-old unsolved mysteries')
   if (podcast.case_types?.includes('Missing Person')) lines.push('Anyone fascinated by missing persons investigations')
   if (podcast.case_types?.includes('Investigative')) lines.push('Fans of original investigative journalism over retold news')
-  if (podcast.case_types?.includes('Courtroom') || podcast.case_types?.includes('Wrongful Conviction')) lines.push('Legal procedure enthusiasts and wrongful conviction advocates')
+  // Courtroom alone must not imply a wrongful-conviction angle (e.g. The Woman in the Woods).
+  if (podcast.case_types?.includes('Wrongful Conviction')) lines.push('Legal procedure enthusiasts and wrongful conviction advocates')
+  else if (podcast.case_types?.includes('Courtroom')) lines.push('Listeners who like following a case through the courts, from charge to verdict')
   if (podcast.case_types?.includes('Serial Killer')) lines.push('Those interested in the psychology of serial offenders')
   if (podcast.case_types?.includes('Fraud') || podcast.case_types?.includes('White-Collar Crime')) lines.push('Fans of financial crime and corporate misconduct stories')
   if (podcast.host_style === 'Dual Host') lines.push('Listeners who enjoy a conversational, back-and-forth dynamic')
