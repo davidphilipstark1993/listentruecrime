@@ -1,4 +1,5 @@
 'use client'
+import { listingIssues } from '@/lib/podcast-facts/quality'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -96,8 +97,15 @@ export function PodcastForm({ podcast }: PodcastFormProps) {
     }))
   }
 
+  const issues = listingIssues(form)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    // Publishing a listing for the first time needs it to pass the quality checks.
+    // Existing published listings can still be edited, with the problems shown.
+    if (form.is_published && !podcast?.is_published && issues.length) {
+      toast.error('Fix the problems under Visibility before publishing, or save it as a draft.')
+      return
+    }
     if (!form.title || !form.slug) { toast.error('Title and slug are required'); return }
     if (slugTaken) { toast.error('That slug is already used by another podcast'); return }
     const badUrl = Object.entries(form.platform_urls).find(([, u]) => u.trim() && !isHttpUrl(u))
@@ -392,6 +400,12 @@ export function PodcastForm({ podcast }: PodcastFormProps) {
             <span className="text-sm text-stone-muted">{item.label}</span>
           </label>
         ))}
+        {issues.length > 0 && (
+          <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-200">
+            <p className="font-semibold mb-1">Before this listing is published:</p>
+            <ul className="list-disc pl-4 space-y-0.5">{issues.map(i => <li key={i.field + i.problem}>{i.field}: {i.problem}</li>)}</ul>
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-4">

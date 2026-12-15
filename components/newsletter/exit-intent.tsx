@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { X, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { consentSettled } from '@/lib/consent/client'
 
 const STORAGE_KEY = 'ltc_exit_dismissed'
 const ACTIVATE_DELAY_MS = 25000 // 25 seconds on page before trigger arms
@@ -35,7 +36,7 @@ export function ExitIntent() {
     }, ACTIVATE_DELAY_MS)
 
     const handleMouseLeave = (e: MouseEvent) => {
-      if (!armed.current) return
+      if (!armed.current || !consentSettled()) return // never on top of the cookie choices
       if (e.clientY > 5) return // Only fire when leaving toward browser chrome
       try {
         if (localStorage.getItem(STORAGE_KEY)) return
@@ -124,7 +125,7 @@ export function ExitIntent() {
                 Before you go — get the best podcasts list
               </h2>
               <p className="text-stone-muted text-sm leading-relaxed">
-                Join our newsletter and get our editors&apos; top 10 true crime podcasts — with ratings,
+                Join our newsletter and get our top 10 true crime podcasts, with scores,
                 starter episodes, and weekly new reviews.
               </p>
             </div>

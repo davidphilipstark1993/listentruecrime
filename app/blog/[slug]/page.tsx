@@ -21,6 +21,8 @@ import { WhereToListen } from '@/components/blog/WhereToListen'
 import { EpisodeCard } from '@/components/blog/EpisodeCard'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { Header } from '@/components/layout/header'
+import { AdCode } from '@/components/adsense/ad-code'
+import { blogInput } from '@/lib/adsense/content'
 import { Footer } from '@/components/layout/footer'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { BASE } from '@/lib/seo/config'
@@ -100,6 +102,9 @@ function makeAffiliateProduct(products: Map<string, PublicAffiliateProduct>) {
     return <AffiliateProductCard product={product} placement="article-inline" label={label} />
   }
 }
+
+// Daily, so a change of ad status reaches the page without a deploy. Admin changes apply at once.
+export const revalidate = 86400
 
 export async function generateStaticParams() {
   return getAllPosts().map(p => ({ slug: p.slug }))
@@ -280,6 +285,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           dangerouslySetInnerHTML={{ __html: JSON.stringify(booksSchema) }}
         />
       )}
+      <AdCode path={`/blog/${post.slug}`} text={blogInput(post).text} />
       <Header />
       <main id="main-content" className="min-h-screen bg-ink-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-16 sm:pb-20">

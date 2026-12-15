@@ -80,7 +80,8 @@ export async function POST(_req: Request, { params }: Props) {
           platforms,
           quick_verdict: d.editorial_verdict,
           newsletter_worthy_summary: d.editorial_verdict,
-          is_published: true,
+          // Drafts until an editor rewrites the copy and publishes (lib/podcast-facts/quality.ts).
+          is_published: false,
           is_featured: false,
         })
         .select('id, slug, title, image_url, website_url')

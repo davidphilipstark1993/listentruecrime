@@ -1,0 +1,614 @@
+[
+ {
+  "slug": "accused",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Accused is a documentary series from the Cincinnati Enquirer, running since September 2016, with a new case each season. It looks at killings where doubts remain over who was blamed. The fourth season concerns Elwood Jones, sent to death row for the killing of 67-year-old Rhoda Nathan in a hotel room. Seasons stand alone, so you can begin with whichever case interests you.",
+   "short_description": "The Cincinnati Enquirer re-examines one disputed killing per season, including the Elwood Jones death row case.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null
+  }
+ },
+ {
+  "slug": "the-knife-a-true-crime-podcast",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "The title is a metaphor: this is not a show about stabbings. Journalists and producers Hannah Smith and Patia Eaton interview people whose lives were changed by a crime, and let them explain what the headlines left out. It launched in March 2025 on Exactly Right. Alongside the interviews are shorter 'Off Record' episodes with specialists, such as one with Dr Joni Johnston on the insanity defence.",
+   "short_description": "Interviews with people caught up in a crime, by journalists Hannah Smith and Patia Eaton.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Hannah Smith, Patia Eaton",
+   "case_types": [
+    "Murder",
+    "Journalism"
+   ],
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "crook-county",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Kyle Tekiela tells his own family's story. His father, Ken, was a Chicago firefighter who, the show says, also worked as a hitman for the Chicago Outfit and kept it from his wife and children for two decades, until he told Kyle everything in 2013. It is a serialised memoir of organised crime from Tenderfoot TV and iHeartPodcasts, so it needs to be heard in order. Much of it rests on one family's account.",
+   "short_description": "A son tells the story of his father: Chicago firefighter and, he says, mob hitman.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Kyle Tekiela",
+   "case_types": [
+    "Organised Crime",
+    "Murder"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "blood-river",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Blood River is Bloomberg's investigation into the murder of Berta Cáceres, an environmental activist in Honduras. It follows a four-year effort to find out who was responsible, and where that trail leads among the country's powerful. The main story runs to nine parts, released in 2020, with the last two covering the trial and the verdict.",
+   "short_description": "Bloomberg's nine-part investigation into the murder of Honduran activist Berta Cáceres.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "case_types": [
+    "Murder",
+    "Political Crime",
+    "Investigative"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "in-the-red-clay",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "In the Red Clay is about Billy Sunday Birt, whom the show calls the most dangerous man in Georgia history. It is a serialised story of moonshine and murder in a small southern town, from Imperative Entertainment. The first season began in August 2020 and a second ran to June 2024. The makers list it as a 2021 Webby Award honoree.",
+   "short_description": "The story of Billy Sunday Birt, moonshine and murder in small-town Georgia.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "case_types": [
+    "Murder",
+    "Organised Crime",
+    "Historical Crime"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "white-devil",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Josh Dean investigates a police officer's death in Belize. On 28 May 2021 Henry Jemmott was shot; the person holding the gun was Jasmine Hartin, a Canadian property developer connected to one of the country's most powerful families. Over twelve episodes Dean speaks to Hartin, her circle, and Belizean journalists and residents as the case unfolds. It is a Campside Media series, released in 2024.",
+   "short_description": "Josh Dean on the 2021 shooting of police officer Henry Jemmott in Belize.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Josh Dean",
+   "case_types": [
+    "Investigative",
+    "Courtroom"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "broken-badge",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Broken Badge is a nine-part series about domestic violence committed by police officers, told through the story of Deputy Abigail 'Abby' Bieber. It moves from her case to the wider questions: warning signs, how forces respond to their own, and what prevention might look like. The final episode is given over to solutions. All nine parts came out at the end of October 2026.",
+   "short_description": "A nine-part series on domestic violence by police officers, through the story of Deputy Abby Bieber.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "case_types": [
+    "Domestic Abuse",
+    "Police misconduct"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "proof-a-true-crime-podcast",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Susan Simpson, of Undisclosed, and Jacinda Davis, of the television series Evil Lives Here, reinvestigate one possible wrongful conviction per season. The second, Murder at the Warehouse, goes to Manteca, California, and the killing of 18-year-old Renee Ramos in June 2000. A later season is titled Murder at the Bike Shop. 'Sidebar' episodes run alongside the main story with extra detail.",
+   "short_description": "Susan Simpson and Jacinda Davis reinvestigate one possible wrongful conviction per season.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Susan Simpson, Jacinda Davis",
+   "case_types": [
+    "Wrongful Conviction",
+    "Investigative"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "culpable",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Dennis Cooper looks at deaths where nobody has been held responsible, taking one case per season. The second season followed the 2013 shooting of Brittany Stykes, aged 22 and pregnant, on a rural highway. The newest covers Danny Violette, 17, who was missing for 11 days in 1998 before being found dead in a cornfield. It comes from Tenderfoot TV, makers of Up and Vanished, with Audacy.",
+   "short_description": "Dennis Cooper takes one death per season where nobody has been held to account.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Dennis Cooper",
+   "country": "US",
+   "case_types": [
+    "Cold Case",
+    "Investigative"
+   ],
+   "format_type": "Serialised",
+   "episode_length": null
+  }
+ },
+ {
+  "slug": "profiling-evil",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Mike King hosts Profiling Evil, drawing on what the show describes as more than four decades in criminal justice and behavioural analysis. Episodes go through unsolved and solved cases from several countries, asking how offenders choose victims and what gives them away. A recurring strand, Mapping Evil, looks at cases including the Australian murder of Betty Shanks.",
+   "short_description": "Retired law enforcement executive Mike King looks at how offenders behave and get caught.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Mike King",
+   "host_bio": null,
+   "case_types": [
+    "Serial Killer",
+    "Forensic Science",
+    "Cold Case"
+   ],
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "serial-killers",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Serial Killers no longer runs under this name. Its feed, which goes back to July 2017, is now Killer Stories with Harvey Guillén, a weekly Spotify podcast with a wider brief: heists, cons and rivalries as well as murder. Anyone subscribed to the old show will find the new one in its place.",
+   "short_description": "The long-running Parcast show, whose feed is now Killer Stories with Harvey Guillén.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": null,
+   "host_bio": null,
+   "case_types": [
+    "Serial Killer"
+   ],
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "true-crime-alaska",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Author Leland E. Hale, who co-wrote Butcher, Baker, uses this podcast to go through the two linked murders behind his book Kill Brother, Kill Sister. It begins with a fatal car bombing in central Anchorage. This is one story in thirteen short parts, released in March and April 2026, and not a survey of Alaskan crime in general.",
+   "short_description": "Author Leland E. Hale tells the story of two linked Alaska murders in thirteen parts.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Leland E. Hale",
+   "case_types": [
+    "Murder",
+    "Historical Crime"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "crime-crime-again",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Chelsea Deanne covers missing and murdered people whose names most listeners will not know. Recent episodes include the disappearance of Ben Tyner, the abduction of Nefertiri Trader and the case of Britney Tiger, one of several on missing and murdered Indigenous women. Each episode takes a single case.",
+   "short_description": "Chelsea Deanne covers lesser-known missing person and murder cases, one per episode.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Chelsea Deanne",
+   "case_types": [
+    "Missing Person",
+    "Murder"
+   ],
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "conspiracy-to-murder",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Four episodes, all from March 2021, in which Alyssa Parkinson goes through popular theories about well-known deaths: Brittany Murphy, Diana, Princess of Wales, Natalie Wood, and the so-called Smiley Face Killer. The theories are discussed as theories. Nothing has been released since.",
+   "short_description": "A four-episode 2021 show on theories surrounding famous deaths.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Alyssa Parkinson",
+   "case_types": [
+    "Conspiracy"
+   ],
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "the-clown-and-the-candyman",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "An Investigation Discovery series about two murderers, Dean Corll in Houston and John Wayne Gacy in Illinois. Police treated them as men acting alone. The series argues that they were connected through a trafficking network, which is its own claim and not an established finding. Eight main episodes ran from December 2020 to January 2021. The subject is the abuse and murder of boys, so it is very hard listening.",
+   "short_description": "An ID series arguing that killers Dean Corll and John Wayne Gacy were connected.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "case_types": [
+    "Serial Killer",
+    "Sexual Abuse"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "gangster-capitalism",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Gangster Capitalism, from C13Originals, gives each season to one American scandal of money and influence. Season two examined the National Rifle Association. Season three looked at Jerry Falwell Jr. and Liberty University, for which the team says it spoke to more than 80 current and former students, staff and administrators. Seasons stand alone.",
+   "short_description": "C13Originals takes one American scandal per season, from the NRA to Liberty University.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null
+  }
+ },
+ {
+  "slug": "embedded",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Embedded is where NPR puts its longer documentary series. It is a home for several separate projects, so the host and subject change from one to the next, and not all of them are about crime. A recent run, Where Is Austin Tice?, deals with the American journalist who disappeared in Syria. Check the series title before you start.",
+   "short_description": "NPR's home for documentary series, some of which are about crime.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": null,
+   "host_bio": null,
+   "case_types": [
+    "Journalism",
+    "Investigative"
+   ],
+   "format_type": "Both"
+  }
+ },
+ {
+  "slug": "criminology",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Mike Ferguson and Mike Morford have been making Criminology since July 2017, and the feed now holds well over 400 episodes. New ones come out on Saturday nights. Recent episodes have covered the Leongatha mushroom murders in Australia and the deaths of Lisa and Joel Guy. With this many to choose from, start with a case you already know.",
+   "short_description": "Mike Ferguson and Mike Morford cover a case each Saturday, with more than 400 so far.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Mike Ferguson, Mike Morford"
+  }
+ },
+ {
+  "slug": "blood-ties",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Blood Ties is fiction. It is a scripted Wondery drama, not a true crime series, about Eleonore Richland, who exposes her father's past and tries to clean up the family business with her half-brother. Gillian Jacobs and Christian Navarro star, with Peter Stormare in the third season. It is listed here because crime listeners often come across it and take it for a documentary.",
+   "short_description": "A scripted drama from Wondery about a family with a criminal past. Fiction, not true crime.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "case_types": [],
+   "format_type": "Serialised",
+   "binge_factor": null
+  }
+ },
+ {
+  "slug": "true-criminals-audio-bleach",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Sky News crime correspondent Martin Brunt and journalist Helen Fospero go back over cases that are famous, and some that are not, often with people who worked on them. One recent guest was Jackie Malton, the detective who inspired Prime Suspect. The makers say it was named Outstanding Independent Podcast at the 2025 True Crime Awards.",
+   "short_description": "Sky's Martin Brunt and journalist Helen Fospero revisit cases with people who worked on them.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Martin Brunt, Helen Fospero",
+   "host_bio": null,
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "thats-messed-up-an-svu-podcast",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Comedians Liza Treyger and Kara Klenk take an episode of Law & Order: SVU, work out which real crime it borrowed from, and talk to someone who appeared in it. It is a television show podcast first and a true crime one second. It has run since December 2020 on Exactly Right.",
+   "short_description": "Liza Treyger and Kara Klenk match Law & Order: SVU episodes to the real crimes behind them.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Liza Treyger, Kara Klenk",
+   "host_bio": null,
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "dear-rachelle",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "A True Crime Australia reinvestigation of the murder of Rachelle Childs, made with her younger sister Kristy. The family has spent more than two decades asking for answers and believes the case can be solved. Fifteen main episodes began in April 2025. Later updates cover developments after release, including the death in Thailand of a man named Kevin Correll.",
+   "short_description": "True Crime Australia reopens the unsolved murder of Rachelle Childs with her sister Kristy.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "case_types": [
+    "Murder",
+    "Cold Case"
+   ],
+   "format_type": "Serialised"
+  }
+ },
+ {
+  "slug": "norco-80",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Antonia Cereijido tells the story of the May 1980 bank robbery in Norco, California, and the gun battle that followed. Made by LAist Studios with Futuro Studios and based on Peter Houlahan's book, it uses witness accounts and police tapes, and asks how the robbery changed American policing. The same feed now carries episodes of another LAist show, Imperfect Paradise, so scroll back for the Norco episodes.",
+   "short_description": "LAist's series on the 1980 Norco bank robbery and how it changed policing.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Antonia Cereijido",
+   "host_bio": null
+  }
+ },
+ {
+  "slug": "and-thats-why-we-drink",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Christine Schiefer and Em Schulz swap stories: one brings a true crime case and the other something paranormal. It is a chatty comedy show that comes out on Sundays and has passed 500 numbered episodes since February 2017. There are separate listener story episodes too. If ghosts leave you cold, half of each episode will not be for you.",
+   "short_description": "Christine Schiefer and Em Schulz swap a true crime case for a ghost story every Sunday.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Christine Schiefer, Em Schulz",
+   "case_types": [
+    "Murder"
+   ],
+   "episode_length": null
+  }
+ },
+ {
+  "slug": "vanished-in-virginia",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Author Ron Peterson Jr. uses this podcast to go through Virginia cases with detectives who worked on them. The six episodes released so far, from June to August 2024, are all about one: the disappearance of Gina Renee Hall in 1980. The show says it draws on police reports, interview transcripts and forensic reports.",
+   "short_description": "Author Ron Peterson Jr. on the 1980 disappearance of Gina Renee Hall, in six episodes.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Ron Peterson Jr",
+   "case_types": [
+    "Missing Person",
+    "Cold Case"
+   ],
+   "format_type": "Serialised",
+   "episode_length": null,
+   "episode_count": "6 episodes"
+  }
+ },
+ {
+  "slug": "im-not-a-monster-bbc",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Josh Baker's BBC series has covered more than one story about people drawn into Islamic State territory. One season concerns Shamima Begum, who left London for Syria as a schoolgirl in 2015. The same feed has since carried Where Is Austin Tice?, about the American journalist who went missing in Syria. Each season can be heard by itself.",
+   "short_description": "Josh Baker's BBC series on people drawn to Islamic State, including Shamima Begum.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Josh Baker",
+   "host_bio": null
+  }
+ },
+ {
+  "slug": "italian-true-crime",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "This one is in English. Leslie Kay tells Italian murder cases that are famous in Italy and little known elsewhere, with listeners who love the country in mind.",
+   "short_description": "Leslie Kay tells well-known Italian cases in English.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Leslie Kay",
+   "format_type": "Episodic"
+  }
+ },
+ {
+  "slug": "miami-mystery-the-disappearance-of-olavi-hendrickson",
+  "basis": "The show's own podcast feed, read 14 December 2026",
+  "set": {
+   "description": "Journalist Dana Dean and her sister Erica look into what happened to their grandfather, Olavi Hendrickson, a former Miami city attorney who left home in October 1962 and did not come back. The first season, seven episodes from October to November 2026, follows family letters, city records and newspaper archives, and a scandal at a Biscayne Boulevard nightclub twenty months before he vanished. Episodes are short, mostly under 25 minutes.",
+   "short_description": "Two sisters search for the grandfather who vanished from Miami in 1962.",
+   "newsletter_worthy_summary": null,
+   "quick_verdict": null,
+   "seo_title": null,
+   "meta_description": null,
+   "og_title": null,
+   "og_description": null,
+   "best_episode_to_start": null,
+   "host_style": null,
+   "factual_style": null,
+   "host_name": "Dana Dean",
+   "host_bio": null,
+   "episode_length": null,
+   "episode_count": "7 episodes (season 1)",
+   "case_types": [
+    "Missing Person",
+    "Cold Case",
+    "Historical Crime"
+   ],
+   "format_type": "Serialised"
+  }
+ }
+]

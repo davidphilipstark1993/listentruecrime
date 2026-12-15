@@ -1,0 +1,34 @@
+name: Podcast feed facts and ad eligibility
+
+on:
+  schedule:
+    # Tuesdays 05:00 UTC, clear of the artwork (daily 06:00), discovery and newsletter runs.
+    - cron: '0 5 * * 2'
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # npm ci trips over an optionalDependencies lockfile quirk on Linux (see artwork-recovery.yml).
+      - run: npm install
+
+      # Re-reads every feed already matched to a listing. It never matches new shows:
+      # matches are added by hand with --seed after checking them.
+      - name: Refresh feed facts
+        run: npx tsx scripts/podcast-facts/sync.ts
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      # Re-assesses every public page. Changed pages go back to "pending" (no ads) until
+      # they pass again; admin overrides are kept.
+      - name: Assess ad eligibility
+        run: npx tsx scripts/adsense/assess.ts --apply
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

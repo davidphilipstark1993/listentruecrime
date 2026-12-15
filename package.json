@@ -9,7 +9,9 @@
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
-    "seo:check": "node scripts/seo/check-indexability.mjs"
+    "seo:check": "node scripts/seo/check-indexability.mjs",
+    "adsense:assess": "tsx scripts/adsense/assess.ts",
+    "podcast-facts:sync": "tsx scripts/podcast-facts/sync.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.2.10",

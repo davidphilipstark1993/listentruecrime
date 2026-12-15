@@ -15,7 +15,7 @@ export const organizationSchema = {
   url: BASE,
   logo: { '@type': 'ImageObject', url: `${BASE}/logo.png` },
   ...(SOCIAL_PROFILES.length > 0 && { sameAs: [...SOCIAL_PROFILES] }),
-  description: 'The best destination for discovering, rating, and discussing true crime podcasts. Expert reviews, community ratings, and curated recommendations.',
+  description: 'The best destination for discovering, rating, and discussing true crime podcasts. Research-based guides, listener ratings, and curated recommendations.',
 }
 
 export const websiteSchema = {

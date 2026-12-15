@@ -35,7 +35,7 @@ export function BadgeEmbedGenerator({ podcasts }: { podcasts: PodcastOption[] })
   const dimensions = size === 'compact' ? { width: 150, height: 32 } : { width: 240, height: 64 }
 
   const embedCode = selected
-    ? `<a href="${podcastUrl}" target="_blank" rel="noopener">\n  <img src="${badgeUrl}" alt="${selected.title} — reviewed on ListenTrueCrime" width="${dimensions.width}" height="${dimensions.height}" loading="lazy">\n</a>`
+    ? `<a href="${podcastUrl}" target="_blank" rel="noopener">\n  <img src="${badgeUrl}" alt="${selected.title} on ListenTrueCrime" width="${dimensions.width}" height="${dimensions.height}" loading="lazy">\n</a>`
     : ''
 
   const handleCopy = async () => {
@@ -84,7 +84,7 @@ export function BadgeEmbedGenerator({ podcasts }: { podcasts: PodcastOption[] })
 
         {query.trim().length > 1 && !selected && matches.length === 0 && (
           <p className="text-xs text-stone-subtle mt-1.5">
-            No match yet — check the spelling, or your podcast may not be reviewed on ListenTrueCrime yet.
+            No match yet — check the spelling, or your podcast may not be listed on ListenTrueCrime yet.
           </p>
         )}
       </div>

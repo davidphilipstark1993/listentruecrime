@@ -7,6 +7,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 import { FurtherReading } from '@/components/affiliates/further-reading'
 import { Header } from '@/components/layout/header'
+import { AdCode } from '@/components/adsense/ad-code'
+import { caseInput } from '@/lib/adsense/content'
 import { Footer } from '@/components/layout/footer'
 import { getAllCaseSlugs, getCaseBySlug, getRelatedCases } from '@/lib/cases'
 import { getAllTags, getPostsByTag, MIN_INDEXABLE_TAG_POSTS } from '@/lib/blog'
@@ -32,6 +34,9 @@ async function getPodcastsForCase(slugs: string[]): Promise<PodcastWithStats[]> 
     .eq('is_published', true)
   return (data ?? []) as PodcastWithStats[]
 }
+
+// Daily, so a change of ad status reaches the page without a deploy. Admin changes apply at once.
+export const revalidate = 86400
 
 export async function generateStaticParams() {
   return getAllCaseSlugs()
@@ -160,6 +165,7 @@ export default async function CasePage({ params }: Props) {
       {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {itemListSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />}
 
+      <AdCode path={`/cases/${slug}`} text={caseInput(c).text} />
       <Header />
       <main id="main-content" className="min-h-screen bg-ink-950 pt-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

@@ -1,7 +1,7 @@
 'use client'
 import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { sendGAEvent } from '@next/third-parties/google'
+import { trackEvent } from '@/lib/consent/client'
 import { cn } from '@/lib/utils'
 import { getAffiliateProvider } from '@/lib/affiliates/providers'
 
@@ -31,12 +31,6 @@ interface AffiliateLinkProps {
 const REPEAT_CLICK_MS = 10_000
 let lastClick = { key: '', at: 0 }
 
-/** Global Privacy Control / Do Not Track: leave these visitors out of Google Analytics. */
-function analyticsOptedOut(): boolean {
-  const nav = navigator as Navigator & { globalPrivacyControl?: boolean }
-  return nav.globalPrivacyControl === true || nav.doNotTrack === '1'
-}
-
 function trackAffiliateClick(params: { provider: string; product?: string; placement?: string; marketplace?: string }) {
   const page_path = window.location.pathname
   // A double click is one visit to the store. Held in memory only.
@@ -44,7 +38,7 @@ function trackAffiliateClick(params: { provider: string; product?: string; place
   if (lastClick.key === key && Date.now() - lastClick.at < REPEAT_CLICK_MS) return
   lastClick = { key, at: Date.now() }
   try {
-    if (!analyticsOptedOut()) sendGAEvent('event', 'affiliate_click', {
+    trackEvent('affiliate_click', {
       affiliate_provider: params.provider,
       affiliate_product: params.product ?? '',
       affiliate_placement: params.placement ?? '',

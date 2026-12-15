@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, type ComponentProps } from 'react'
-import { sendGAEvent } from '@next/third-parties/google'
+import { trackEvent } from '@/lib/consent/client'
 
 // Thin wrappers over the site's existing Google Analytics setup
 // (@next/third-parties in app/layout.tsx). Event params are limited to
@@ -17,7 +17,7 @@ export type PromotionEvent =
 
 export function trackPromotion(event: PromotionEvent, params: Record<string, string> = {}) {
   try {
-    sendGAEvent('event', event, params)
+    trackEvent(event, params)
   } catch {
     // Analytics must never break the page
   }

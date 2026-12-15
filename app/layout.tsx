@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import { Toaster } from 'react-hot-toast'
-import { GoogleAnalytics } from '@next/third-parties/google'
 import { ExitIntent } from '@/components/newsletter/exit-intent'
+import { ConsentDefaults } from '@/components/consent/consent-defaults'
+import { ConsentManager } from '@/components/consent/consent-manager'
+import { AdPageGuard } from '@/components/adsense/ad-page-guard'
+import { ADSENSE_CLIENT, googleCmpEnabled } from '@/lib/adsense/config'
 import '@/app/globals.css'
 
 import { BASE } from '@/lib/seo/config'
@@ -41,7 +44,7 @@ export const metadata: Metadata = {
     template: '%s | ListenTrueCrime',
   },
   description:
-    'Discover, rate, and review the best true crime podcasts. Expert reviews, community ratings, and curated lists — find your next obsession.',
+    'Discover, rate, and review the best true crime podcasts. Research-based guides, listener ratings, and curated lists — find your next obsession.',
   authors: [{ name: 'ListenTrueCrime' }],
   creator: 'ListenTrueCrime',
   // Never put a canonical, og:url, or an openGraph/twitter title, description or
@@ -93,12 +96,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className={`dark ${inter.variable} ${playfairDisplay.variable}`}>
       <head>
-        {/* Google AdSense: site verification and Auto ads. Plain script (not next/script) so it is in the server-rendered <head>. Publisher ID ca-pub-3492700280933184 (updated 1 Dec 2026; replaces ca-pub-1521157758368352). */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3492700280933184"
-          crossOrigin="anonymous"
-        />
+        {/* Consent defaults must run before any Google tag. */}
+        <ConsentDefaults />
+        {/* Proves to AdSense who owns the site. Loads nothing: ad code is added per page by <AdCode>. */}
+        <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
       </head>
       <body className="antialiased">
         <a href="#main-content" className="skip-link">Skip to content</a>
@@ -112,7 +113,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         {children}
         <ExitIntent />
-        <GoogleAnalytics gaId="G-9EHFH28GZF" />
+        <AdPageGuard />
+        <ConsentManager gaId="G-9EHFH28GZF" googleCmp={googleCmpEnabled()} />
         <Toaster
           position="bottom-right"
           toastOptions={{

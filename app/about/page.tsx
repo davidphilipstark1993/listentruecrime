@@ -9,29 +9,29 @@ import { BASE } from '@/lib/seo/config'
 export const metadata: Metadata = {
   title: 'About',
   alternates: { canonical: `${BASE}/about` },
-  description: 'ListenTrueCrime helps you discover the best true crime podcasts through expert reviews, community ratings, and personalised recommendations.',
+  description: 'ListenTrueCrime helps you discover the best true crime podcasts through research-based guides, listener ratings and hand-written recommendations.',
 }
 
 const pillars = [
   {
     icon: Search,
     title: 'Discovery first',
-    body: 'No algorithms, no ads, no clickbait. Every podcast is reviewed on storytelling, research quality, host quality, and production — giving you the signal, not the noise.',
+    body: 'Browse by case, country, platform or mood, and see what a show is like before you give it an evening. Fuller guides compare shows side by side and say who should skip them.',
   },
   {
     icon: Star,
     title: 'Community ratings',
-    body: 'Rate podcasts across six dimensions plus an overall score. Community ratings are shown separately from our editorial verdict, so neither replaces the other.',
+    body: 'Rate podcasts across six dimensions plus an overall score. They are shown separately from our own view, and ratings left by site administrators are not counted.',
   },
   {
     icon: Users,
     title: 'For true crime fans',
-    body: "We built this because every other podcast directory treats true crime as a genre checkbox. We're here for the obsessives, the binge-watchers, the armchair investigators.",
+    body: "General podcast apps treat true crime as one big category. We split it up by the things that matter to regular listeners: type of case, format, tone, and whether there is an ending.",
   },
   {
     icon: Shield,
     title: 'Ethics matter',
-    body: "We note warnings about victim sensitivity, graphic content, and exploitative storytelling. Great true crime respects victims — we recognise that in our reviews.",
+    body: "These are real people's worst days. We say when a show is hard to hear, keep graphic detail out of our own pages, and report a podcast's theory as a theory.",
   },
 ]
 
@@ -44,8 +44,8 @@ export default function AboutPage() {
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-20">
           <h1 className="heading-display text-4xl sm:text-5xl mb-6">About ListenTrueCrime</h1>
           <p className="text-stone-muted text-xl leading-relaxed">
-            The internet&apos;s best destination for discovering, rating, and discussing
-            true crime podcasts. Built by fans, for fans.
+            An independent guide to true crime podcasts, owned and edited by{' '}
+            <Link href="/authors/david-stark" className="text-crimson hover:underline">David Stark</Link> in East Yorkshire.
           </p>
         </section>
 
@@ -58,16 +58,17 @@ export default function AboutPage() {
             </h2>
             <div className="space-y-4 text-stone-muted leading-relaxed">
               <p>
-                There are thousands of true crime podcasts. Most aren&apos;t worth your time.
-                Finding the good ones means wading through inconsistent Apple Podcast ratings,
-                Reddit threads, and algorithmic recommendations that prioritise engagement over quality.
+                There are thousands of true crime podcasts, and an app&apos;s chart won&apos;t tell you whether
+                a show suits you, whether it is finished, or where to begin. That is what we try to answer.
               </p>
               <p>
-                ListenTrueCrime cuts through that. Every podcast in our database gets an editorial verdict and a Binge Factor
-                score, plus enough context to know whether it is right for you.
+                We list hundreds of shows. Our assessments are mostly research-based: we use the show&apos;s own feed,
+                published reporting and public reviews, and have not listened to everything we list. A page says we
+                listened only when we did. Many listings are still short, and we mark facts that
+                haven&apos;t been checked against the show&apos;s feed. Our <Link href="/editorial-policy" className="text-crimson hover:underline">Editorial Policy</Link> explains how pages are made.
               </p>
               <p>
-                Community ratings add another layer. Registered listeners can rate each podcast on six dimensions
+                Community ratings add another layer. Listeners can rate each podcast on six dimensions
                 (storytelling, research, host quality, production, binge factor and factual accuracy),
                 which adds a second perspective alongside our own.
               </p>
@@ -108,7 +109,7 @@ export default function AboutPage() {
             </div>
             <p>
               The <strong className="text-stone">Binge Factor</strong> specifically measures how compulsively listenable a podcast is —
-              whether you find yourself hitting &quot;next episode&quot; immediately. It is also the one score we assign editorially to every podcast.
+              whether you find yourself hitting &quot;next episode&quot; immediately. It is also the one score we estimate ourselves.
             </p>
             <p>
               Reviews are moderated before appearing publicly to keep the community constructive and on-topic.
@@ -117,6 +118,16 @@ export default function AboutPage() {
               Read our full review methodology →
             </Link>
           </div>
+        </section>
+
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+          <h2 className="heading-section text-2xl sm:text-3xl mb-4">How the site is paid for</h2>
+          <p className="text-stone-muted leading-relaxed">
+            We earn money from affiliate links, labelled podcast promotions, our shop and, on some pages, adverts.
+            None of them changes a verdict, a score or a place in a ranked list. See the{' '}
+            <Link href="/affiliate-disclosure" className="text-crimson hover:underline">full disclosure</Link>, or{' '}
+            <Link href="/corrections" className="text-crimson hover:underline">tell us about a mistake</Link>.
+          </p>
         </section>
 
         {/* CTA */}

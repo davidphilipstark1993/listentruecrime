@@ -1,0 +1,217 @@
+'use client'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { GoogleAnalytics } from '@next/third-parties/google'
+import { ADSENSE_PUBLISHER_ID } from '@/lib/adsense/config'
+import {
+  CONSENT_KEY, CONSENT_VERSION, parseStoredConsent, resolveConsent, type ConsentChoice,
+} from '@/lib/consent/config'
+import { CONSENT_CHANGED_EVENT, OPEN_CONSENT_EVENT } from '@/lib/consent/client'
+
+// Asks for, stores and applies cookie consent.
+//
+//  * Nothing optional runs until this component allows it: Google Analytics is not
+//    loaded, and ad requests stay paused (see CONSENT_DEFAULTS_SCRIPT).
+//  * UK, EEA and Swiss visitors are asked. Elsewhere analytics and ads run unless the
+//    browser sends an opt-out signal, and the footer link still opens these settings.
+//  * With googleCmp on, Google's certified message asks instead and this only listens.
+
+type AnyWindow = Window & Record<string, any>
+
+function optOutSignal(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean }
+  return nav.globalPrivacyControl === true || nav.doNotTrack === '1'
+}
+
+/** Expires every Google measurement and advertising cookie set on this domain. */
+function clearGoogleCookies() {
+  const names = document.cookie.split(';').map(c => c.split('=')[0].trim())
+  const host = window.location.hostname
+  const parts = host.split('.')
+  const domains = ['', host, ...(parts.length > 1 ? [`.${parts.slice(-2).join('.')}`, `.${host}`] : [])]
+  for (const name of names) {
+    if (!/^(_ga|_gid|_gat|_gcl|__gads|__gpi|__eoi)/.test(name)) continue
+    for (const d of domains) document.cookie = `${name}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`
+  }
+}
+
+export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: boolean }) {
+  const pathname = usePathname()
+  const [consent, setConsent] = useState<ConsentChoice | null>(null)
+  const [open, setOpen] = useState(false)
+  const [details, setDetails] = useState(false)
+  const [draft, setDraft] = useState<ConsentChoice>({ analytics: false, ads: false })
+  const current = useRef<ConsentChoice | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  const apply = useCallback((c: ConsentChoice, settled: boolean) => {
+    const w = window as AnyWindow
+    w.__ltcConsent = { ...c, settled }
+    current.current = c
+    const ad = c.ads ? 'granted' : 'denied'
+    const personal = c.ads && !optOutSignal() ? 'granted' : 'denied'
+    w.gtag?.('consent', 'update', {
+      analytics_storage: c.analytics ? 'granted' : 'denied',
+      ad_storage: ad,
+      ad_user_data: personal,
+      ad_personalization: personal,
+    })
+    if (!googleCmp) {
+      const q = (w.adsbygoogle = w.adsbygoogle || [])
+      if (personal === 'denied') q.requestNonPersonalizedAds = 1
+      q.pauseAdRequests = c.ads ? 0 : 1
+    }
+    setConsent(c)
+    window.dispatchEvent(new Event(CONSENT_CHANGED_EVENT))
+  }, [googleCmp])
+
+  // Own banner: use the stored choice, otherwise find out whether one is needed.
+  useEffect(() => {
+    if (googleCmp) return
+    let stored = null
+    try { stored = parseStoredConsent(localStorage.getItem(CONSENT_KEY)) } catch {}
+    if (stored) { apply(resolveConsent(stored, true, false), true); return }
+    let cancelled = false
+    fetch('/api/consent-region')
+      .then(r => (r.ok ? r.json() : { required: true }))
+      .catch(() => ({ required: true }))
+      .then((r: { required?: boolean }) => {
+        if (cancelled || current.current) return
+        const required = r.required !== false
+        apply(resolveConsent(null, required, optOutSignal()), !required)
+        if (required) setOpen(true)
+      })
+    return () => { cancelled = true }
+  }, [apply, googleCmp])
+
+  // Google's certified CMP: take the answer from its consent mode values.
+  useEffect(() => {
+    if (!googleCmp) return
+    const w = window as AnyWindow
+    const fc = (w.googlefc = w.googlefc || {})
+    fc.callbackQueue = fc.callbackQueue || []
+    fc.callbackQueue.push({
+      CONSENT_MODE_DATA_READY: () => {
+        const v = fc.getGoogleConsentModeValues?.()
+        const e = fc.ConsentModePurposeStatusEnum
+        if (!v || !e) return
+        const ok = (s: unknown) => s === e.GRANTED || s === e.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE
+          || s === e.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED
+        // "Not configured" is only a yes where Google says consent does not apply.
+        const analytics = v.analyticsStoragePurposeConsentStatus
+        apply({
+          analytics: (analytics === e.GRANTED || analytics === e.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE) && !optOutSignal(),
+          ads: ok(v.adStoragePurposeConsentStatus),
+        }, true)
+      },
+    })
+    const s = document.createElement('script')
+    s.async = true
+    s.src = `https://fundingchoicesmessages.google.com/i/${ADSENSE_PUBLISHER_ID}?ers=1`
+    document.head.appendChild(s)
+  }, [apply, googleCmp])
+
+  // "Cookie settings" in the footer and on the policy pages.
+  useEffect(() => {
+    const onOpen = () => {
+      if (googleCmp) {
+        const fc = (window as AnyWindow).googlefc
+        fc?.callbackQueue?.push?.(() => fc.showRevocationMessage?.())
+        return
+      }
+      setDraft(current.current ?? { analytics: false, ads: false })
+      setDetails(true)
+      setOpen(true)
+      setTimeout(() => headingRef.current?.focus(), 0)
+    }
+    window.addEventListener(OPEN_CONSENT_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_CONSENT_EVENT, onOpen)
+  }, [googleCmp])
+
+  const save = (c: ConsentChoice) => {
+    const before = current.current
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify({ ...c, v: CONSENT_VERSION, at: Date.now() }))
+    } catch {}
+    apply(c, true)
+    setOpen(false)
+    setDetails(false)
+    // Scripts already running can't be unloaded, so a withdrawal clears their cookies and starts again.
+    if (before && ((before.analytics && !c.analytics) || (before.ads && !c.ads))) {
+      ;(window as AnyWindow)[`ga-disable-${gaId}`] = true
+      clearGoogleCookies()
+      window.location.reload()
+    }
+  }
+
+  const isAdmin = pathname?.startsWith('/admin')
+
+  return (
+    <>
+      {consent?.analytics && !isAdmin && <GoogleAnalytics gaId={gaId} />}
+
+      {open && !googleCmp && !isAdmin && (
+        <section
+          role="region"
+          aria-labelledby="consent-title"
+          className="fixed inset-x-0 bottom-0 z-[60] border-t border-white/10 bg-ink-900/[0.98] shadow-2xl pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5 max-h-[70dvh] overflow-y-auto">
+            <h2 id="consent-title" ref={headingRef} tabIndex={-1} className="text-stone font-semibold text-base outline-none">
+              Your cookie choices
+            </h2>
+            <p className="text-stone-muted text-sm leading-relaxed mt-1 max-w-3xl">
+              We&apos;d like to use Google Analytics to see which pages are useful, and Google AdSense to show
+              adverts that help fund the site. Both use cookies, and Google may share data with its advertising
+              partners. Neither runs unless you agree, and the site works the same either way.{' '}
+              <Link href="/cookies" className="text-stone underline underline-offset-2">Cookie Policy</Link>
+            </p>
+
+            {details && (
+              <fieldset className="mt-3 space-y-2">
+                <legend className="sr-only">Choose what to allow</legend>
+                <p className="text-sm text-stone-muted">
+                  <strong className="text-stone">Essential</strong>: sign-in, your basket and this choice. Always on.
+                </p>
+                {([
+                  ['analytics', 'Analytics', 'Google Analytics: counts visits and which pages are read.'],
+                  ['ads', 'Advertising', 'Google AdSense: adverts, and measuring whether they are seen.'],
+                ] as const).map(([key, label, help]) => (
+                  <label key={key} className="flex items-start gap-3 py-1.5 text-sm text-stone-muted cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={draft[key]}
+                      onChange={e => setDraft(d => ({ ...d, [key]: e.target.checked }))}
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-crimson"
+                    />
+                    <span><strong className="text-stone">{label}</strong>: {help}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+
+            {/* Accept and reject carry equal weight, as the ICO expects. */}
+            <div className="mt-4 grid grid-cols-2 sm:flex gap-2">
+              <button type="button" onClick={() => save({ analytics: false, ads: false })} className="min-h-[44px] px-5 rounded-lg bg-stone text-ink-950 text-sm font-semibold hover:bg-white">
+                Reject all
+              </button>
+              <button type="button" onClick={() => save({ analytics: true, ads: true })} className="min-h-[44px] px-5 rounded-lg bg-stone text-ink-950 text-sm font-semibold hover:bg-white">
+                Accept all
+              </button>
+              {details ? (
+                <button type="button" onClick={() => save(draft)} className="col-span-2 min-h-[44px] px-5 rounded-lg border border-white/20 text-stone text-sm font-medium hover:border-white/40">
+                  Save my choices
+                </button>
+              ) : (
+                <button type="button" onClick={() => { setDraft({ analytics: false, ads: false }); setDetails(true) }} className="col-span-2 min-h-[44px] px-5 rounded-lg border border-white/20 text-stone text-sm font-medium hover:border-white/40">
+                  Choose
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  )
+}

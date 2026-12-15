@@ -8,7 +8,7 @@ import { BadgeEmbedGenerator } from '@/components/podcasts/badge-embed-generator
 
 export const metadata: Metadata = {
   title: 'Podcaster Badge Programme',
-  description: 'Show listeners your podcast has been independently reviewed. Embed a ListenTrueCrime badge on your website, show notes, or press kit.',
+  description: 'Show listeners your podcast is listed on ListenTrueCrime. Embed a ListenTrueCrime badge on your website, show notes, or press kit.',
   alternates: { canonical: `${BASE}/badge` },
 }
 
@@ -59,7 +59,7 @@ export default async function BadgePage() {
             Podcaster Badge Programme
           </h1>
           <p className="text-stone-muted text-base leading-relaxed mb-10">
-            If your podcast has been reviewed on ListenTrueCrime, you can display an independent review badge on your website, show notes, or press kit. The badge updates automatically when your score changes.
+            If your podcast is listed on ListenTrueCrime, you can display a badge on your website, show notes, or press kit. The badge updates automatically when your score changes.
           </p>
 
           {/* Verdict tiers */}

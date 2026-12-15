@@ -40,7 +40,7 @@ export async function GET() {
   <channel>
     <title>ListenTrueCrime — Latest Podcast Reviews</title>
     <link>${BASE}</link>
-    <description>The latest true crime podcast reviews from ListenTrueCrime. Expert reviews, community ratings, and curated recommendations.</description>
+    <description>The latest true crime podcast reviews from ListenTrueCrime. Research-based guides, listener ratings, and curated recommendations.</description>
     <language>en-gb</language>
     <atom:link href="${BASE}/rss.xml" rel="self" type="application/rss+xml"/>
     <image>

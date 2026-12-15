@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils'
+import { listingIssues } from '@/lib/podcast-facts/quality'
 
 interface CSVRow {
   podcast_name?: string
@@ -97,7 +98,9 @@ export async function POST(req: Request) {
       platforms: parseArray(row.platforms),
       image_url: row.image_url ?? null,
       website_url: row.website_url ?? null,
-      is_published: true,
+      // New listings start as drafts: an editor publishes them after the checks in
+      // lib/podcast-facts/quality.ts pass (see ADSENSE_COMPLIANCE.md).
+      is_published: false,
       // A CSV row that already ships an image_url is treated the same as
       // any other pre-existing artwork — accepted as-is, not re-validated
       // here (bulk import must stay fast); it just becomes eligible for a
@@ -106,14 +109,20 @@ export async function POST(req: Request) {
       ...(row.image_url ? { artwork_status: 'verified' as const, artwork_source: 'existing' as const } : {}),
     }
 
-    const { error } = await admin
-      .from('podcasts')
-      .upsert(podcast, { onConflict: 'slug' })
+    // Updating an existing row must not unpublish it.
+    const { data: existing } = await admin.from('podcasts').select('id').eq('slug', slug).maybeSingle()
+    const { is_published: _draft, ...fields } = podcast
+    const { error } = existing
+      ? await admin.from('podcasts').update(fields).eq('id', existing.id)
+      : await admin.from('podcasts').insert(podcast)
 
     if (error) {
       results.errors.push(`${title}: ${error.message}`)
     } else {
-      results.inserted++
+      if (existing) results.updated++
+      else results.inserted++
+      const issues = listingIssues(podcast)
+      if (issues.length) results.errors.push(`${title}: saved, but needs work before publishing: ${issues.map(i => i.problem).join(' ')}`)
     }
   }
 
