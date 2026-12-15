@@ -59,6 +59,18 @@ const nextConfig = {
   },
   compress: true,
   poweredByHeader: false,
+  // Basic hardening. No frame or script restrictions that could break Google ads or embeds.
+  async headers() {
+    return [{
+      source: '/:path*',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ],
+    }]
+  },
   // CMS identity cleanup, 17 Sep 2026 — twin podcast pages unpublished and
   // 301'd to their canonical (see scripts/one-off/ltc-cms-cleanup-2026-09-17.js
   // and the critical-*-2026-09-11 source packs).

@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <li>Google and those partners may place and read cookies in your browser, or use web beacons, IP addresses or other identifiers, to show adverts, limit how often you see them, measure them and detect fraud.</li>
         </List>
         <p>You can turn off personalised advertising in <L href="https://myadcenter.google.com/">Google&apos;s Ads Settings</L>, and opt out of many other vendors at <L href="https://www.aboutads.info/choices/">aboutads.info</L> or <L href="https://www.youronlinechoices.eu/">youronlinechoices.eu</L>. Google explains more in <L href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use our services</L>.</p>
-        <p>In the UK, the European Economic Area and Switzerland we do not request adverts unless you have agreed to advertising cookies. Not every page is suitable for adverts: many, including those covering the most distressing subjects, carry none.</p>
+        <p>In the UK, the European Economic Area and Switzerland we do not request adverts at all until we use a consent tool certified by Google, and after that only if you agree to advertising cookies. Not every page is suitable for adverts: many, including those covering the most distressing subjects, carry none.</p>
       </PolicySection>
 
       <PolicySection title="Why we use it, and our lawful basis">
