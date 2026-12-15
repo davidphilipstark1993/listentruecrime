@@ -1198,6 +1198,32 @@
       "slug": "say-nothing-audiobook",
       "title": "Say Nothing (audiobook)",
       "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1982120509?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Ann Rule",
+      "description": "Ann Rule's account of the Green River murders and the nearly twenty-year hunt for Gary Ridgway.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "green-river-running-red",
+      "title": "Green River, Running Red",
+      "admin_notes": "Tier B provisional (15 Dec 2026): ASIN is the paperback ISBN-10, verified as this book via publisher/retailer listings; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0307451305?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Geoffrey Gray",
+      "description": "Geoffrey Gray's investigation into the 1971 D.B. Cooper hijacking and the FBI's confidential file on the case.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "skyjack",
+      "title": "Skyjack: The Hunt for D.B. Cooper",
+      "admin_notes": "Tier B provisional (15 Dec 2026): ASIN is the paperback ISBN-10, verified as this book via publisher/retailer listings; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
     }
   ],
   "placements": [
