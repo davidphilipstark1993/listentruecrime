@@ -24,14 +24,17 @@ function optOutSignal(): boolean {
   return nav.globalPrivacyControl === true || nav.doNotTrack === '1'
 }
 
-/** Expires every Google measurement and advertising cookie set on this domain. */
-function clearGoogleCookies() {
+const ANALYTICS_COOKIE = /^(_ga|_gid|_gat)/
+const AD_COOKIE = /^(_gcl|__gads|__gpi|__eoi)/
+
+/** Expires Google cookies set on this domain: analytics, advertising or both. */
+function clearGoogleCookies(which: { analytics: boolean; ads: boolean } = { analytics: true, ads: true }) {
   const names = document.cookie.split(';').map(c => c.split('=')[0].trim())
   const host = window.location.hostname
   const parts = host.split('.')
   const domains = ['', host, ...(parts.length > 1 ? [`.${parts.slice(-2).join('.')}`, `.${host}`] : [])]
   for (const name of names) {
-    if (!/^(_ga|_gid|_gat|_gcl|__gads|__gpi|__eoi)/.test(name)) continue
+    if (!((which.analytics && ANALYTICS_COOKIE.test(name)) || (which.ads && AD_COOKIE.test(name)))) continue
     for (const d of domains) document.cookie = `${name}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`
   }
 }
@@ -62,6 +65,8 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
       if (personal === 'denied') q.requestNonPersonalizedAds = 1
       q.pauseAdRequests = c.ads ? 0 : 1
     }
+    // Anything not allowed is removed, including cookies left from before consent was asked.
+    if (!c.analytics || !c.ads) clearGoogleCookies({ analytics: !c.analytics, ads: !c.ads })
     setConsent(c)
     window.dispatchEvent(new Event(CONSENT_CHANGED_EVENT))
   }, [googleCmp])
