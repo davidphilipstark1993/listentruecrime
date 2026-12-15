@@ -366,19 +366,22 @@ export const CASES: CaseData[] = [
     summary: [
       'Asha Degree was 9 years old when she disappeared on 14 February 2000 — Valentine\'s Day — in Shelby, North Carolina. Multiple witnesses saw a young girl matching her description walking alone on Highway 18 between 2:30 and 4:15am during a rainstorm, moving away from her home. When a motorist slowed down, the girl ran into the woods.',
       'Asha\'s belongings, including a book bag, were found buried beneath a tarpaulin in a wooded area off Highway 18 in Cherryville, North Carolina, in August 2001 — approximately 26 miles from her home. The bag had been reburied after initial discovery; investigators believe it was moved. No explanation has been found for why Asha was walking alone in the dark during a storm.',
-      'Despite extensive investigation, no witnesses to what happened to Asha after she entered the woods have come forward, and her fate remains unknown. The FBI is actively involved in the case. Journalist Pamela Colloff\'s podcast In the Red Clay is considered the most thorough investigation of the case in any medium.',
+      'In September 2024 search warrants made public by the Cleveland County Sheriff\'s Office said investigators now believe Asha was killed, and named members of a local family as suspects. They deny involvement. As of the most recent reporting we found, nobody has been charged and her remains have not been found. Her parents have said they still hope she is alive.',
     ],
     podcasts: [
-      { slug: 'in-the-red-clay', bestStart: true, note: 'Pamela Colloff\'s meticulous multi-episode investigation' },
+      { slug: 'crime-junkie', bestStart: true, note: '"MISSING: Asha Degree" (January 2019) and "UPDATE: Asha Degree" (February 2025)' },
+      { slug: 'and-then-they-were-gone', note: 'An October 2023 episode, with updates after the 2024 warrants' },
+      { slug: 'black-girl-gone', note: '"MISSING: The Disappearance Of Asha Degree" (December 2023)' },
+      { slug: 'true-crime-garage', note: 'Two-part episodes in March 2021 and again in March 2025' },
     ],
     faqs: [
       {
         q: 'What happened to Asha Degree?',
-        a: 'What happened to Asha Degree after she was seen walking along Highway 18 in the early hours of 14 February 2000 is unknown. Her book bag was found buried nearby in 2001. The case remains open and unsolved.',
+        a: 'What happened to Asha Degree after she was seen walking along Highway 18 in the early hours of 14 February 2000 is unknown. Her book bag was found buried about 26 miles away in 2001. Warrants made public in 2024 say investigators believe she was killed, but nobody has been charged and the case remains open.',
       },
       {
         q: 'What podcast covers Asha Degree?',
-        a: 'In the Red Clay by journalist Pamela Colloff is the most thorough investigation of the Asha Degree case. Colloff is one of the best crime journalists in American media and the podcast is considered essential listening for anyone following the case.',
+        a: 'There is no dedicated series. Single episodes, checked against each show\'s own feed, come from Crime Junkie ("MISSING: Asha Degree", January 2019, with an update in February 2025), And Then They Were Gone (October 2023, with 2024 updates), Black Girl Gone (December 2023), True Crime Garage (two-part episodes in 2021 and 2025) and Criminology (January 2021).',
       },
     ],
   },
