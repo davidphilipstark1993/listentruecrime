@@ -16,6 +16,9 @@ import { CONSENT_CHANGED_EVENT, OPEN_CONSENT_EVENT } from '@/lib/consent/client'
 //  * UK, EEA and Swiss visitors are asked. Elsewhere analytics and ads run unless the
 //    browser sends an opt-out signal, and the footer link still opens these settings.
 //  * With googleCmp on, Google's certified message asks instead and this only listens.
+//  * Without it, nobody in the UK, EEA or Switzerland gets ad requests at all, whatever
+//    they choose: Google requires a certified CMP there. Our banner then asks about
+//    analytics only. Unknown location counts as one of those places until checked.
 
 type AnyWindow = Window & Record<string, any>
 
@@ -46,6 +49,9 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
   const [details, setDetails] = useState(false)
   const [draft, setDraft] = useState<ConsentChoice>({ analytics: false, ads: false })
   const current = useRef<ConsentChoice | null>(null)
+  // Whether this visitor is somewhere ads need Google's certified CMP. Assume so until told.
+  const [regionLocked, setRegionLocked] = useState(true)
+  const locked = useRef(true)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   const apply = useCallback((c: ConsentChoice, settled: boolean) => {
@@ -63,7 +69,7 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
     if (!googleCmp) {
       const q = (w.adsbygoogle = w.adsbygoogle || [])
       if (personal === 'denied') q.requestNonPersonalizedAds = 1
-      q.pauseAdRequests = c.ads ? 0 : 1
+      q.pauseAdRequests = c.ads && !locked.current ? 0 : 1
     }
     // Anything not allowed is removed, including cookies left from before consent was asked.
     if (!c.analytics || !c.ads) clearGoogleCookies({ analytics: !c.analytics, ads: !c.ads })
@@ -71,19 +77,23 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
     window.dispatchEvent(new Event(CONSENT_CHANGED_EVENT))
   }, [googleCmp])
 
-  // Own banner: use the stored choice, otherwise find out whether one is needed.
+  // Own banner: use the stored choice, and always find out whether this location needs consent.
   useEffect(() => {
     if (googleCmp) return
     let stored = null
     try { stored = parseStoredConsent(localStorage.getItem(CONSENT_KEY)) } catch {}
-    if (stored) { apply(resolveConsent(stored, true, false), true); return }
+    if (stored) apply(resolveConsent(stored, true, false), true)
     let cancelled = false
     fetch('/api/consent-region')
       .then(r => (r.ok ? r.json() : { required: true }))
       .catch(() => ({ required: true }))
       .then((r: { required?: boolean }) => {
-        if (cancelled || current.current) return
+        if (cancelled) return
         const required = r.required !== false
+        locked.current = required
+        setRegionLocked(required)
+        if (stored) { apply(resolveConsent(stored, true, false), true); return }
+        if (current.current && (window as AnyWindow).__ltcConsent?.settled) return
         apply(resolveConsent(null, required, optOutSignal()), !required)
         if (required) setOpen(true)
       })
@@ -167,9 +177,19 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
               Your cookie choices
             </h2>
             <p className="text-stone-muted text-sm leading-relaxed mt-1 max-w-3xl">
-              We&apos;d like to use Google Analytics to see which pages are useful, and Google AdSense to show
-              adverts that help fund the site. Both use cookies, and Google may share data with its advertising
-              partners. Neither runs unless you agree, and the site works the same either way.{' '}
+              {regionLocked ? (
+                <>
+                  We&apos;d like to use Google Analytics, which sets cookies, to see which pages are useful. It
+                  doesn&apos;t run unless you agree, and the site works the same either way. We don&apos;t show
+                  adverts where you are.{' '}
+                </>
+              ) : (
+                <>
+                  We&apos;d like to use Google Analytics to see which pages are useful, and Google AdSense to show
+                  adverts that help fund the site. Both use cookies, and Google may share data with its advertising
+                  partners. Neither runs unless you agree, and the site works the same either way.{' '}
+                </>
+              )}
               <Link href="/cookies" className="text-stone underline underline-offset-2">Cookie Policy</Link>
             </p>
 
@@ -182,7 +202,7 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
                 {([
                   ['analytics', 'Analytics', 'Google Analytics: counts visits and which pages are read.'],
                   ['ads', 'Advertising', 'Google AdSense: adverts, and measuring whether they are seen.'],
-                ] as const).map(([key, label, help]) => (
+                ] as const).filter(([key]) => !(regionLocked && key === 'ads')).map(([key, label, help]) => (
                   <label key={key} className="flex items-start gap-3 py-1.5 text-sm text-stone-muted cursor-pointer">
                     <input
                       type="checkbox"
@@ -201,11 +221,11 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
               <button type="button" onClick={() => save({ analytics: false, ads: false })} className="min-h-[44px] px-5 rounded-lg bg-stone text-ink-950 text-sm font-semibold hover:bg-white">
                 Reject all
               </button>
-              <button type="button" onClick={() => save({ analytics: true, ads: true })} className="min-h-[44px] px-5 rounded-lg bg-stone text-ink-950 text-sm font-semibold hover:bg-white">
+              <button type="button" onClick={() => save({ analytics: true, ads: !regionLocked })} className="min-h-[44px] px-5 rounded-lg bg-stone text-ink-950 text-sm font-semibold hover:bg-white">
                 Accept all
               </button>
               {details ? (
-                <button type="button" onClick={() => save(draft)} className="col-span-2 min-h-[44px] px-5 rounded-lg border border-white/20 text-stone text-sm font-medium hover:border-white/40">
+                <button type="button" onClick={() => save(regionLocked ? { ...draft, ads: false } : draft)} className="col-span-2 min-h-[44px] px-5 rounded-lg border border-white/20 text-stone text-sm font-medium hover:border-white/40">
                   Save my choices
                 </button>
               ) : (

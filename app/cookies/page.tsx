@@ -39,7 +39,7 @@ export default function CookiesPage() {
       </PolicySection>
 
       <PolicySection title="Advertising: only if allowed">
-        <p>Where Google AdSense is active, Google and its partners may set or read cookies such as <B>__gads</B>, <B>__gpi</B> and <B>IDE</B>, and use other identifiers, to choose, limit and measure adverts and to prevent fraud. Google keeps its own list of <L href="https://policies.google.com/technologies/cookies">the cookies it uses</L>. In the UK, EEA and Switzerland, no adverts are requested until you agree. See <L href="/privacy#advertising">Google advertising</L> in our Privacy Policy for how to opt out of personalised adverts.</p>
+        <p>Where Google AdSense is active, Google and its partners may set or read cookies such as <B>__gads</B>, <B>__gpi</B> and <B>IDE</B>, and use other identifiers, to choose, limit and measure adverts and to prevent fraud. Google keeps its own list of <L href="https://policies.google.com/technologies/cookies">the cookies it uses</L>. In the UK, EEA and Switzerland we request no adverts until we use a consent tool certified by Google, and after that only if you agree. See <L href="/privacy#advertising">Google advertising</L> in our Privacy Policy for how to opt out of personalised adverts.</p>
       </PolicySection>
 
       <PolicySection title="Other websites">
