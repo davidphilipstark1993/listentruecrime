@@ -3,7 +3,7 @@ import { PODCAST_SLUG_ALIASES } from '@/lib/seo/slug-aliases'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Star, Headphones, ArrowRight, ChevronDown, ChevronUp, Users, Mic, Play, ThumbsUp } from 'lucide-react'
+import { Star, Headphones, ArrowRight, ChevronDown, ChevronUp, Users, Mic, Play } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -17,7 +17,13 @@ import { countryDisplayName } from '@/lib/country-names'
 import { listenLinks } from '@/lib/platform-urls'
 import { listenActionSchema } from '@/lib/seo/listen-action'
 import { buildPodcastMeta } from '@/lib/seo/podcast-meta'
-import { getPros, getHostDescription, getPodcastPersonSchema } from '@/lib/seo/podcast-analysis'
+import { getPodcastPersonSchema } from '@/lib/seo/podcast-analysis'
+import { getFeedFacts } from '@/lib/podcast-facts/queries'
+import { formatFactDate, quickFacts, specificStart, specificVerdict } from '@/lib/podcast-facts/display'
+import { getAssessment } from '@/content/podcasts/assessments'
+import { Assessment } from '@/components/podcasts/assessment'
+import { AdCode } from '@/components/adsense/ad-code'
+import { distinctDescription, distinctSummary, podcastInput } from '@/lib/adsense/content'
 import { getAuthor } from '@/lib/authors'
 import { BASE } from '@/lib/seo/config'
 import { countryFlag, formatRelativeDate, scoreBg, cn, stripHtml } from '@/lib/utils'
@@ -138,26 +144,6 @@ function getPodcastCategories(podcast: any) {
   return cats
 }
 
-// Derive "who it's for" text from podcast attributes
-function getWhoIsItFor(podcast: any): string[] {
-  const lines: string[] = []
-  if (podcast.format_type === 'Serialized') lines.push('Listeners who enjoy following a single case from start to finish')
-  if (podcast.format_type === 'Episodic') lines.push('Listeners who prefer variety — a new case with every episode')
-  if (podcast.case_types?.includes('Cold Case')) lines.push('Cold case enthusiasts who love decades-old unsolved mysteries')
-  if (podcast.case_types?.includes('Missing Person')) lines.push('Anyone fascinated by missing persons investigations')
-  if (podcast.case_types?.includes('Investigative')) lines.push('Fans of original investigative journalism over retold news')
-  // Courtroom alone must not imply a wrongful-conviction angle (e.g. The Woman in the Woods).
-  if (podcast.case_types?.includes('Wrongful Conviction')) lines.push('Legal procedure enthusiasts and wrongful conviction advocates')
-  else if (podcast.case_types?.includes('Courtroom')) lines.push('Listeners who like following a case through the courts, from charge to verdict')
-  if (podcast.case_types?.includes('Serial Killer')) lines.push('Those interested in the psychology of serial offenders')
-  if (podcast.case_types?.includes('Fraud') || podcast.case_types?.includes('White-Collar Crime')) lines.push('Fans of financial crime and corporate misconduct stories')
-  if (podcast.host_style === 'Dual Host') lines.push('Listeners who enjoy a conversational, back-and-forth dynamic')
-  if (podcast.factual_style === 'Purely Factual') lines.push('Those who prefer straight reporting over host commentary')
-  if (podcast.country === 'UK') lines.push('Listeners interested in British cases and the UK criminal justice system')
-  if (podcast.country === 'AU') lines.push('Fans of Australian true crime and its unique landscape and culture')
-  return lines.slice(0, 4)
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const podcast = await getPodcast(slug)
@@ -219,68 +205,37 @@ export default async function PodcastPage({ params }: Props) {
   }
   const likeHref = podcastsLikeHref(podcast.slug, getAllPosts().map(p => p.slug))
 
-  const [reviews, similar, affiliateProducts] = await Promise.all([
+  const [reviews, similar, affiliateProducts, feed] = await Promise.all([
     getReviews(podcast.id),
     getSimilarPodcasts(podcast),
     getAffiliateProductsForPage('podcast', slug),
+    getFeedFacts(podcast.id),
   ])
   const podcastCategories = getPodcastCategories(podcast)
   const extras = getProfileExtras(slug)
-  const whoIsItFor = extras?.whoFor ?? getWhoIsItFor(podcast)
+  const whoIsItFor = extras?.whoFor ?? []
+  const assessment = getAssessment(slug)
+  const copied = feed?.copied_fields ?? []
+  // A field that repeats the makers' own blurb is quoted and credited, never shown as ours.
+  const summary = copied.includes('newsletter_worthy_summary') ? null : distinctSummary(podcast)
+  const description = distinctDescription(podcast)
+  const descriptionCopied = copied.includes('description')
+  const verdict = specificVerdict(podcast.quick_verdict)
+  const startWith = assessment ? null : specificStart(podcast.best_episode_to_start)
   const relatedCases = getCasesForPodcast(slug)
   const guides = getGuidesForPodcastPage(slug, podcast.case_types)
   const stats = ratingStatsOf(podcast.rating_stats)
   const overallScore = stats?.avg_overall
-  const year = new Date().getFullYear()
-  const pros = getPros(podcast, stats)
-  const hostInfo = getHostDescription(podcast)
   // Only platforms with an editor-entered URL count as available
   const countryName = countryDisplayName(podcast)
   const listenOn = listenLinks(podcast.platforms, podcast.platform_urls)
   const listenAction = listenActionSchema(listenOn)
   const personSchema = getPodcastPersonSchema(podcast)
 
-  const allFaqs = [
-    {
-      q: `What is ${podcast.title} about?`,
-      a: podcast.description ?? podcast.short_description ?? `${podcast.title} is a true crime podcast covering ${podcast.case_types?.join(', ') ?? 'real criminal cases'}.`,
-    },
-    {
-      q: `Is ${podcast.title} worth listening to?`,
-      a: `${podcast.quick_verdict ? `Our editorial verdict is "${podcast.quick_verdict}". ` : ''}${overallScore ? `The community has rated it ${overallScore.toFixed(1)}/10 overall. ` : ''}${podcast.short_description ?? ''}`,
-    },
-    {
-      q: `Who is ${podcast.title} for?`,
-      a: whoIsItFor.length > 0
-        ? `${podcast.title} is ideal for: ${whoIsItFor.join('; ')}.`
-        : `${podcast.title} is recommended for true crime enthusiasts who enjoy ${podcast.case_types?.join(' and ') ?? 'compelling crime stories'}.`,
-    },
-    {
-      q: `What is the best episode of ${podcast.title} to start with?`,
-      a: podcast.best_episode_to_start
-        ? `We recommend starting with ${podcast.best_episode_to_start}. ${podcast.format_type === 'Serialized' ? 'As a serialized show, it\'s best to listen from the beginning of a season.' : 'Episodes can generally be enjoyed in any order.'}`
-        : `${podcast.format_type === 'Serialized' ? `${podcast.title} is a serialized podcast — start from Episode 1 of any season for the full experience.` : 'Start with whichever case title sounds most interesting to you.'}`,
-    },
-    {
-      q: `Where can I listen to ${podcast.title}?`,
-      // Empty (so the question is hidden) when no platform URL has been entered
-      a: listenOn.length ? `${podcast.title} is available on ${listenOn.map(l => l.name).join(', ')}.` : '',
-    },
-    {
-      q: `What podcasts are similar to ${podcast.title}?`,
-      a: similar.length > 0
-        ? `If you enjoy ${podcast.title}, you might also like: ${similar.slice(0, 4).map(p => p.title).join(', ')}. See our full "Podcasts Like ${podcast.title}" page for more recommendations.`
-        : `Browse our ${podcast.case_types?.slice(0, 1)[0] ?? 'true crime'} category for similar podcasts.`,
-    },
-  ]
-  // A question with nothing to say is hidden rather than shown with an empty answer.
-  // Hand-written questions (lib/seo/podcast-profile-extras.ts) come first.
-  const extraFaqs = extras?.faqs ?? []
-  const faqs = [
-    ...extraFaqs,
-    // Generated questions assume a podcast feed, so a not-a-podcast profile uses only its own
-    ...(extras?.notAPodcast ? [] : allFaqs.filter(f => !extraFaqs.some(e => e.q.toLowerCase() === f.q.toLowerCase()))),
-  ].filter(f => f.a.trim().length > 0)
+  // Hand-written questions only (lib/seo/podcast-profile-extras.ts). Generated ones repeated
+  // the page's own description on every profile, so they were removed in December 2026.
+  const faqs = extras?.faqs ?? []
+  const facts = quickFacts(podcast, feed, countryName)
 
   const ratingCount = stats?.rating_count ?? 0
 
@@ -292,7 +247,8 @@ export default async function PodcastPage({ params }: Props) {
     image: podcast.image_url,
     url: `${BASE}/podcasts/${slug}`,
     inLanguage: 'en',
-    datePublished: podcast.created_at?.split('T')[0],
+    // When the show began, from its feed; never the date we listed it.
+    ...(feed?.first_episode_on && { datePublished: feed.first_episode_on }),
     dateModified: podcast.updated_at?.split('T')[0],
     ...(podcast.case_types?.length && { genre: podcast.case_types }),
     ...(countryName && { countryOfOrigin: { '@type': 'Country', name: countryName } }),
@@ -326,9 +282,10 @@ export default async function PodcastPage({ params }: Props) {
       {/* No PodcastSeries markup for a profile that is about a TV show with no podcast feed */}
       {!extras?.notAPodcast && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {personSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />}
 
+      <AdCode path={`/podcasts/${slug}`} text={podcastInput(podcast, { assessment, extras: extras ?? undefined, copied }).text} />
       <Header />
 
       <main id="main-content" className="pt-16">
@@ -381,7 +338,7 @@ export default async function PodcastPage({ params }: Props) {
               <div className="col-start-2 row-start-1 sm:row-start-2 self-center sm:self-start min-w-0">
                 <h1 className="heading-display text-[1.75rem] leading-tight sm:text-4xl mb-1 sm:mb-2 break-words">{podcast.title}</h1>
                 <p className="text-stone-subtle text-sm">
-                  {extras?.subtitle ?? `True crime podcast review — ${year}`}
+                  {extras?.subtitle ?? 'True crime podcast profile'}
                 </p>
               </div>
 
@@ -409,7 +366,7 @@ export default async function PodcastPage({ params }: Props) {
                         {Number(podcast.binge_factor).toFixed(0)}
                       </span>
                       <span className="text-stone-subtle text-xs">
-                        <Link href="/how-we-review" className="hover:text-stone underline decoration-white/20 underline-offset-2">Binge Factor</Link> /10
+                        <Link href="/how-we-review" className="hover:text-stone underline decoration-white/20 underline-offset-2">Binge Factor</Link> /10, our estimate
                       </span>
                     </div>
                   )}
@@ -433,15 +390,8 @@ export default async function PodcastPage({ params }: Props) {
                       </span>
                     </div>
                   )}
-                  {podcast.quick_verdict && (
-                    <span className={cn(
-                      'text-xs font-medium px-2.5 py-1 rounded-full',
-                      podcast.quick_verdict === 'Must listen'
-                        ? 'bg-crimson/15 text-crimson border border-crimson/20'
-                        : 'bg-ink-700 text-stone-muted'
-                    )}>
-                      {podcast.quick_verdict}
-                    </span>
+                  {verdict && (
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-ink-700 text-stone-muted">{verdict}</span>
                   )}
                 </div>
 
@@ -486,54 +436,40 @@ export default async function PodcastPage({ params }: Props) {
               <div className="card p-5 lg:col-start-3 lg:row-start-1 self-start min-w-0">
                 <h2 className="font-serif text-sm text-stone mb-4 uppercase tracking-wide">Quick facts</h2>
                 <dl className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 gap-y-3">
-                  {[
-                    { label: 'Format', value: podcast.format_type },
-                    { label: 'Host style', value: podcast.host_style },
-                    { label: 'Style', value: podcast.factual_style },
-                    { label: 'Episode length', value: podcast.episode_length },
-                    { label: 'Episodes', value: podcast.episode_count },
-                    { label: 'Country', value: countryName },
-                  ].filter(i => i.value).map(item => (
+                  {facts.map(item => (
                     <div key={item.label} className="flex flex-col lg:flex-row lg:justify-between gap-0.5 lg:gap-3 min-w-0">
                       <dt className="text-stone-subtle text-xs">{item.label}</dt>
                       <dd className="text-stone text-sm lg:text-xs lg:text-right break-words">{item.value}</dd>
                     </div>
                   ))}
                 </dl>
+                {feed && (
+                  <p className="mt-4 pt-3 border-t border-white/[0.06] text-stone-subtle text-xs leading-relaxed">
+                    Read from the show&apos;s own{' '}
+                    {feed.feed_url ? <a href={feed.feed_url} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2 hover:text-stone">podcast feed</a> : 'podcast feed'}
+                    {' '}on {formatFactDate(feed.checked_on)}.
+                  </p>
+                )}
+                {!feed && !assessment && (
+                  <p className="mt-4 pt-3 border-t border-white/[0.06] text-stone-subtle text-xs leading-relaxed">
+                    Not yet checked against the show&apos;s own feed. Spotted a mistake?{' '}
+                    <Link href="/corrections" className="underline underline-offset-2 hover:text-stone">Tell us</Link>.
+                  </p>
+                )}
               </div>
 
             {/* Main column */}
             <div className="lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:row-span-2 space-y-6 sm:space-y-8 min-w-0">
 
-              {/* Editorial Quick Verdict */}
-              {(podcast.newsletter_worthy_summary || podcast.quick_verdict) && (
+              {assessment ? (
+                <Assessment title={podcast.title} assessment={assessment} />
+              ) : summary && (
                 <div className="card p-5 sm:p-6 border-crimson/20 bg-crimson/5">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-2xs text-crimson font-semibold uppercase tracking-widest">Quick Verdict</span>
-                    {podcast.quick_verdict && (
-                      <span className={cn(
-                        'text-xs font-medium px-2 py-0.5 rounded-full',
-                        podcast.quick_verdict === 'Must listen'
-                          ? 'bg-crimson/20 text-crimson'
-                          : 'bg-ink-700 text-stone-muted'
-                      )}>
-                        {podcast.quick_verdict}
-                      </span>
-                    )}
-                  </div>
-                  {podcast.newsletter_worthy_summary && (
-                    <blockquote className="text-stone text-sm sm:text-base leading-relaxed font-medium italic">
-                      &quot;{podcast.newsletter_worthy_summary}&quot;
-                    </blockquote>
-                  )}
-                  <div className="mt-3 pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                    <span className="text-stone-subtle text-xs">
-                      By <Link href="/authors/david-stark" className="text-stone-muted hover:text-crimson transition-colors">David Stark</Link>
-                    </span>
-                    <Link href="/how-we-review" className="inline-flex items-center min-h-[44px] text-xs text-stone-subtle hover:text-crimson transition-colors">
-                      How we review →
-                    </Link>
-                  </div>
+                  <h2 className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-3">Our short take</h2>
+                  <p className="text-stone text-sm sm:text-base leading-relaxed">{summary}</p>
+                  <p className="mt-3 pt-3 border-t border-white/[0.06] text-stone-subtle text-xs">
+                    Research-based, not a listening review. <Link href="/how-we-review" className="underline underline-offset-2 hover:text-stone">How we assess shows</Link>
+                  </p>
                 </div>
               )}
 
@@ -563,82 +499,56 @@ export default async function PodcastPage({ params }: Props) {
                 </div>
               )}
 
-              {/* Pros & Cons */}
-              {pros.length > 0 && (
-                <div className="card p-5 sm:p-6">
-                  <h2 className="font-serif text-lg text-stone mb-5">Pros</h2>
-                  <div className="grid gap-5">
-                    {pros.length > 0 && (
-                      <div>
-                        <div className="flex items-center gap-2 mb-3">
-                          <ThumbsUp size={14} className="text-emerald-400" />
-                          <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Pros</span>
-                        </div>
-                        <ul className="space-y-2">
-                          {pros.map((p, i) => (
-                            <li key={i} className="flex items-start gap-2 text-stone-muted text-sm">
-                              <span className="text-emerald-400 mt-0.5 shrink-0 text-xs">+</span>
-                              {p}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Host information */}
-              {hostInfo && (
-                <div className="card p-5 sm:p-6">
-                  <div className="flex items-center gap-2 mb-4">
-                    <Mic size={15} className="text-crimson" />
-                    <h2 className="font-serif text-lg text-stone">About the host</h2>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full bg-crimson/15 border border-crimson/20 flex items-center justify-center shrink-0">
-                      <Mic size={16} className="text-crimson" />
-                    </div>
-                    <div>
-                      {hostInfo.name ? (
-                        <>
-                          <p className="text-stone text-sm font-semibold mb-1">{hostInfo.name}</p>
-                          <p className="text-stone-muted text-sm leading-relaxed">{hostInfo.detail}</p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="text-stone text-sm font-medium mb-1">{hostInfo.headline}</p>
-                          <p className="text-stone-muted text-sm leading-relaxed">{hostInfo.detail}</p>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Description */}
-              {podcast.description && (
-                <div className="card p-5 sm:p-6">
-                  <h2 className="font-serif text-lg text-stone mb-3">About this podcast</h2>
-                  <p className="text-stone-muted text-sm leading-relaxed">{podcast.description}</p>
-                </div>
-              )}
-
-              {/* Best episode to start */}
-              {podcast.best_episode_to_start && (
+              {podcast.host_name && (
                 <div className="card p-5 sm:p-6">
                   <div className="flex items-center gap-2 mb-3">
-                    <Play size={15} className="text-crimson" />
-                    <h2 className="font-serif text-lg text-stone">Best episode to start with</h2>
+                    <Mic size={15} className="text-crimson" aria-hidden="true" />
+                    <h2 className="font-serif text-lg text-stone">Hosted by</h2>
                   </div>
-                  <div className="bg-ink-800 rounded-lg p-4">
-                    <p className="text-stone font-medium text-sm">{podcast.best_episode_to_start}</p>
-                    <p className="text-stone-subtle text-xs mt-1">
-                      {podcast.format_type === 'Serialized'
-                        ? 'Serialized format — listen from the beginning for the full experience'
-                        : 'Episodic format — episodes can generally be enjoyed in any order'}
-                    </p>
+                  <p className="text-stone text-sm font-semibold">{podcast.host_name}</p>
+                  {podcast.host_bio && !copied.includes('host_bio') && (
+                    <p className="text-stone-muted text-sm leading-relaxed mt-1">{podcast.host_bio}</p>
+                  )}
+                </div>
+              )}
+
+              {description && (
+                <div className="card p-5 sm:p-6">
+                  <h2 className="font-serif text-lg text-stone mb-3">{descriptionCopied ? 'How the makers describe it' : 'What it covers'}</h2>
+                  {descriptionCopied ? (
+                    <>
+                      <blockquote className="border-l-2 border-white/15 pl-4 text-stone-muted text-sm leading-relaxed">{description}</blockquote>
+                      <p className="text-stone-subtle text-xs mt-3">Taken from the show&apos;s own listing, not written by us.</p>
+                    </>
+                  ) : <p className="text-stone-muted text-sm leading-relaxed">{description}</p>}
+                </div>
+              )}
+
+              {startWith && (
+                <div className="card p-5 sm:p-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Play size={15} className="text-crimson" aria-hidden="true" />
+                    <h2 className="font-serif text-lg text-stone">Where to start</h2>
                   </div>
+                  <p className="text-stone-muted text-sm leading-relaxed">{startWith}</p>
+                </div>
+              )}
+
+              {/* Episode titles as published, so readers can judge the subject matter */}
+              {feed && feed.recent_episodes.length > 0 && (
+                <div className="card p-5 sm:p-6">
+                  <h2 className="font-serif text-lg text-stone mb-3">Latest episodes</h2>
+                  <ul className="divide-y divide-white/[0.06]">
+                    {feed.recent_episodes.map(ep => (
+                      <li key={`${ep.title}${ep.date}`} className="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 text-sm">
+                        <span className="text-stone break-words min-w-0">{ep.title}</span>
+                        <span className="text-stone-subtle text-xs shrink-0">
+                          {[ep.date && formatFactDate(ep.date), ep.minutes && `${ep.minutes} min`].filter(Boolean).join(' · ')}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-stone-subtle text-xs mt-3">Titles from the show&apos;s feed, checked {formatFactDate(feed.checked_on)}.</p>
                 </div>
               )}
 
@@ -706,7 +616,7 @@ export default async function PodcastPage({ params }: Props) {
               </div>
 
               {/* FAQ Section */}
-              <div>
+              {faqs.length > 0 && <div>
                 <h2 className="font-serif text-xl text-stone mb-4 sm:mb-5">
                   Frequently Asked Questions about {podcast.title}
                 </h2>
@@ -724,7 +634,7 @@ export default async function PodcastPage({ params }: Props) {
                     </details>
                   ))}
                 </div>
-              </div>
+              </div>}
             </div>
 
             {/* Sidebar */}
@@ -848,7 +758,7 @@ export default async function PodcastPage({ params }: Props) {
                 <div className="card p-5">
                   <h3 className="font-serif text-sm text-stone mb-2 uppercase tracking-wide">Podcaster?</h3>
                   <p className="text-stone-subtle text-xs mb-3">
-                    Show listeners this podcast has been independently reviewed.
+                    Show listeners you&apos;re listed on ListenTrueCrime.
                   </p>
                   <Link
                     href="/badge"

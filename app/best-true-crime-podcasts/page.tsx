@@ -4,6 +4,8 @@ import Image from 'next/image'
 import { Star, ArrowRight, ChevronDown, ChevronUp, Headphones } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Header } from '@/components/layout/header'
+import { AdCode } from '@/components/adsense/ad-code'
+import { hubText } from '@/lib/adsense/content'
 import { Footer } from '@/components/layout/footer'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { RankedPodcastEntry, type RankedPodcast } from '@/components/best/ranked-podcast-entry'
@@ -175,6 +177,7 @@ export default async function BestTrueCrimePodcastsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildFAQSchema(faqs)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <AdCode path="/best-true-crime-podcasts" text={hubText('/best-true-crime-podcasts')} />
       <Header />
 
       <main id="main-content" className="pt-24 pb-16">

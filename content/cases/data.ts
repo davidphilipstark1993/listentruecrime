@@ -445,24 +445,24 @@ export const CASES: CaseData[] = [
     year: 1996,
     location: 'Winona, Mississippi',
     country: 'US',
-    status: 'solved',
+    status: 'cold',
     published: true,
     summary: [
-      'In July 1996, four people were shot and killed at the Tardy Furniture store in Winona, Mississippi. Curtis Flowers, a Black man who had previously worked at the store, was charged with the murders. He was tried six times by the same prosecutor, District Attorney Doug Evans, over the next two decades — a constitutional record. Three trials ended in hung juries; three convictions were overturned on appeal by the Mississippi Supreme Court for prosecutorial misconduct.',
-      'APM Reports journalist Madeleine Baran and the In the Dark team spent two years investigating the case, publishing their findings in Season 2 (2018). Their statistical analysis documented that Evans struck Black potential jurors from the jury pool at 4.4 times the rate of white jurors across his entire career. The team submitted this analysis in an amicus brief to the Supreme Court.',
-      'In June 2019, the United States Supreme Court ruled 7–2 in Flowers v. Mississippi that Evans had violated the Equal Protection Clause through discriminatory jury selection in the sixth trial. Curtis Flowers\' conviction was vacated. In September 2020, the Mississippi Attorney General\'s office dropped all charges against Flowers. He was released after 23 years in prison.',
+      'In July 1996, four people were shot and killed at the Tardy Furniture store in Winona, Mississippi. Curtis Flowers, a Black man who had previously worked at the store, was charged with the murders. He was tried six times by the same prosecutor, District Attorney Doug Evans, between 1997 and 2010. The first three convictions were overturned by the Mississippi Supreme Court, the fourth and fifth trials ended with hung juries, and the sixth ended in another conviction and death sentence.',
+      'APM Reports journalist Madeleine Baran and the In the Dark team spent two years investigating the case, publishing their findings in Season 2 (2018). Their statistical analysis documented that Evans struck Black potential jurors from the jury pool at 4.4 times the rate of white jurors across his entire career. ',
+      'In June 2019, the United States Supreme Court ruled 7–2 in Flowers v. Mississippi that Evans had violated the Equal Protection Clause through discriminatory jury selection in the sixth trial. Curtis Flowers\' conviction was vacated. In September 2020, the Mississippi Attorney General\'s office dropped all charges against Flowers, who had spent 23 years in prison. He died at his home in Mississippi on 7 October 2026, aged 56. Nobody else has been tried for the murders.',
     ],
     podcasts: [
-      { slug: 'in-the-dark', bestStart: true, note: 'Season 2 — the definitive investigation that contributed to the Supreme Court ruling' },
+      { slug: 'in-the-dark', bestStart: true, note: 'Season 2 — the reported investigation into all six trials' },
     ],
     faqs: [
       {
         q: 'What happened to Curtis Flowers?',
-        a: 'Curtis Flowers was tried six times for a 1996 quadruple murder in Mississippi by the same prosecutor. In 2019, the Supreme Court ruled the jury selection process was racially discriminatory (Flowers v. Mississippi). All charges were dropped in 2020. Flowers was released after 23 years.',
+        a: 'Curtis Flowers was tried six times for a 1996 quadruple murder in Mississippi by the same prosecutor. In 2019, the Supreme Court ruled the jury selection process was racially discriminatory (Flowers v. Mississippi). All charges were dropped in 2020, after 23 years in prison. He died at home on 7 October 2026, aged 56.',
       },
       {
         q: 'What is the In the Dark podcast about?',
-        a: 'In the Dark Season 2 investigates the six trials of Curtis Flowers in Mississippi and documents systematic racial discrimination in jury selection by District Attorney Doug Evans. The investigation contributed to a 2019 Supreme Court ruling that vacated Flowers\' conviction.',
+        a: 'In the Dark Season 2 investigates the six trials of Curtis Flowers in Mississippi and documents systematic racial discrimination in jury selection by District Attorney Doug Evans. The US Supreme Court overturned Flowers\' conviction in 2019.',
       },
     ],
   },

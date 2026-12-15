@@ -5,10 +5,6 @@ import { supportEmail } from '@/lib/shop/config'
 import { DELIVERY_ESTIMATE, POLICIES_UPDATED, PRICES_INCLUDE_VAT } from '@/lib/shop/copy'
 import { PolicyShell } from '@/components/shop/policy-shell'
 
-// DRAFT — for owner / legal review before launch. [CONFIRM: …] markers stand in
-// for facts only the owner or the supplier can provide. Delivery timings are
-// deliberately NOT promised until they are backed by Printify's handling times
-// and the carrier's transit times (see lib/shop/copy.ts → DELIVERY_ESTIMATE).
 
 export const metadata: Metadata = {
   title: 'Shipping Policy | Listen True Crime Shop',
@@ -28,7 +24,7 @@ export default function ShippingPolicyPage() {
         <p>Everything in the shop is printed to order by our fulfilment partner, Printify, and its network of print providers. Nothing is held in stock, so every order has two stages: production, then delivery.</p>
         {DELIVERY_ESTIMATE
           ? <p className="mt-3"><strong>{DELIVERY_ESTIMATE}</strong></p>
-          : <p className="mt-3"><strong>Estimated time:</strong> [CONFIRM: production time plus delivery time, taken from the print provider&apos;s published handling time and carrier service. We will not publish a timing we cannot support.]</p>}
+          : <p className="mt-3"><strong>Estimated time:</strong> shown before you pay.</p>}
         <p className="mt-3">Estimates are not guarantees. Unless we agree otherwise, we will deliver your order within 30 days of the day you place it, as the law requires.</p>
       </section>
       <section>

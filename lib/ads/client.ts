@@ -1,5 +1,5 @@
 'use client'
-import { sendGAEvent } from '@next/third-parties/google'
+import { analyticsAllowed, trackEvent } from '@/lib/consent/client'
 
 // Browser-side helpers for advert tracking. Everything here is best-effort:
 // it can never throw into the page or delay a click.
@@ -12,6 +12,8 @@ export function getSessionId(): string {
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
       : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
+  // Stored only with analytics consent; otherwise it lasts for this page view.
+  if (!analyticsAllowed()) return (memorySession ??= make())
   try {
     let id = sessionStorage.getItem('ltc-ad-sid')
     if (!id) {
@@ -42,7 +44,7 @@ export function sendAdEvent(event: TrackEvent, adId: string, placement: string) 
   }
   if (event === 'click') {
     try {
-      sendGAEvent('event', 'ad_click', { ad_id: adId, ad_placement: placement, page_path: window.location.pathname })
+      trackEvent('ad_click', { ad_id: adId, ad_placement: placement, page_path: window.location.pathname })
     } catch {
       // analytics must never break the page
     }

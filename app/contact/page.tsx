@@ -4,14 +4,9 @@ import { Mail } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { BASE } from '@/lib/seo/config'
+import { BUSINESS_ADDRESS, BUSINESS_NAME, CONTACT_EMAIL, OWNER_NAME } from '@/lib/legal'
 import { shopEnabled, supportEmail } from '@/lib/shop/config'
 
-// [CONFIRM: contact email] — no contact-form backend exists in the codebase,
-// so this uses a plain mailto link per the audit brief. If you'd rather have
-// a real form, that needs a new API route (e.g. one that emails via the
-// SendGrid integration already used for the newsletter).
-
-const CONTACT_EMAIL = '[CONFIRM: contact email]'
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -61,8 +56,21 @@ export default function ContactPage() {
             )}
             <p className="text-stone-subtle text-xs max-w-sm">
               We aim to reply within a few business days. For privacy or data requests, see our{' '}
-              <Link href="/privacy" className="text-crimson hover:underline">Privacy Policy</Link> for what to include.
+              <Link href="/privacy" className="text-crimson hover:underline">Privacy Policy</Link>.
             </p>
+          </div>
+
+          <div className="mt-10 text-left space-y-4 text-stone-muted text-sm leading-relaxed">
+            <h2 className="heading-section text-xl text-stone">What to include</h2>
+            <ul className="list-disc pl-5 space-y-2">
+              <li><strong className="text-stone">A correction:</strong> the page address, what is wrong and a source if you have one. See our <Link href="/corrections" className="text-crimson hover:underline">Corrections Policy</Link>.</li>
+              <li><strong className="text-stone">A podcast listing:</strong> the show&apos;s name and a link to its feed or Apple Podcasts page, and whether you make it.</li>
+              <li><strong className="text-stone">You know someone named on the site:</strong> tell us how you are connected and what you would like changed. We look at these first.</li>
+              <li><strong className="text-stone">Your data:</strong> the email address you used, and whether you want a copy, a correction or deletion.</li>
+              <li><strong className="text-stone">Artwork or copyright:</strong> the image or text concerned, and proof that it is yours.</li>
+            </ul>
+            <p>If you have information about a crime, please contact the police or, in the UK, Crimestoppers on 0800 555 111. We can&apos;t act on tips.</p>
+            <p>{BUSINESS_NAME} is a trading name of {OWNER_NAME}, a sole trader, {BUSINESS_ADDRESS}.</p>
           </div>
         </section>
       </main>

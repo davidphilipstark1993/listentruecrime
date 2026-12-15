@@ -54,7 +54,9 @@ export async function POST(_req: Request, { params }: Props) {
       website_url: submission.website_url,
       host_name: submission.hosts,
       newsletter_worthy_summary: submission.recommendation,
-      is_published: true,
+      // New listings start as drafts: an editor publishes them after the checks in
+      // lib/podcast-facts/quality.ts pass (see ADSENSE_COMPLIANCE.md).
+      is_published: false,
       is_featured: false,
     })
     .select('id, slug, title')

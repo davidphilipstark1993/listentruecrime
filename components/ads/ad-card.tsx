@@ -5,6 +5,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { AD_LABEL, PROMOTED_LABEL } from '@/lib/ads/config'
 import { observeViewable, sendAdEvent, trackAdClick } from '@/lib/ads/client'
+import { analyticsAllowed } from '@/lib/consent/client'
 import type { AdLayout } from '@/lib/ads/placements'
 import type { PublicAd } from '@/lib/ads/types'
 
@@ -35,7 +36,7 @@ export function AdCard({ ad, layout, placement, preview = false, uniform = false
       if (sessionStorage.getItem(key)) return // already counted this session
     } catch {}
     return observeViewable(el, () => {
-      try { sessionStorage.setItem(key, '1') } catch {}
+      if (analyticsAllowed()) try { sessionStorage.setItem(key, '1') } catch {}
       sendAdEvent('impression', ad.id, placement)
     })
   }, [ad.id, placement, preview])

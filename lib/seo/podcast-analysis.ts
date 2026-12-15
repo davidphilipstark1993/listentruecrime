@@ -10,7 +10,7 @@ export function getPros(podcast: Podcast, stats: RatingStats | null): string[] {
 
   // Editorial verdict
   if (podcast.quick_verdict === 'Must listen') {
-    pros.push('Rated "Must Listen" by our editorial team')
+    pros.push('One of our "Must listen" picks')
   }
 
   // Community rating highlights (only when we have meaningful data)
@@ -132,7 +132,7 @@ export function getPodcastNarrative(podcast: Podcast, stats: RatingStats | null)
 
   // What makes it special
   const caseTypes = podcast.case_types?.slice(0, 2).join(' and ') ?? 'true crime'
-  const verdictNote = podcast.quick_verdict === 'Must listen' ? ', earning our highest editorial rating' : ''
+  const verdictNote = podcast.quick_verdict === 'Must listen' ? ', and one of our "Must listen" picks' : ''
   if (!parts.length) {
     parts.push(
       `${podcast.title} is a ${podcast.format_type?.toLowerCase() ?? 'true crime'} podcast covering ${caseTypes}${verdictNote}.`

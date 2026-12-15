@@ -6,6 +6,8 @@ import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { Header } from '@/components/layout/header'
+import { AdCode } from '@/components/adsense/ad-code'
+import { hubText } from '@/lib/adsense/content'
 import { Footer } from '@/components/layout/footer'
 import { CATEGORIES } from '@/lib/types/database'
 import type { Podcast, RatingStats } from '@/lib/types/database'
@@ -20,7 +22,7 @@ import { HomepageShopPromo } from '@/components/shop/homepage-promo'
 // The homepage owns the head term "true crime podcasts"; /best-true-crime-podcasts
 // owns "best" (and "top"/"good"), /new-true-crime-podcasts owns "new".
 const HOME_TITLE = 'True Crime Podcasts: Reviews & Ratings | ListenTrueCrime'
-const HOME_DESCRIPTION = 'Honest reviews of true crime podcasts: expert verdicts, a Binge Factor score out of 10 and community ratings. Browse by case type, country or what\'s new.'
+const HOME_DESCRIPTION = 'Find your next true crime podcast: research-based verdicts, a Binge Factor score out of 10 and community ratings. Browse by case type, country or what\'s new.'
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,
@@ -168,6 +170,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <AdCode path="/" text={hubText('/')} />
       <Header />
 
       <main id="main-content">
@@ -193,7 +196,7 @@ export default async function HomePage() {
             </h1>
 
             <p className="text-stone-muted text-base sm:text-xl max-w-2xl mx-auto mb-4 sm:mb-6 leading-relaxed">
-              Expert reviews, community ratings and curated picks for {podcastCountLabel} true crime podcasts.
+              Research-based guides, listener ratings and curated picks for {podcastCountLabel} true crime podcasts.
               Discover your next obsession — no algorithms, just honest takes.
             </p>
             <p className="text-stone-muted text-sm max-w-2xl mx-auto mb-6 sm:mb-10">

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
+import { ConsentSettingsButton } from '@/components/consent/consent-settings-button'
 import { shopEnabled } from '@/lib/shop/config'
 
 const FOOTER_LINKS = {
@@ -28,6 +29,8 @@ const FOOTER_LINKS = {
   site: [
     { href: '/about', label: 'About' },
     { href: '/how-we-review', label: 'How We Review' },
+    { href: '/editorial-policy', label: 'Editorial Policy' },
+    { href: '/corrections', label: 'Corrections' },
     { href: '/blog', label: 'Blog' },
     { href: '/bookshop', label: 'Bookshop' },
     { href: '/cases', label: 'Cases' },
@@ -46,7 +49,8 @@ const FOOTER_LINKS = {
   legal: [
     { href: '/privacy', label: 'Privacy Policy' },
     { href: '/terms', label: 'Terms of Use' },
-    { href: '/terms#affiliate-links', label: 'Affiliate Disclosure' },
+    { href: '/cookies', label: 'Cookie Policy' },
+    { href: '/affiliate-disclosure', label: 'Affiliate Disclosure' },
   ],
 }
 
@@ -92,7 +96,7 @@ export function Footer() {
               </Link>
             </div>
             <p className="text-stone-subtle text-sm md:text-xs leading-relaxed mb-3 md:mb-4">
-              The best place to discover, rate, and discuss true crime podcasts. Expert reviews and community ratings.
+              A place to discover, rate, and discuss true crime podcasts. Research-based guides and listener ratings.
             </p>
             <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-1 md:space-y-1.5">
               {(showShop ? [...FOOTER_LINKS.shop.slice(0, 1), ...FOOTER_LINKS.site] : FOOTER_LINKS.site).map(link => (
@@ -158,6 +162,9 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <ConsentSettingsButton className="flex items-center min-h-[44px] md:min-h-0 text-stone-subtle hover:text-stone text-xs transition-colors" />
+            </li>
           </ul>
           <p className="text-stone-subtle text-xs">
             Helping you find your next obsession, one episode at a time.

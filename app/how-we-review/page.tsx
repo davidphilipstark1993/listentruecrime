@@ -2,12 +2,17 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Star, Search, Mic, Volume2, Zap, Shield, BarChart3, CheckCircle } from 'lucide-react'
 import { Header } from '@/components/layout/header'
+import { AdCode } from '@/components/adsense/ad-code'
+import { hubText } from '@/lib/adsense/content'
 import { Footer } from '@/components/layout/footer'
 import { BASE } from '@/lib/seo/config'
 
+// Daily, so a change of ad status reaches the page without a deploy. Admin changes apply at once.
+export const revalidate = 86400
+
 export const metadata: Metadata = {
   title: 'How We Review True Crime Podcasts',
-  description: 'How ListenTrueCrime rates true crime podcasts: an editorial verdict and Binge Factor score for every show, plus community ratings across six dimensions.',
+  description: 'How ListenTrueCrime rates true crime podcasts: what our research-based assessments cover, how the Binge Factor is estimated, and how listener ratings work.',
   alternates: { canonical: `${BASE}/how-we-review` },
   openGraph: {
     type: 'website',
@@ -59,7 +64,7 @@ const dimensions = [
     icon: Zap,
     name: 'Binge Factor',
     score: '1–10',
-    description: 'How compulsively listenable the show is. This is the one dimension we also score editorially for every podcast, and it drives our "binge-worthy" listings.',
+    description: 'How compulsively listenable the show is. This is the one dimension we also estimate ourselves, and it drives our "binge-worthy" listings.',
     what_high: '9–10: you lose track of time. 7–8: strong "one more episode" pull.',
     what_low: '1–4: easy to stop mid-series without feeling compelled to finish',
   },
@@ -90,7 +95,7 @@ const verdicts = [
     label: 'Audience-fit verdicts',
     color: 'text-stone-muted',
     bg: 'bg-ink-700 border-white/10',
-    description: 'Many shows get a verdict that says who they suit, for example "Good if UK true crime interests you". These are not warnings; they tell you whether the show\'s focus matches yours.',
+    description: 'Many shows get a verdict that says who they suit. These are not warnings; they tell you whether the show\'s focus matches yours.',
   },
 ]
 
@@ -117,6 +122,7 @@ export default function HowWeReviewPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(methodologySchema) }} />
+      <AdCode path="/how-we-review" text={hubText('/how-we-review')} />
       <Header />
       <main id="main-content" className="pt-24 pb-16">
 
@@ -135,8 +141,7 @@ export default function HowWeReviewPage() {
           </div>
           <h1 className="heading-display text-4xl sm:text-5xl mb-4">How we review true crime podcasts</h1>
           <p className="text-stone-muted text-lg max-w-2xl mx-auto leading-relaxed">
-            Every podcast carries two kinds of rating, kept separate: our editorial verdict and Binge Factor score,
-            and community ratings on six dimensions. Here is what each one means.
+            How we assess shows, what our Binge Factor estimate means, and how listener ratings are kept separate.
           </p>
         </section>
 
@@ -146,8 +151,10 @@ export default function HowWeReviewPage() {
             <h2 className="font-serif text-xl text-stone mb-4">Our editorial principles</h2>
             <ul className="space-y-3">
               {[
-                'Editorial verdicts and Binge Factor scores are our own opinion, set by the editor and informed by what listeners and critics say about each show in public reviews',
-                'We do not claim to have listened to every episode of every show in the directory',
+                'Most assessments are research-based: we use the show\'s own feed and episode notes, published reporting, and what listeners and critics say in public. We have not listened to every show we list',
+                'If an assessment is based on listening, the page says so. Otherwise it is labelled research-based',
+                'Episode counts, dates and running times read from a show\'s feed carry the date we read them. Listings we have not checked that way say so',
+                'Verdicts and Binge Factor scores are opinion. Nobody can pay to change them',
                 'We separate our editorial verdict from community ratings — both are shown, neither replaces the other',
                 'We update scores when shows improve, decline, or if we receive compelling evidence of errors in our assessment',
                 'Victim sensitivity is always a factor — shows that exploit grief or trauma will have that noted explicitly',
@@ -167,7 +174,7 @@ export default function HowWeReviewPage() {
             <p className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-2">The six community dimensions</p>
             <h2 className="heading-section text-2xl sm:text-3xl">What we score and why</h2>
             <p className="text-stone-muted text-sm mt-2 max-w-2xl">
-              Registered listeners score each dimension independently on a 1–10 scale. Binge Factor is the only
+              Listeners score each dimension independently on a 1–10 scale. Binge Factor is the only
               dimension that also has an editorial score.
             </p>
           </div>
@@ -223,7 +230,7 @@ export default function HowWeReviewPage() {
             <p>
               Any listener can rate a podcast across these six dimensions plus an overall score, signed in or not
               (one rating per browser per podcast). Community scores are averaged and displayed separately from our
-              editorial verdict.
+              editorial verdict. Ratings left by site administrators are not counted.
             </p>
             <p>
               Community ratings appear on podcast pages as soon as a podcast has one. Submissions are not identity-verified,
@@ -241,7 +248,7 @@ export default function HowWeReviewPage() {
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center section-divider pt-16">
           <h2 className="heading-section text-xl sm:text-2xl mb-4">Ready to explore?</h2>
           <p className="text-stone-muted text-sm mb-6">
-            Browse our full database of reviewed and rated true crime podcasts.
+            Browse the full directory, or start with our top picks.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/browse" className="btn-primary px-6 py-3">Browse all podcasts</Link>

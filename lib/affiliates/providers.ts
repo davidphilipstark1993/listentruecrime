@@ -147,7 +147,7 @@ export const AFFILIATE_PAGE_TYPES = [
 export type AffiliatePageType = (typeof AFFILIATE_PAGE_TYPES)[number]['value']
 export const AFFILIATE_PAGE_TYPE_VALUES = AFFILIATE_PAGE_TYPES.map(t => t.value) as [AffiliatePageType, ...AffiliatePageType[]]
 
-export const AFFILIATE_DISCLOSURE_PATH = '/terms#affiliate-links'
+export const AFFILIATE_DISCLOSURE_PATH = '/affiliate-disclosure'
 
 /**
  * An audiobook edition is linked to its book by slug: the audiobook of

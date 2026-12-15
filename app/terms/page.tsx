@@ -3,11 +3,9 @@ import Link from 'next/link'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { BASE } from '@/lib/seo/config'
+import { BUSINESS_ADDRESS, OWNER_NAME, POLICY_DATE } from '@/lib/legal'
 import { shopEnabled } from '@/lib/shop/config'
 import { TermsShopSection } from '@/components/shop/terms-shop-section'
-
-// DRAFT — pending legal review, not final legal advice. [CONFIRM: ...]
-// markers stand in for facts only the site owner can supply.
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
@@ -29,7 +27,7 @@ export default function TermsPage() {
           </nav>
 
           <h1 className="heading-display text-3xl sm:text-4xl mb-3">Terms of Use</h1>
-          <p className="text-stone-subtle text-sm mb-10">Last updated: [CONFIRM: date this policy goes live]</p>
+          <p className="text-stone-subtle text-sm mb-10">Last updated: {POLICY_DATE}</p>
 
           <div className="space-y-10 text-stone-muted text-sm leading-relaxed">
             <section>
@@ -44,7 +42,8 @@ export default function TermsPage() {
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">2. What ListenTrueCrime is</h2>
               <p>
-                ListenTrueCrime is an independent podcast review and discovery site. We are not affiliated with,
+                ListenTrueCrime is an independent podcast review and discovery site, run by {OWNER_NAME}, a sole trader
+                trading as Listen True Crime, of {BUSINESS_ADDRESS}. We are not affiliated with,
                 endorsed by, or officially connected to any podcast, host, network, or platform we review or link to,
                 unless we say otherwise.
               </p>
@@ -105,7 +104,9 @@ export default function TermsPage() {
                 change; we don&apos;t display prices on this site.
               </p>
               <p className="mt-3">
-                Paid podcast promotions are handled separately and are always labelled as promoted or sponsored.
+                Paid podcast promotions are always labelled as promoted or sponsored, and some pages may carry adverts
+                supplied by Google. Our <Link href="/affiliate-disclosure" className="text-crimson hover:underline">Affiliate
+                and Advertising Disclosure</Link> has the details.
               </p>
             </section>
 
@@ -145,7 +146,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="heading-section text-xl text-stone mb-3">11. Governing law</h2>
-              <p>These terms are governed by the laws of [CONFIRM: governing jurisdiction, e.g. England and Wales].</p>
+              <p>These terms are governed by the law of England and Wales. If you live in Scotland or Northern Ireland you can also use the courts there, and nothing here affects your statutory rights as a consumer.</p>
             </section>
 
             <section>

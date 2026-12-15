@@ -76,7 +76,7 @@ export function buildLeadMagnetHtml(podcasts: PodcastEntry[], referralLink?: str
             Your Top 10 True Crime Podcasts
           </h1>
           <p style="color:rgba(255,255,255,0.85);font-size:14px;margin:0;">
-            Curated by our editors • Ranked by binge factor &amp; community ratings
+            Chosen by us • Ranked by our Binge Factor estimate
           </p>
         </td>
       </tr>
@@ -86,7 +86,7 @@ export function buildLeadMagnetHtml(podcasts: PodcastEntry[], referralLink?: str
         <td style="padding:24px 32px 8px;">
           <p style="color:#333;font-size:15px;line-height:1.6;margin:0;">
             Hi there — here's your curated list of the best true crime podcasts to start with right now.
-            Each one has been reviewed by our editors and rated by our community. Click any title to read
+            These are our own research-based picks. Click any title to read
             the full review and find similar shows.
           </p>
         </td>

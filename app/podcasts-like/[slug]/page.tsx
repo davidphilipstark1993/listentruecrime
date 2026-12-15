@@ -181,38 +181,10 @@ export default async function PodcastsLikePage({ params }: Props) {
   const year = new Date().getFullYear()
   const stats = ratingStatsOf(podcast.rating_stats)
 
-  // Only ask a question when this podcast's data actually gives a distinct
-  // answer — a generic fallback repeated across 160 pages is filler, not FAQ content.
-  const faqs = editorial ? editorial.faqs : [
-    {
-      q: `What podcasts are similar to ${podcast.title}?`,
-      a: `The best alternatives to ${podcast.title} are podcasts that share its ${podcast.case_types?.join(', ') ?? 'true crime'} focus and ${podcast.format_type?.toLowerCase() ?? 'compelling'} format. ${podcast.if_you_liked_this?.length ? 'Our editorial team has hand-picked the most similar shows based on content type, storytelling style, and community ratings.' : 'We\'ve matched alternatives based on case types, storytelling format, and community ratings from our database.'}`,
-    },
-    {
-      q: `Why do people love ${podcast.title}?`,
-      a: `${podcast.title} is known for its ${podcast.factual_style?.toLowerCase() ?? 'compelling'} approach to ${podcast.case_types?.slice(0, 2).join(' and ') ?? 'true crime'}. ${podcast.binge_factor ? `It scores ${podcast.binge_factor}/10 on our binge factor rating, reflecting how compulsively listenable listeners find it.` : ''} ${podcast.quick_verdict === 'Must listen' ? 'It has earned a "Must Listen" rating from our editorial team.' : ''}`,
-    },
-    ...(podcast.episode_length
-      ? [{
-          q: `How long are episodes of ${podcast.title}?`,
-          a: `Episodes of ${podcast.title} are typically ${podcast.episode_length} long. ${podcast.format_type === 'Serialized' ? 'It follows a serialized format, covering one story across multiple episodes.' : podcast.format_type === 'Episodic' ? 'It follows an episodic format, with each episode covering a different case.' : 'The format varies between serialized arcs and standalone episodes.'}`,
-        }]
-      : []),
-    ...(podcast.platforms?.length
-      ? [{
-          q: `Where can I listen to ${podcast.title}?`,
-          a: `${podcast.title} is available on ${podcast.platforms.join(', ')}. You can find it by searching the show name on any of those platforms.`,
-        }]
-      : []),
-    ...(podcast.best_episode_to_start
-      ? [{
-          q: `What is the best episode of ${podcast.title} to start with?`,
-          a: `New listeners are recommended to start with ${podcast.best_episode_to_start}. ${podcast.format_type === 'Serialized' ? 'As a serialized podcast, it\'s best to start from the beginning of a season.' : 'Episodes can generally be listened to in any order.'}`,
-        }]
-      : []),
-  ]
+  // Hand-written questions only. Generated ones said the same thing on every page.
+  const faqs = editorial ? editorial.faqs : []
 
-  const faqSchema = buildFAQSchema(faqs)
+  const faqSchema = faqs.length ? buildFAQSchema(faqs) : null
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: BASE },
     { name: podcast.title, url: `${BASE}/podcasts/${slug}` },
@@ -236,7 +208,7 @@ export default async function PodcastsLikePage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
 
       <Header />
@@ -359,7 +331,7 @@ export default async function PodcastsLikePage({ params }: Props) {
               <div className="card p-4">
                 <p className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-1">Binge Factor</p>
                 <p className="text-stone font-semibold text-2xl font-serif">{podcast.binge_factor}/10</p>
-                <p className="text-stone-muted text-xs mt-1">Community-rated compulsive listenability</p>
+                <p className="text-stone-muted text-xs mt-1">Our estimate of how hard it is to stop</p>
               </div>
             )}
             {podcast.format_type && (
@@ -621,7 +593,7 @@ export default async function PodcastsLikePage({ params }: Props) {
         <RelatedBooks pageKey={`podcasts-like-${slug}`} placement="podcasts-like-reading" />
 
         {/* ── FAQ ── */}
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {faqs.length > 0 && <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <h2 className="heading-section text-2xl mb-8">Frequently Asked Questions</h2>
           <div className="space-y-4">
             {faqs.map((faq, i) => (
@@ -637,7 +609,7 @@ export default async function PodcastsLikePage({ params }: Props) {
               </details>
             ))}
           </div>
-        </section>
+        </section>}
 
         {/* ── Back to podcast ── */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">

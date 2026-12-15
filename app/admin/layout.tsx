@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { LayoutDashboard, Mic2, MessageSquare, Upload, ArrowLeft, Users, Star, Compass, Mail, CalendarCheck, ImageIcon, Megaphone, Link2, PanelTop, Store, CornerUpRight, Send, Handshake, TrendingUp } from 'lucide-react'
+import { LayoutDashboard, Mic2, MessageSquare, Upload, ArrowLeft, Users, Star, Compass, Mail, CalendarCheck, ImageIcon, Megaphone, Link2, PanelTop, Store, CornerUpRight, Send, Handshake, TrendingUp, ShieldCheck } from 'lucide-react'
 
 // Admin pages read live data (subscribers, reviews, ratings…). Without this,
 // pages with no dynamic APIs are prerendered at build time and only show data
@@ -26,6 +26,7 @@ const navItems = [
   { href: '/admin/promotion-enquiries', label: 'Promotion Enquiries', icon: Megaphone },
   { href: '/admin/campaigns', label: 'Promotion Campaigns', icon: Handshake },
   { href: '/admin/ads', label: 'Advertisements', icon: PanelTop },
+  { href: '/admin/ad-eligibility', label: 'Ad Eligibility (Google)', icon: ShieldCheck },
   { href: '/admin/affiliates', label: 'Affiliate Products', icon: Link2 },
   { href: '/admin/shop', label: 'Shop Management', icon: Store },
   { href: '/admin/redirects', label: 'Redirects', icon: CornerUpRight },
