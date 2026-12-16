@@ -22,7 +22,7 @@ async function getIssue(slug: string) {
       *,
       newsletter_podcasts (
         position, blurb,
-        podcast:podcasts (title, slug, image_url, website_url),
+        podcast:podcasts (title, slug, image_url, website_url, is_published),
         discovery:podcast_discoveries (podcast_name, artwork_url, website_url, apple_url, spotify_url, score, hosts, format, episode_count),
         submission:newsletter_submissions (podcast_name, artwork_url, hosts, podcast_url, website_url, curator_rating)
       )
@@ -125,7 +125,8 @@ export default async function NewsletterIssuePage({ params }: Props) {
             // a podcast doesn't need a directory page to appear here.
             const title = item.podcast?.title ?? item.discovery?.podcast_name ?? item.submission?.podcast_name ?? 'Untitled'
             const artwork = item.podcast?.image_url ?? item.discovery?.artwork_url ?? item.submission?.artwork_url
-            const podcastHref = item.podcast?.slug ? `/podcasts/${item.podcast.slug}` : undefined
+            // Past issues keep the show's name, but only link to listings that are still published.
+            const podcastHref = item.podcast?.slug && item.podcast.is_published ? `/podcasts/${item.podcast.slug}` : undefined
             const hosts = item.discovery?.hosts?.map((h: { name: string }) => h.name).join(', ') ?? item.submission?.hosts
             const score = item.discovery?.score ?? item.submission?.curator_rating
             const externalUrl = item.submission?.podcast_url ?? item.submission?.website_url
