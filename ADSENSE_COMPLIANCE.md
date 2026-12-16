@@ -80,14 +80,41 @@ Operation:
   and ads are requested as non-personalised.
 - The exit-intent newsletter pop-up never shows before the consent choice is made.
 
-### Google's certified CMP
+### Google's certified CMP (live since 16 Dec 2026)
 
-Personalised ads in the EEA, UK and Switzerland need a Google-certified CMP. The code
-supports Google's own Privacy & messaging CMP: set `NEXT_PUBLIC_GOOGLE_CMP=on` in
-Vercel **only after** the European regulations message is published in AdSense
-(Privacy & messaging, European regulations, listentruecrime.com). With it on, our banner
-steps aside for those visitors and Google's message handles consent. Until then, our
-banner applies and visitors in those regions get no ads unless they accept.
+`NEXT_PUBLIC_GOOGLE_CMP=on` is set in Vercel production, and the European regulations
+message "ListenTrueCrime EU/UK/CH consent" is published in AdSense (Privacy &
+messaging) for listentruecrime.com. Our own banner steps aside; Google's message
+handles consent.
+
+Message settings:
+
+- Consent, Do not consent and Manage options; Do not consent is on for every region,
+  the same size as Consent.
+- Optimisation off, so every visitor gets the standard message.
+- Site name ListenTrueCrime, privacy policy https://www.listentruecrime.com/privacy,
+  5:1 logo.
+- AdSense's own Consent Mode setting is left off: the site passes the answer to
+  Google tags itself (below). Other European regulations settings are Google's defaults.
+
+How the site reads the answer (PRs #200, #201):
+
+- The answer comes from the IAB TCF API (`__tcfapi`), mapped by `consentFromTcf()` in
+  `lib/consent/config.ts`. Nothing counts until the visitor has answered.
+- Ads need purpose 1 and Google as a vendor (755); personalised ads also need
+  purposes 3 and 4; analytics needs purposes 1, 8 and 9.
+- Ad requests start paused in every mode and are released only on that answer, or
+  when Google reports consent does not apply. If the message fails to load, no ads.
+- A visitor who declines gets no ads at all, not Google's limited ads. This is a
+  deliberate cautious choice; do not relax it to raise revenue without the owner's
+  decision.
+- Google's "not configured" Consent Mode status is never treated as consent (that bug
+  was fixed in PR #200).
+- The footer's "Cookie settings" reopens Google's message to change or withdraw consent.
+
+Tested 16 Dec 2026 from the UK with cleared cookies: message shown; no ad or analytics
+requests before an answer; Do not consent, Consent, a partial choice (storage only)
+and withdrawal each gave the expected result.
 
 ## Account settings
 
