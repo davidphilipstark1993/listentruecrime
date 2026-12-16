@@ -3,7 +3,7 @@ import { PODCAST_SLUG_ALIASES } from '@/lib/seo/slug-aliases'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Star, Headphones, ArrowRight, ChevronDown, ChevronUp, Users, Mic, Play } from 'lucide-react'
+import { Star, Headphones, ArrowRight, ChevronDown, ChevronUp, Users, Mic, Play, Globe } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -14,7 +14,7 @@ import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { buildBreadcrumbSchema } from '@/lib/seo/content'
 import { countryDisplayName } from '@/lib/country-names'
-import { listenLinks } from '@/lib/platform-urls'
+import { listenLinks, websiteLink } from '@/lib/platform-urls'
 import { listenActionSchema } from '@/lib/seo/listen-action'
 import { buildPodcastMeta } from '@/lib/seo/podcast-meta'
 import { getPodcastPersonSchema } from '@/lib/seo/podcast-analysis'
@@ -237,6 +237,9 @@ export default async function PodcastPage({ params }: Props) {
   // Only platforms with an editor-entered URL count as available
   const countryName = countryDisplayName(podcast)
   const listenOn = listenLinks(podcast.platforms, podcast.platform_urls)
+  // The show's own website, shown beside the listening links. Not a listening
+  // platform, so it stays out of the ListenAction schema below.
+  const website = websiteLink(podcast.website_url)
   const listenAction = listenActionSchema(listenOn)
   const personSchema = getPodcastPersonSchema(podcast)
 
@@ -404,7 +407,7 @@ export default async function PodcastPage({ params }: Props) {
                 {/* Listen on — the main thing a visitor wants next, so it sits in
                     the hero as full-size buttons (real anchors, only platforms
                     with an entered URL). Two-up on phones, inline from sm. */}
-                {listenOn.length > 0 && (
+                {(listenOn.length > 0 || website) && (
                   <div className="mt-5">
                     <h2 className="text-2xs text-stone-subtle font-semibold uppercase tracking-widest mb-2">Listen on</h2>
                     <ul className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
@@ -422,6 +425,20 @@ export default async function PodcastPage({ params }: Props) {
                           </a>
                         </li>
                       ))}
+                      {website && (
+                        <li className="min-w-0">
+                          <a
+                            href={website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-2 min-h-[44px] px-2.5 sm:px-4 rounded-lg bg-ink-800 border border-white/10 text-sm font-medium text-stone hover:border-white/25 hover:bg-ink-700 transition-colors"
+                          >
+                            <Globe size={15} aria-hidden="true" className="hidden min-[360px]:block text-crimson shrink-0" />
+                            <span className="truncate">Website</span>
+                            <span className="sr-only">(opens in a new tab)</span>
+                          </a>
+                        </li>
+                      )}
                     </ul>
                   </div>
                 )}

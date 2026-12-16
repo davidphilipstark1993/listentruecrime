@@ -28,3 +28,14 @@ export function listenLinks(platforms: string[] | null, raw: unknown): { name: s
   const urls = cleanPlatformUrls(raw)
   return (platforms ?? []).filter(p => urls[p]).map(p => ({ name: p, url: urls[p] }))
 }
+
+/**
+ * The show's own website (podcasts.website_url), when it is a valid http(s)
+ * URL. Kept separate from listenLinks: a website is not a listening platform,
+ * so it never feeds the ListenAction schema.
+ */
+export function websiteLink(websiteUrl: string | null | undefined): string | null {
+  if (typeof websiteUrl !== 'string') return null
+  const url = websiteUrl.trim()
+  return isHttpUrl(url) ? url : null
+}
