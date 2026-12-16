@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { ADSENSE_PUBLISHER_ID } from '@/lib/adsense/config'
 import {
-  CONSENT_KEY, CONSENT_VERSION, parseStoredConsent, resolveConsent, type ConsentChoice,
+  CONSENT_KEY, CONSENT_VERSION, consentFromTcf, parseStoredConsent, resolveConsent, type ConsentChoice, type TcData,
 } from '@/lib/consent/config'
 import { CONSENT_CHANGED_EVENT, OPEN_CONSENT_EVENT } from '@/lib/consent/client'
 
@@ -54,12 +54,12 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
   const locked = useRef(true)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  const apply = useCallback((c: ConsentChoice, settled: boolean) => {
+  const apply = useCallback((c: ConsentChoice, settled: boolean, personalised?: boolean) => {
     const w = window as AnyWindow
     w.__ltcConsent = { ...c, settled }
     current.current = c
     const ad = c.ads ? 'granted' : 'denied'
-    const personal = c.ads && !optOutSignal() ? 'granted' : 'denied'
+    const personal = (personalised ?? (c.ads && !optOutSignal())) && c.ads ? 'granted' : 'denied'
     w.gtag?.('consent', 'update', {
       analytics_storage: c.analytics ? 'granted' : 'denied',
       ad_storage: ad,
@@ -100,31 +100,44 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
     return () => { cancelled = true }
   }, [apply, googleCmp])
 
-  // Google's certified CMP: take the answer from its consent mode values.
+  // Google's certified CMP: read the visitor's answer from its TCF data (__tcfapi). Its
+  // Consent Mode values are not used: they report "not configured" unless Consent Mode is
+  // switched on in AdSense, which must never count as a yes. Until an answer exists,
+  // the consent defaults (everything denied) stay in force.
   useEffect(() => {
     if (!googleCmp) return
     const w = window as AnyWindow
+    let attached = false
+    const attach = () => {
+      if (attached || typeof w.__tcfapi !== 'function') return
+      attached = true
+      w.__tcfapi('addEventListener', 2, (tc: TcData, ok: boolean) => {
+        if (!ok) return
+        const c = consentFromTcf(tc, optOutSignal())
+        if (c) apply({ analytics: c.analytics, ads: c.ads }, true, c.personal)
+      })
+    }
     const fc = (w.googlefc = w.googlefc || {})
     fc.callbackQueue = fc.callbackQueue || []
     fc.callbackQueue.push({
+      CONSENT_DATA_READY: attach,
+      // Where Google says consent does not apply at all (outside the regulated regions).
       CONSENT_MODE_DATA_READY: () => {
         const v = fc.getGoogleConsentModeValues?.()
-        const e = fc.ConsentModePurposeStatusEnum
-        if (!v || !e) return
-        const ok = (s: unknown) => s === e.GRANTED || s === e.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE
-          || s === e.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED
-        // "Not configured" is only a yes where Google says consent does not apply.
-        const analytics = v.analyticsStoragePurposeConsentStatus
-        apply({
-          analytics: (analytics === e.GRANTED || analytics === e.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE) && !optOutSignal(),
-          ads: ok(v.adStoragePurposeConsentStatus),
-        }, true)
+        const na = fc.ConsentModePurposeStatusEnum?.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE
+        if (v && na != null && v.adStoragePurposeConsentStatus === na && v.analyticsStoragePurposeConsentStatus === na) {
+          const c = consentFromTcf({ gdprApplies: false }, optOutSignal())!
+          apply({ analytics: c.analytics, ads: c.ads }, true, c.personal)
+        }
       },
     })
+    const timer = setInterval(attach, 500)
+    const stop = setTimeout(() => clearInterval(timer), 20_000)
     const s = document.createElement('script')
     s.async = true
     s.src = `https://fundingchoicesmessages.google.com/i/${ADSENSE_PUBLISHER_ID}?ers=1`
     document.head.appendChild(s)
+    return () => { clearInterval(timer); clearTimeout(stop) }
   }, [apply, googleCmp])
 
   // "Cookie settings" in the footer and on the policy pages.

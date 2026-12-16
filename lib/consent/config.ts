@@ -53,3 +53,35 @@ export function resolveConsent(stored: ConsentChoice | null, required: boolean, 
   // Outside the consent area ads may still show, but non-personalised, for opt-out signals.
   return { analytics: ok, ads: !required }
 }
+
+/** What Google's certified CMP reports through the IAB TCF API (__tcfapi). */
+export interface TcData {
+  gdprApplies?: boolean
+  eventStatus?: string
+  purpose?: { consents?: Record<string, boolean> }
+  vendor?: { consents?: Record<string, boolean> }
+}
+
+/** Google's vendor ID in the IAB Global Vendor List. */
+export const GOOGLE_VENDOR_ID = 755
+
+/**
+ * Consent from Google's certified CMP, read from its TCF data. Null until the visitor has
+ * answered (or a stored answer has loaded): until then everything stays denied.
+ *  - Ads: storage on the device (purpose 1) and Google as a vendor.
+ *  - Personalised ads: also purposes 3 and 4 (build and use a profile).
+ *  - Analytics: purposes 1, 8 and 9 (measure content, understand audiences).
+ * Where the GDPR does not apply, the CMP asks nothing; opt-out signals still count.
+ */
+export function consentFromTcf(tc: TcData, optOutSignal: boolean): (ConsentChoice & { personal: boolean }) | null {
+  if (tc.gdprApplies === false) return { analytics: !optOutSignal, ads: true, personal: !optOutSignal }
+  if (tc.eventStatus !== 'tcloaded' && tc.eventStatus !== 'useractioncomplete') return null
+  const p = tc.purpose?.consents ?? {}
+  const google = tc.vendor?.consents?.[GOOGLE_VENDOR_ID] === true
+  const ads = p[1] === true && google
+  return {
+    ads,
+    personal: ads && p[3] === true && p[4] === true && !optOutSignal,
+    analytics: p[1] === true && p[8] === true && p[9] === true && !optOutSignal,
+  }
+}
