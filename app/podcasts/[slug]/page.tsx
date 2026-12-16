@@ -219,6 +219,10 @@ export default async function PodcastPage({ params }: Props) {
   const assessment = getAssessment(slug)
   // Research-based guide, shown only where there is no full assessment.
   const guide = assessment ? null : getGuide(slug)
+  // An editorial score is only shown where the editor has listened. Older scores were set
+  // without a listening record, so they are not shown as ours (Phase 2, December 2026).
+  const listened = assessment?.basis === 'listened'
+  const editorRating = listened && !podcast.rating_is_provisional ? podcast.rating : null
   const copied = feed?.copied_fields ?? []
   // A field that repeats the makers' own blurb is quoted and credited, never shown as ours.
   const summary = copied.includes('newsletter_worthy_summary') ? null : distinctSummary(podcast)
@@ -260,7 +264,7 @@ export default async function PodcastPage({ params }: Props) {
     ...(listenAction && { potentialAction: listenAction }),
     // aggregateRating (community) and the editor's review, nested; see lib/seo/podcast-rating-schema.ts
     ...podcastRatingSchema(
-      { ...podcast, avg_overall: overallScore ?? null, rating_count: ratingCount },
+      { ...podcast, avg_overall: overallScore ?? null, rating_count: ratingCount, listened },
       { name: getAuthor('david-stark').name, url: `${BASE}/authors/david-stark` },
     ),
   }
@@ -354,14 +358,12 @@ export default async function PodcastPage({ params }: Props) {
                 )}
                 {/* Score row — editorial rating, Binge Factor, community score, verdict */}
                 <div className="flex items-center gap-x-4 gap-y-2.5 flex-wrap mt-4">
-                  {podcast.rating != null && (
+                  {editorRating != null && (
                     <div className="flex items-center gap-2">
-                      <span className={cn('score-badge text-sm', scoreBg(podcast.rating))}>
-                        {Number(podcast.rating).toFixed(1)}
+                      <span className={cn('score-badge text-sm', scoreBg(editorRating))}>
+                        {Number(editorRating).toFixed(1)}
                       </span>
-                      <span className="text-stone-subtle text-xs">
-                        {podcast.rating_is_provisional ? 'Provisional rating' : 'Editorial rating'}
-                      </span>
+                      <span className="text-stone-subtle text-xs">Editorial rating</span>
                     </div>
                   )}
                   {podcast.binge_factor != null && (

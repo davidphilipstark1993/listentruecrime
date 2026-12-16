@@ -20,6 +20,8 @@ export interface PodcastRatingInput {
   updated_at: string | null
   avg_overall: number | null
   rating_count: number
+  /** True only when the named editor has listened (an assessment with basis 'listened'). */
+  listened?: boolean
 }
 
 const oneDp = (n: number) => Math.round(n * 10) / 10
@@ -37,7 +39,8 @@ export function podcastRatingSchema(p: PodcastRatingInput, author: { name: strin
     }
   }
 
-  if (p.rating != null && !p.rating_is_provisional) {
+  // A review rating claims someone listened, so it needs a listening-based assessment.
+  if (p.rating != null && !p.rating_is_provisional && p.listened) {
     out.review = {
       '@type': 'Review',
       author: { '@type': 'Person', name: author.name, url: author.url },

@@ -94,7 +94,13 @@ async function main() {
   if (out) return writeFileSync(out, JSON.stringify(rows, null, 1))
   const db = createAdminClient()
   for (let i = 0; i < rows.length; i += 100) {
-    const { error } = await db.from('podcast_feed_facts').upsert(rows.slice(i, i + 100), { onConflict: 'podcast_id' })
+    let batch = rows.slice(i, i + 100)
+    let { error } = await db.from('podcast_feed_facts').upsert(batch, { onConflict: 'podcast_id' })
+    if (error && /apple_episode_count|itunes_type/.test(error.message)) {
+      // Migration 047 not applied yet: store everything else.
+      batch = batch.map(({ apple_episode_count, itunes_type, ...r }) => r)
+      ;({ error } = await db.from('podcast_feed_facts').upsert(batch, { onConflict: 'podcast_id' }))
+    }
     if (error) throw new Error(error.message)
   }
   // A dead feed keeps its last good facts and their date; it is only reported.

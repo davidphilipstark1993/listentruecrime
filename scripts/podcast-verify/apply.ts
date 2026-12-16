@@ -88,10 +88,13 @@ async function main() {
   const db = createAdminClient()
   const ids = run.listings.map(l => bySlug.get(l.slug)!.id)
   const before: Record<string, unknown>[] = []
-  for (let i = 0; i < ids.length; i += 200) {
+  // Without migration 047 the run still applies; the committed decisions file is the record,
+  // and running again once 047 is in fills the table (everything here is idempotent).
+  let table = true
+  for (let i = 0; i < ids.length && table; i += 200) {
     const { data, error } = await db.from('podcast_verification').select('*').in('podcast_id', ids.slice(i, i + 200))
-    if (error) throw new Error(`podcast_verification: ${error.message} (is migration 047 applied?)`)
-    before.push(...(data ?? []))
+    if (error) { table = false; console.log('podcast_verification not available (migration 047 not applied): skipping its rows') }
+    else before.push(...(data ?? []))
   }
   const { data: existing } = await db.from('redirects').select('from_path')
   const taken = new Set((existing ?? []).map(r => r.from_path))
@@ -124,7 +127,7 @@ async function main() {
     checked_on: run.checked_on,
     updated_at: new Date().toISOString(),
   }))
-  for (let i = 0; i < ver.length; i += 200) {
+  for (let i = 0; table && i < ver.length; i += 200) {
     const { error } = await db.from('podcast_verification').upsert(ver.slice(i, i + 200))
     if (error) throw new Error(`podcast_verification: ${error.message}`)
   }
@@ -138,7 +141,7 @@ async function main() {
     if (error) throw new Error(`podcasts: ${error.message}`)
   }
   writeFileSync(REMOVED_FILE, JSON.stringify(removedSlugs(run), null, 1) + '\n')
-  console.log(`Wrote ${ver.length} verification rows, ${redirects.length} redirects, unpublished ${unpublish.length}. ${REMOVED_FILE} updated: commit and deploy it.`)
+  console.log(`Wrote ${table ? ver.length : 0} verification rows, ${redirects.length} redirects, unpublished ${unpublish.length}. ${REMOVED_FILE} updated: commit and deploy it.`)
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1) })
