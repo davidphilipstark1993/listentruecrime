@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import { CONSENT_MAX_AGE_MS, CONSENT_VERSION, consentRequired, parseStoredConsent, resolveConsent } from './config'
+import { CONSENT_MAX_AGE_MS, CONSENT_VERSION, consentFromTcf, consentRequired, parseStoredConsent, resolveConsent } from './config'
 
 describe('consentRequired', () => {
   it('covers the UK, EEA and Switzerland', () => {
@@ -43,4 +43,28 @@ it('nothing sends analytics except through the consent-aware helper', () => {
     .filter(f => fs.readFileSync(f, 'utf8').includes('@next/third-parties/google'))
     .map(f => path.relative(root, f)).sort()
   expect(users).toEqual(['components/consent/consent-manager.tsx', 'lib/consent/client.ts'])
+})
+
+describe('consentFromTcf', () => {
+  const all = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [String(i + 1), true]))
+  it('waits for an answer', () => {
+    expect(consentFromTcf({ gdprApplies: true, eventStatus: 'cmpuishown' }, false)).toBeNull()
+    expect(consentFromTcf({ gdprApplies: true }, false)).toBeNull()
+  })
+  it('grants everything on full consent', () =>
+    expect(consentFromTcf({ gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: all }, vendor: { consents: { 755: true } } }, false))
+      .toEqual({ ads: true, personal: true, analytics: true }))
+  it('denies everything on refusal', () =>
+    expect(consentFromTcf({ gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: {} }, vendor: { consents: {} } }, false))
+      .toEqual({ ads: false, personal: false, analytics: false }))
+  it('needs Google as a vendor for ads', () =>
+    expect(consentFromTcf({ gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: all }, vendor: { consents: {} } }, false)?.ads).toBe(false))
+  it('keeps ads non-personalised without profile purposes', () => {
+    const c = consentFromTcf({ gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: { 1: true, 8: true, 9: true } }, vendor: { consents: { 755: true } } }, false)
+    expect(c).toEqual({ ads: true, personal: false, analytics: true })
+  })
+  it('outside the GDPR, respects opt-out signals', () => {
+    expect(consentFromTcf({ gdprApplies: false }, false)).toEqual({ ads: true, personal: true, analytics: true })
+    expect(consentFromTcf({ gdprApplies: false }, true)).toEqual({ ads: true, personal: false, analytics: false })
+  })
 })
