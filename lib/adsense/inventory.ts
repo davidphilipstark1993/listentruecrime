@@ -3,6 +3,7 @@ import { stripHtml } from '@/lib/utils'
 import { getAllPosts } from '@/lib/blog'
 import { getAllCases } from '@/lib/cases'
 import { getProfileExtras } from '@/lib/seo/podcast-profile-extras'
+import { getGuide } from '@/content/podcasts/guides'
 import { getAssessment } from '@/content/podcasts/assessments'
 import { assessPage, type Assessment, type PageType } from './classify'
 import { blogInput, caseInput, hubText, HUB_PAGES, podcastInput } from './content'
@@ -56,7 +57,7 @@ export async function getInventory(): Promise<InventoryPage[]> {
     ...podcasts.map(p => {
       const input = podcastInput(
         // The page strips markup from these two before use; do the same here.
-        { ...p, description: stripHtml(p.description), short_description: stripHtml(p.short_description) }, { assessment: getAssessment(p.slug), extras: getProfileExtras(p.slug) ?? undefined, copied: copied.get(p.id) ?? [] })
+        { ...p, description: stripHtml(p.description), short_description: stripHtml(p.short_description) }, { assessment: getAssessment(p.slug), guide: getGuide(p.slug) ?? undefined, extras: getProfileExtras(p.slug) ?? undefined, copied: copied.get(p.id) ?? [] })
       return { path: `/podcasts/${p.slug}`, pageType: 'podcast' as const, title: p.title, hash: contentHash(input.text), assessment: assessPage(input) }
     }),
   ]

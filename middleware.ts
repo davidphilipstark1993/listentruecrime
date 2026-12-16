@@ -2,12 +2,18 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { sanitizeEnv } from '@/lib/utils'
 import { lookupRedirect } from '@/lib/redirects'
+import { removedPodcastSlug, GONE_HTML } from '@/lib/seo/removed-podcasts'
 
 export async function middleware(request: NextRequest) {
   // Admin-managed 301s (Admin > Redirects)
   const managedTarget = await lookupRedirect(request.nextUrl.pathname)
   if (managedTarget) {
     return NextResponse.redirect(new URL(managedTarget, request.url), 301)
+  }
+
+  // Listings removed as not a real true crime podcast: 410 so they leave the index for good
+  if (removedPodcastSlug(request.nextUrl.pathname)) {
+    return new NextResponse(GONE_HTML, { status: 410, headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex' } })
   }
 
   let supabaseResponse = NextResponse.next({ request })

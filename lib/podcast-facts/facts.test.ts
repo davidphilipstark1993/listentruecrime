@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { feedStats, overlap, toMinutes } from './compute'
+import { feedIsCut, feedStats, overlap, toMinutes } from './compute'
 import { publishingStatus, quickFacts, specificStart, specificVerdict } from './display'
 
 describe('toMinutes', () => {
@@ -59,4 +59,15 @@ describe('listingIssues', () => {
   })
   it('flags invented listening', () =>
     expect(listingIssues({ description: `${good} We listened to every episode.` }).some(i => /listened/.test(i.problem))).toBe(true))
+})
+
+describe('feeds cut short', () => {
+  const ep = (n: number) => ({ title: `Ep ${n}`, isoDate: `2026-01-${String((n % 28) + 1).padStart(2, '0')}` })
+  it('treats a feed with far fewer items than Apple lists as cut', () => {
+    expect(feedIsCut(20, 660)).toBe(true)
+    expect(feedIsCut(100, 110)).toBe(false)
+    expect(feedIsCut(20, null)).toBe(false)
+  })
+  it('does not claim a first episode for a cut feed', () =>
+    expect(feedStats([ep(1), ep(2), ep(3)], '2030-01-01', '', 300).first_episode_on).toBeNull())
 })

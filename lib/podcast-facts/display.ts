@@ -1,3 +1,4 @@
+import { feedIsCut } from './compute'
 import type { Podcast } from '@/lib/types/database'
 import type { PodcastFeedFacts } from './types'
 
@@ -40,13 +41,22 @@ const isBulk = (v: string | null | undefined) => BULK.has((v ?? '').trim().toLow
 
 export interface FactItem { label: string; value: string }
 
+function episodesLabel(p: Podcast, f: PodcastFeedFacts | null): string | null {
+  if (!f) return p.episode_count
+  const apple = f.apple_episode_count
+  if (f.episode_count && feedIsCut(f.episode_count, apple)) {
+    return `${apple!.toLocaleString('en-GB')} on Apple Podcasts (the public feed holds the latest ${f.episode_count.toLocaleString('en-GB')})`
+  }
+  return f.episode_count ? `${f.episode_count.toLocaleString('en-GB')} in the feed` : null
+}
+
 /** Quick facts: read from the feed where we have one, else the editor's entries. */
 export function quickFacts(p: Podcast, f: PodcastFeedFacts | null, countryName: string | null): FactItem[] {
   const items: [string, string | null | undefined][] = [
     ['Format', p.format_type?.replace(/^Serialized$/, 'Serialised')],
     ['Hosts', isBulk(p.host_style) ? null : p.host_style],
     ['Style', isBulk(p.factual_style) ? null : p.factual_style],
-    ['Episodes', f?.episode_count ? `${f.episode_count.toLocaleString('en-GB')} in the feed` : f ? null : p.episode_count],
+    ['Episodes', episodesLabel(p, f)],
     ['Episode length', f ? lengthLabel(f) : null],
     ['First episode', f?.first_episode_on ? date(f.first_episode_on) : null],
     ['Latest episode', f?.latest_episode_on ? date(f.latest_episode_on) : null],

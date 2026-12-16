@@ -16,6 +16,20 @@ if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined }
 
 interface Target { podcast_id: string; feed_url: string; apple_id: number | null; apple_url: string | null; match_basis: string[] }
+
+/** Episode counts from Apple's free lookup API, 150 ids a call. Missing ids are just left out. */
+async function appleCounts(ids: number[]): Promise<Map<number, number>> {
+  const out = new Map<number, number>()
+  for (let i = 0; i < ids.length; i += 150) {
+    try {
+      const res = await fetch(`https://itunes.apple.com/lookup?id=${ids.slice(i, i + 150).join(',')}`, { signal: AbortSignal.timeout(30_000) })
+      const json = await res.json() as { results?: { collectionId: number; trackCount?: number }[] }
+      for (const r of json.results ?? []) if (r.trackCount) out.set(r.collectionId, r.trackCount)
+    } catch { /* counts are optional */ }
+    await new Promise(r => setTimeout(r, 3500))
+  }
+  return out
+}
 const FIELDS = ['description', 'short_description', 'newsletter_worthy_summary', 'host_bio'] as const
 
 /** Feed text. Network failures are retried; a definite HTTP error is not. */
@@ -40,7 +54,8 @@ async function main() {
     ? JSON.parse(readFileSync(seed, 'utf8'))
     : await readAll<Target>('podcast_feed_facts', 'podcast_id, feed_url, apple_id, apple_url, match_basis')
 
-  const parser = new Parser({ customFields: { item: [['itunes:episodeType', 'episodeType'], ['itunes:season', 'seasonNo']] } })
+  const apple = await appleCounts(Array.from(new Set(targets.map(t => t.apple_id).filter((id): id is number => !!id))))
+  const parser = new Parser({ customFields: { feed: ['itunes:type'], item: [['itunes:episodeType', 'episodeType'], ['itunes:season', 'seasonNo']] } })
   const today = new Date().toISOString().slice(0, 10)
   const rows: any[] = []
   const failed: string[] = []
@@ -51,7 +66,9 @@ async function main() {
     try {
       const feed: any = await parser.parseString(await read(t.feed_url))
       const publisher = stripHtml(feed.itunes?.author ?? feed.itunes?.owner?.name)
-      const stats = feedStats(feed.items ?? [], today, publisher)
+      const appleCount = t.apple_id ? apple.get(t.apple_id) ?? null : null
+      const stats = feedStats(feed.items ?? [], today, publisher, appleCount)
+      const type = String(feed['itunes:type'] ?? '').trim().toLowerCase()
       if (!stats.recent_episodes.length) throw new Error('no episodes')
       const blurb = [feed.description, feed.itunes?.summary, feed.itunes?.subtitle, ...(feed.items ?? []).slice(0, 5).map((i: any) => i.contentSnippet ?? i.content)]
         .map(x => stripHtml(String(x ?? ''))).join(' ')
@@ -60,6 +77,8 @@ async function main() {
         feed_title: stripHtml(feed.title), publisher: publisher || null,
         is_explicit: /^(yes|true|explicit)$/i.test(String(feed.itunes?.explicit ?? '')),
         copied_fields: FIELDS.filter(f => overlap(stripHtml(p[f]), blurb) >= COPIED_AT),
+        apple_episode_count: appleCount,
+        itunes_type: type === 'serial' || type === 'episodic' ? type : null,
         checked_on: today, ...stats,
       })
     } catch (e) {

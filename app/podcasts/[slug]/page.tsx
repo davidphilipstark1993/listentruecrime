@@ -22,6 +22,8 @@ import { getFeedFacts } from '@/lib/podcast-facts/queries'
 import { formatFactDate, quickFacts, specificStart, specificVerdict } from '@/lib/podcast-facts/display'
 import { getAssessment } from '@/content/podcasts/assessments'
 import { Assessment } from '@/components/podcasts/assessment'
+import { getGuide } from '@/content/podcasts/guides'
+import { Guide } from '@/components/podcasts/guide'
 import { AdCode } from '@/components/adsense/ad-code'
 import { distinctDescription, distinctSummary, podcastInput } from '@/lib/adsense/content'
 import { getAuthor } from '@/lib/authors'
@@ -215,13 +217,15 @@ export default async function PodcastPage({ params }: Props) {
   const extras = getProfileExtras(slug)
   const whoIsItFor = extras?.whoFor ?? []
   const assessment = getAssessment(slug)
+  // Research-based guide, shown only where there is no full assessment.
+  const guide = assessment ? null : getGuide(slug)
   const copied = feed?.copied_fields ?? []
   // A field that repeats the makers' own blurb is quoted and credited, never shown as ours.
   const summary = copied.includes('newsletter_worthy_summary') ? null : distinctSummary(podcast)
   const description = distinctDescription(podcast)
   const descriptionCopied = copied.includes('description')
   const verdict = specificVerdict(podcast.quick_verdict)
-  const startWith = assessment ? null : specificStart(podcast.best_episode_to_start)
+  const startWith = assessment || guide ? null : specificStart(podcast.best_episode_to_start)
   const relatedCases = getCasesForPodcast(slug)
   const guides = getGuidesForPodcastPage(slug, podcast.case_types)
   const stats = ratingStatsOf(podcast.rating_stats)
@@ -285,7 +289,7 @@ export default async function PodcastPage({ params }: Props) {
       {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {personSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />}
 
-      <AdCode path={`/podcasts/${slug}`} text={podcastInput(podcast, { assessment, extras: extras ?? undefined, copied }).text} />
+      <AdCode path={`/podcasts/${slug}`} text={podcastInput(podcast, { assessment, guide: guide ?? undefined, extras: extras ?? undefined, copied }).text} />
       <Header />
 
       <main id="main-content" className="pt-16">
@@ -463,6 +467,8 @@ export default async function PodcastPage({ params }: Props) {
 
               {assessment ? (
                 <Assessment title={podcast.title} assessment={assessment} />
+              ) : guide ? (
+                <Guide title={podcast.title} guide={guide} feedUrl={feed?.feed_url} appleUrl={feed?.apple_url} />
               ) : summary && (
                 <div className="card p-5 sm:p-6 border-crimson/20 bg-crimson/5">
                   <h2 className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-3">Our short take</h2>

@@ -21,4 +21,8 @@ export interface PodcastFeedFacts {
   checked_on: string
   /** Our text fields found to repeat the show's own blurb, so the page attributes them. */
   copied_fields: string[]
+  /** Episodes Apple Podcasts lists for the show, when the feed may hold fewer (migration 047). */
+  apple_episode_count?: number | null
+  /** itunes:type from the feed: 'serial' shows are meant to be heard in order. */
+  itunes_type?: 'episodic' | 'serial' | null
 }

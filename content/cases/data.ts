@@ -224,7 +224,8 @@ export const CASES: CaseData[] = [
       'DeAngelo was arrested in April 2018 at the age of 72. He pleaded guilty to 13 counts of first-degree murder in 2020 and was sentenced to life in prison without the possibility of parole. The case is a landmark in forensic science for demonstrating the power of genetic genealogy in cold case investigations.',
     ],
     podcasts: [
-      { slug: 'the-bg-files', note: 'Paul Holes\' investigation — one of the detectives who caught DeAngelo' },
+      { slug: 'man-in-the-window-golden-state-killer', note: 'Los Angeles Times reporter Paige St. John tells the case through the victims\' eyes' },
+      { slug: 'the-murder-squad', note: 'Co-hosted by Paul Holes, one of the investigators who worked the case' },
     ],
     faqs: [
       {
@@ -518,12 +519,11 @@ export const CASES: CaseData[] = [
       'At trial, prosecutors presented more than 60 alleged confessions Allen made while in custody, including to his wife, his mother, and prison staff. A jury found him guilty on all four counts — two counts of murder and two counts of felony murder — on 11 November 2024. He was sentenced on 20 December 2024 to 130 years in prison, the maximum available under Indiana law for each of the two victims. Allen\'s attorneys have appealed, arguing the jury was wrongly prevented from hearing evidence pointing to alternative suspects; the Indiana Court of Appeals is scheduled to hear oral arguments on 21 September 2026.',
     ],
     podcasts: [
-      { slug: 'the-delphi-murders', bestStart: true, note: 'Our top-rated podcast on the case — covers the investigation through to Allen\'s conviction' },
     ],
     faqs: [
       {
         q: 'What podcast covers the Delphi murders case?',
-        a: 'The Delphi Murders is the most complete single audio account of the case, tracing the investigation from Abby Williams and Libby German\'s disappearance in 2017 through Richard Allen\'s arrest, trial, and 2024 conviction.',
+        a: 'Several podcasts have followed the case, but we have not yet verified one well enough to recommend it. Our directory listing for a Delphi series was taken down in December 2026 because we could not match it to a real show.',
       },
       {
         q: 'Was Richard Allen convicted of the Delphi murders?',

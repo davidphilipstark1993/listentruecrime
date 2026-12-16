@@ -31,7 +31,15 @@ const FEED_CAPS = new Set([50, 100, 150, 200, 250, 300, 400, 500, 1000])
 /** These publishers leave only a few free episodes in the public feed, so its totals would mislead. */
 export const PAYWALLED = /\b(audible|wondery)\b/i
 
-export function feedStats(items: RawItem[], today: string, publisher = '') {
+/**
+ * Apple lists far more episodes than the feed holds: the host only publishes the latest ones,
+ * so the oldest item in the feed is not the first episode.
+ */
+export function feedIsCut(feedCount: number, appleCount: number | null | undefined): boolean {
+  return appleCount != null && appleCount > feedCount * 1.5 + 5
+}
+
+export function feedStats(items: RawItem[], today: string, publisher = '', appleCount?: number | null) {
   const eps = items
     .map(i => ({ title: (i.title ?? '').replace(/\s+/g, ' ').trim(), date: day(i), minutes: toMinutes(i.itunes?.duration), type: (i.episodeType ?? 'full').toLowerCase(), season: i.seasonNo ?? i.itunes?.season }))
     .filter(e => e.title && (!e.date || e.date <= today))
@@ -41,7 +49,7 @@ export function feedStats(items: RawItem[], today: string, publisher = '') {
   const dated = main.filter(e => e.date)
   const mins = main.filter(e => e.type === 'full').map(e => e.minutes).filter((m): m is number => m != null && m >= 4).sort((a, b) => a - b)
   const partial = PAYWALLED.test(publisher)
-  const capped = partial || FEED_CAPS.has(eps.length)
+  const capped = partial || FEED_CAPS.has(eps.length) || feedIsCut(main.length, appleCount)
   const cutoff = new Date(Date.parse(today) - 90 * 86_400_000).toISOString().slice(0, 10)
   const seasons = new Set(main.map(e => e.season).filter(Boolean))
   const first = capped ? undefined : dated[dated.length - 1]
