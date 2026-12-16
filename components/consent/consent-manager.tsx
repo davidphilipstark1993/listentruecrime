@@ -66,8 +66,12 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
       ad_user_data: personal,
       ad_personalization: personal,
     })
-    if (!googleCmp) {
-      const q = (w.adsbygoogle = w.adsbygoogle || [])
+    const q = (w.adsbygoogle = w.adsbygoogle || [])
+    if (googleCmp) {
+      // Google's CMP passes the visitor's answer to AdSense itself (TCF); we only release
+      // requests once it has answered, or said consent does not apply here.
+      q.pauseAdRequests = c.ads ? 0 : 1
+    } else {
       if (personal === 'denied') q.requestNonPersonalizedAds = 1
       q.pauseAdRequests = c.ads && !locked.current ? 0 : 1
     }
