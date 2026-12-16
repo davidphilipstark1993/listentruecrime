@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cleanPlatformUrls, listenLinks } from './platform-urls'
+import { cleanPlatformUrls, listenLinks, websiteLink } from './platform-urls'
 
 describe('listenLinks', () => {
   it('returns only ticked platforms that have a valid http(s) URL, in ticked order', () => {
@@ -15,5 +15,19 @@ describe('listenLinks', () => {
   it('ignores malformed jsonb', () => {
     expect(cleanPlatformUrls(['https://a.com'])).toEqual({})
     expect(cleanPlatformUrls('x')).toEqual({})
+  })
+})
+
+describe('websiteLink', () => {
+  it('returns the trimmed website URL when it is a valid http(s) URL', () => {
+    expect(websiteLink('https://thecompendiumpodcast.com/')).toBe('https://thecompendiumpodcast.com/')
+    expect(websiteLink('  https://example.com/show  ')).toBe('https://example.com/show')
+  })
+  it('is null when the website is missing or not a valid http(s) URL', () => {
+    expect(websiteLink(null)).toBeNull()
+    expect(websiteLink(undefined)).toBeNull()
+    expect(websiteLink('')).toBeNull()
+    expect(websiteLink('not a url')).toBeNull()
+    expect(websiteLink('javascript:alert(1)')).toBeNull()
   })
 })
