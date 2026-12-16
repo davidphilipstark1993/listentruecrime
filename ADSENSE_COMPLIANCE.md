@@ -120,15 +120,28 @@ These apply to people, scripts and AI tools alike.
   --seed`). A title match alone is not enough: several shows share names, and some
   feeds carry more than one series.
 
+## Review status
+
+| Date | Step | Status |
+|---|---|---|
+| 14 Dec 2026 | AdSense review requested for listentruecrime.com (`pub-3492700280933184`) | Pending ("Getting ready"; Google says a few days to four weeks) |
+| 16 Dec 2026 | European regulations message published (Do not consent on for every region, optimisation off); `NEXT_PUBLIC_GOOGLE_CMP=on` in Vercel production | Done, tested |
+| 16 Dec 2026 | Auto ads formats: anchor and vignette off, side rail on (desktop only) | Done |
+| 16 Dec 2026 | Policy centre | No current issues |
+| Open | Payments identity verification (owner only) | Needed before payments; ads stop by 30 Jan 2027 without it |
+
+While the review is pending, avoid site changes beyond fixes.
+
 ## Owner actions outside the code
 
-1. AdSense > Privacy & messaging: publish the European regulations message, then set
-   `NEXT_PUBLIC_GOOGLE_CMP=on` in Vercel and redeploy.
+1. Done 16 Dec 2026: European regulations message published and
+   `NEXT_PUBLIC_GOOGLE_CMP=on` set in Vercel.
 2. AdSense > Sites: check listentruecrime.com is added and ads.txt shows as
    authorised. It can take a few days to update.
-3. Ads > By site: if Auto ads is on, turn off vignette and anchor formats on mobile.
+3. Done 16 Dec 2026: Auto ads vignette and anchor formats are off.
    Ads only load on eligible pages either way.
 4. Check the legal facts on the policy pages (trading name, address, contact email)
    and each provider's data-transfer arrangements. The pages say "email us" rather
    than naming safeguards we have not confirmed.
-5. Request the AdSense review yourself, once the steps above are done.
+5. Done 14 Dec 2026: review requested. Next: complete identity verification in
+   AdSense > Payments > Verification check.
