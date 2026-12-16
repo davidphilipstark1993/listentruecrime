@@ -23,7 +23,7 @@ describe('podcastRatingSchema', () => {
   })
 
   it('nests the editor review without itemReviewed, with the required fields', () => {
-    const s = podcastRatingSchema({ ...base, rating: 8.5, rating_is_provisional: false, newsletter_worthy_summary: 'Gripping.' }, author)
+    const s = podcastRatingSchema({ ...base, rating: 8.5, rating_is_provisional: false, newsletter_worthy_summary: 'Gripping.', listened: true }, author)
     const r = s.review as Record<string, any>
     expect(r['@type']).toBe('Review')
     expect(r.itemReviewed).toBeUndefined()
@@ -32,4 +32,6 @@ describe('podcastRatingSchema', () => {
     expect(r.reviewBody).toBe('Gripping.')
     expect(r.datePublished).toBe('2026-06-01')
   })
+  it('emits no review rating without listening', () =>
+    expect(podcastRatingSchema({ ...base, rating: 9, rating_is_provisional: false }, author)).toEqual({}))
 })

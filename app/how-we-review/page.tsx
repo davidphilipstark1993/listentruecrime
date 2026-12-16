@@ -208,6 +208,34 @@ export default function HowWeReviewPage() {
           </div>
         </section>
 
+        {/* Listing checks */}
+        <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 section-divider pt-16">
+          <h2 className="heading-section text-2xl sm:text-3xl mb-4">How we check that a listing is real</h2>
+          <div className="card p-6 space-y-4 text-stone-muted text-sm leading-relaxed">
+            <p>
+              In December 2026 we checked every podcast in the directory against the show&apos;s own RSS feed, its Apple
+              Podcasts listing and the Podcast Index, matching the title, the publisher and the subject. A listing counts
+              as verified only when it matches the show&apos;s own feed. Where the show clearly exists but we could not
+              confirm every detail, the listing stays up and its facts are shown without the feed date.
+            </p>
+            <p>
+              Listings that matched no real show, or that turned out to be a TV series or not true crime, were taken
+              down. Listings we could not confirm either way were unpublished and kept for review, so they can come
+              back if we find the show. Duplicate listings now redirect to the main one.
+            </p>
+            <p>
+              Episode counts, dates, running times and the latest episodes come from the feed and carry the date we read
+              it. When Apple lists far more episodes than the feed holds, we say so rather than treat the oldest item in
+              the feed as the first episode. Our guides name only episodes that appear in the feed, and are labelled as
+              research, not listening reviews. An editorial score appears only where an editor has listened.
+            </p>
+            <p>
+              Found a show we have wrong, or one we took down that does exist?{' '}
+              <Link href="/corrections" className="underline underline-offset-2 hover:text-stone">Tell us</Link>.
+            </p>
+          </div>
+        </section>
+
         {/* Verdicts */}
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 section-divider pt-16">
           <h2 className="heading-section text-2xl sm:text-3xl mb-6">Editorial verdicts</h2>

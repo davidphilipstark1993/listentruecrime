@@ -3,6 +3,7 @@ import type { BlogPost } from '@/lib/blog'
 import type { CaseData } from '@/content/cases/data'
 import type { ProfileExtras } from '@/lib/seo/podcast-profile-extras'
 import type { PodcastAssessment } from '@/content/podcasts/assessments'
+import { guideText, type PodcastGuide } from '@/content/podcasts/guides'
 import { specificStart, specificVerdict } from '@/lib/podcast-facts/display'
 import { countWords, type AssessInput } from './classify'
 
@@ -33,19 +34,22 @@ export function assessmentText(a: PodcastAssessment | undefined): string {
   return join([...a.summary, ...a.strengths, ...a.limits, a.startWith, ...a.compare.map(c => c.note)])
 }
 
-export function podcastInput(p: PodcastText, opts: { assessment?: PodcastAssessment; extras?: ProfileExtras; copied?: string[] }): AssessInput {
-  const { assessment, extras, copied = [] } = opts
+export function podcastInput(p: PodcastText, opts: { assessment?: PodcastAssessment; guide?: PodcastGuide; extras?: ProfileExtras; copied?: string[] }): AssessInput {
+  const { assessment, guide, extras, copied = [] } = opts
   const own = (field: keyof PodcastText, text: string | null) => (copied.includes(field) ? '' : text)
   const extrasText = extras ? join([extras.intro, ...(extras.whoFor ?? []), ...(extras.faqs ?? []).flatMap(f => [f.q, f.a])]) : ''
   const original = join([
     assessmentText(assessment),
+    // A guide is shown only when there is no assessment, so only one of them counts.
+    !assessment && guide ? guideText(guide) : '',
     extrasText,
     own('short_description', strip(p.short_description)),
     own('description', distinctDescription(p)),
     own('newsletter_worthy_summary', distinctSummary(p)),
     own('host_bio', strip(p.host_bio)),
     specificVerdict(p.quick_verdict),
-    specificStart(p.best_episode_to_start),
+    // The page hides the old start line when an assessment or guide gives its own.
+    !assessment && !guide && specificStart(p.best_episode_to_start),
   ])
   const text = join([original, ...copied.map(f => strip(p[f as keyof PodcastText]))])
   return { pageType: 'podcast', title: p.title, text, originalWords: countWords(original) }

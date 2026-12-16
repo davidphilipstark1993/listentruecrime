@@ -22,6 +22,8 @@ import { getFeedFacts } from '@/lib/podcast-facts/queries'
 import { formatFactDate, quickFacts, specificStart, specificVerdict } from '@/lib/podcast-facts/display'
 import { getAssessment } from '@/content/podcasts/assessments'
 import { Assessment } from '@/components/podcasts/assessment'
+import { getGuide } from '@/content/podcasts/guides'
+import { Guide } from '@/components/podcasts/guide'
 import { AdCode } from '@/components/adsense/ad-code'
 import { distinctDescription, distinctSummary, podcastInput } from '@/lib/adsense/content'
 import { getAuthor } from '@/lib/authors'
@@ -215,13 +217,19 @@ export default async function PodcastPage({ params }: Props) {
   const extras = getProfileExtras(slug)
   const whoIsItFor = extras?.whoFor ?? []
   const assessment = getAssessment(slug)
+  // Research-based guide, shown only where there is no full assessment.
+  const guide = assessment ? null : getGuide(slug)
+  // An editorial score is only shown where the editor has listened. Older scores were set
+  // without a listening record, so they are not shown as ours (Phase 2, December 2026).
+  const listened = assessment?.basis === 'listened'
+  const editorRating = listened && !podcast.rating_is_provisional ? podcast.rating : null
   const copied = feed?.copied_fields ?? []
   // A field that repeats the makers' own blurb is quoted and credited, never shown as ours.
   const summary = copied.includes('newsletter_worthy_summary') ? null : distinctSummary(podcast)
   const description = distinctDescription(podcast)
   const descriptionCopied = copied.includes('description')
   const verdict = specificVerdict(podcast.quick_verdict)
-  const startWith = assessment ? null : specificStart(podcast.best_episode_to_start)
+  const startWith = assessment || guide ? null : specificStart(podcast.best_episode_to_start)
   const relatedCases = getCasesForPodcast(slug)
   const guides = getGuidesForPodcastPage(slug, podcast.case_types)
   const stats = ratingStatsOf(podcast.rating_stats)
@@ -256,7 +264,7 @@ export default async function PodcastPage({ params }: Props) {
     ...(listenAction && { potentialAction: listenAction }),
     // aggregateRating (community) and the editor's review, nested; see lib/seo/podcast-rating-schema.ts
     ...podcastRatingSchema(
-      { ...podcast, avg_overall: overallScore ?? null, rating_count: ratingCount },
+      { ...podcast, avg_overall: overallScore ?? null, rating_count: ratingCount, listened },
       { name: getAuthor('david-stark').name, url: `${BASE}/authors/david-stark` },
     ),
   }
@@ -285,7 +293,7 @@ export default async function PodcastPage({ params }: Props) {
       {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {personSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />}
 
-      <AdCode path={`/podcasts/${slug}`} text={podcastInput(podcast, { assessment, extras: extras ?? undefined, copied }).text} />
+      <AdCode path={`/podcasts/${slug}`} text={podcastInput(podcast, { assessment, guide: guide ?? undefined, extras: extras ?? undefined, copied }).text} />
       <Header />
 
       <main id="main-content" className="pt-16">
@@ -350,14 +358,12 @@ export default async function PodcastPage({ params }: Props) {
                 )}
                 {/* Score row — editorial rating, Binge Factor, community score, verdict */}
                 <div className="flex items-center gap-x-4 gap-y-2.5 flex-wrap mt-4">
-                  {podcast.rating != null && (
+                  {editorRating != null && (
                     <div className="flex items-center gap-2">
-                      <span className={cn('score-badge text-sm', scoreBg(podcast.rating))}>
-                        {Number(podcast.rating).toFixed(1)}
+                      <span className={cn('score-badge text-sm', scoreBg(editorRating))}>
+                        {Number(editorRating).toFixed(1)}
                       </span>
-                      <span className="text-stone-subtle text-xs">
-                        {podcast.rating_is_provisional ? 'Provisional rating' : 'Editorial rating'}
-                      </span>
+                      <span className="text-stone-subtle text-xs">Editorial rating</span>
                     </div>
                   )}
                   {podcast.binge_factor != null && (
@@ -463,6 +469,8 @@ export default async function PodcastPage({ params }: Props) {
 
               {assessment ? (
                 <Assessment title={podcast.title} assessment={assessment} />
+              ) : guide ? (
+                <Guide title={podcast.title} guide={guide} feedUrl={feed?.feed_url} appleUrl={feed?.apple_url} />
               ) : summary && (
                 <div className="card p-5 sm:p-6 border-crimson/20 bg-crimson/5">
                   <h2 className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-3">Our short take</h2>

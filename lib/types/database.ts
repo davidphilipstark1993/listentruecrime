@@ -438,13 +438,8 @@ export const CATEGORY_CURATED_SLUGS: Record<string, string[]> = {
     'heavens-gate',
     'uncover-cbc',
     'two-faced-john-of-god',
-    'escaping-twin-flames',
-    'stolen-youth-inside-the-cult-at-sarah-lawrence',
-    'manson',
     'conspiracy-theories-cults-and-crimes',
     'crime-conspiracy-cults-and-murder',
-    'cult-true-crime',
-    'tortured-path',
   ],
 }
 
