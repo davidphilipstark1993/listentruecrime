@@ -1198,6 +1198,45 @@
       "slug": "say-nothing-audiobook",
       "title": "Say Nothing (audiobook)",
       "admin_notes": "Tier B provisional (11 Dec 2026): ASIN from a credible secondary source; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active in /admin/affiliates."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/1501168398?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Cara Robertson",
+      "description": "The 1892 Fall River murders and Lizzie Borden's 1893 acquittal, from the trial transcripts.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "the-trial-of-lizzie-borden",
+      "title": "The Trial of Lizzie Borden",
+      "admin_notes": "Tier B provisional (17 Dec 2026): ASIN is the print ISBN-10, verified against publisher/retailer listings; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0525954481?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Scott Helman and Jenna Russell",
+      "description": "Boston Globe reporters on the 2013 Boston Marathon bombing, the manhunt and the city's recovery.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "long-mile-home",
+      "title": "Long Mile Home",
+      "admin_notes": "Tier B provisional (17 Dec 2026): ASIN is the print ISBN-10, verified against publisher/retailer listings; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active."
+    },
+    {
+      "active": false,
+      "affiliate_url": "https://www.amazon.co.uk/dp/0060959258?tag=stark0e5-21",
+      "category": "book",
+      "creator": "Dick Lehr and Gerard O'Neill",
+      "description": "Whitey Bulger, the Winter Hill Gang and the FBI informant relationship that protected him.",
+      "disclosure_required": true,
+      "link_text": null,
+      "provider": "amazon",
+      "slug": "black-mass",
+      "title": "Black Mass",
+      "admin_notes": "Tier B provisional (17 Dec 2026): ASIN is the print ISBN-10, verified against publisher/retailer listings; no direct amazon.co.uk product page confirmed. Verify the link in a live browser, then set active."
     }
   ],
   "placements": [
