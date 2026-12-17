@@ -1,4 +1,5 @@
 import { BookshopPage, bookshopMetadata } from '@/components/affiliates/bookshop-page'
+import { NewsletterBox } from '@/components/newsletter/newsletter-box'
 import { getFeaturedAffiliateProducts } from '@/lib/affiliates/queries'
 
 export const revalidate = 3600
@@ -27,6 +28,15 @@ export default async function BookshopPageRoute() {
       placement="bookshop-hub"
       extraProducts={featured}
       extraHeading="Featured"
+      newsletter={
+        <NewsletterBox
+          source="bookshop"
+          headline="Never run out of something to listen to"
+          body="Five hand-picked true crime podcasts every Sunday, plus the best true crime books from the bookshop. Free, unsubscribe any time."
+          button="Get this Sunday's five"
+          className="mt-12"
+        />
+      }
       showCategories
       showGuides
     />

@@ -25,6 +25,8 @@ import { AdCode } from '@/components/adsense/ad-code'
 import { blogInput } from '@/lib/adsense/content'
 import { Footer } from '@/components/layout/footer'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
+import { NewsletterBox } from '@/components/newsletter/newsletter-box'
+import { insertInlineBox } from '@/lib/newsletter/inline-box'
 import { BASE } from '@/lib/seo/config'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { autolinkPodcasts } from '@/lib/podcast-autolink'
@@ -188,6 +190,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   // Pre-process MDX content to auto-link podcast names
   const linkedContent = autolinkPodcasts(post.content, allTitles)
+  // Mid-article newsletter box, about a third of the way down (rendered by NewsletterInline below)
+  const articleContent = insertInlineBox(linkedContent)
+  const NewsletterInline = () => <NewsletterBox source="blog-post-inline" {...post.newsletterPitch} className="my-10" />
 
   // Same branded OG image generateMetadata() builds for openGraph.images —
   // recomputed here since Article/BlogPosting rich results require `image`.
@@ -404,13 +409,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 prose-table:text-sm prose-thead:text-stone prose-tbody:text-stone-muted
                 prose-th:border-white/[0.1] prose-td:border-white/[0.06]">
                 <MDXRemote
-                  source={linkedContent}
+                  source={articleContent}
                   options={{
                     mdxOptions: {
                       remarkPlugins: [remarkGfm],
                     },
                   }}
-                  components={{ ...MDX_COMPONENTS, ...makeAffiliateMdxComponents(inlineAffiliates) }}
+                  components={{ ...MDX_COMPONENTS, ...makeAffiliateMdxComponents(inlineAffiliates), NewsletterInline }}
                 />
               </div>
 
@@ -458,12 +463,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   Newsletter
                 </p>
                 <h2 className="text-lg font-serif font-semibold text-stone mb-1">
-                  Your weekly true crime briefing
+                  {post.newsletterPitch?.headline ?? 'Your weekly true crime briefing'}
                 </h2>
                 <p className="text-sm text-stone-muted mb-4">
-                  {post.newsletterPitch ?? 'New podcast reviews, hidden gems, and community picks. No filler.'}
+                  {post.newsletterPitch?.body ?? 'New podcast reviews, hidden gems, and community picks. No filler.'}
                 </p>
-                <NewsletterForm source="blog-post" />
+                <NewsletterForm source="blog-post" buttonLabel={post.newsletterPitch?.button} />
               </div>
 
               {/* Related posts */}

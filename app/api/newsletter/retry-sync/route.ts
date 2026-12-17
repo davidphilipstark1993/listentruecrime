@@ -14,14 +14,14 @@ export async function POST() {
   const admin = createAdminClient()
   const { data: unsynced } = await admin
     .from('newsletter_subscribers')
-    .select('email, first_name')
+    .select('*')
     .eq('status', 'active')
     .eq('sendgrid_synced', false)
 
   let synced = 0
   for (const sub of unsynced ?? []) {
     try {
-      const jobId = await subscribeSendGrid(sub.email, sub.first_name)
+      const jobId = await subscribeSendGrid(sub.email, sub.first_name, { source: sub.source, utmSource: sub.utm_source })
       await admin
         .from('newsletter_subscribers')
         .update({ sendgrid_synced: true, sendgrid_contact_id: jobId })

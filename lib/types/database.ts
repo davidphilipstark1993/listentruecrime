@@ -115,7 +115,11 @@ export interface NewsletterSubscriber {
   email: string
   first_name: string | null
   source: string | null
+  /** 'top10_requested' when a pending subscriber later used a form promising the Top 10 (see app/api/newsletter). */
   source_detail: string | null
+  utm_source: string | null
+  utm_medium: string | null
+  utm_campaign: string | null
   status: NewsletterSubscriberStatus
   consent: boolean
   subscribed_at: string
