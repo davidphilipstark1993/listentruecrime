@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowRight, Download, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { cn } from '@/lib/utils'
+import { currentUtm } from '@/lib/newsletter/utm'
 
 interface NewsletterLeadMagnetProps {
   source?: string
@@ -29,7 +30,7 @@ export function NewsletterLeadMagnet({
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, source, consent: true }),
+        body: JSON.stringify({ email, source, consent: true, ...currentUtm(window.location.search) }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong')

@@ -3,16 +3,17 @@ import { shopPromoRowHtml } from './shop-promo'
 import { referralPromoRowHtml } from './referral-promo'
 import { sanitizeEnv } from '@/lib/utils'
 
-interface PodcastEntry {
+export interface LeadMagnetPodcast {
   title: string
   slug: string
   short_description: string | null
   quick_verdict: string | null
   binge_factor: number | null
   case_types: string[] | null
+  best_episode_to_start?: string | null
 }
 
-export function buildLeadMagnetHtml(podcasts: PodcastEntry[], referralLink?: string | null): string {
+export function buildLeadMagnetHtml(podcasts: LeadMagnetPodcast[], referralLink?: string | null, unsubscribeUrl?: string | null): string {
   const rows = podcasts
     .map(
       (p, i) => `
@@ -32,6 +33,7 @@ export function buildLeadMagnetHtml(podcasts: PodcastEntry[], referralLink?: str
               </a>
               ${p.case_types?.length ? `<div style="margin-bottom:6px;">${p.case_types.slice(0, 3).map(t => `<span style="display:inline-block;font-size:11px;color:#666;background:#f5f5f5;border-radius:4px;padding:2px 7px;margin-right:4px;">${escHtml(t)}</span>`).join('')}</div>` : ''}
               ${p.short_description ? `<p style="color:#444;font-size:14px;line-height:1.5;margin:0 0 6px;">${escHtml(p.short_description)}</p>` : ''}
+              ${p.best_episode_to_start ? `<p style="color:#444;font-size:13px;line-height:1.5;margin:0 0 6px;"><strong style="color:#333;">Start with:</strong> ${escHtml(p.best_episode_to_start)}</p>` : ''}
               <div style="display:flex;gap:12px;align-items:center;">
                 ${p.quick_verdict === 'Must listen' ? `<span style="color:#be123c;font-size:12px;font-weight:600;">★ Must Listen</span>` : ''}
                 ${p.binge_factor != null ? `<span style="color:#888;font-size:12px;">Binge factor: <strong style="color:#333;">${p.binge_factor}/10</strong></span>` : ''}
@@ -76,7 +78,7 @@ export function buildLeadMagnetHtml(podcasts: PodcastEntry[], referralLink?: str
             Your Top 10 True Crime Podcasts
           </h1>
           <p style="color:rgba(255,255,255,0.85);font-size:14px;margin:0;">
-            Chosen by us • Ranked by our Binge Factor estimate
+            Hand-picked and ranked by our editor
           </p>
         </td>
       </tr>
@@ -123,7 +125,9 @@ ${shopPromoRowHtml()}${referralPromoRowHtml(referralLink)}
           </p>
           <p style="color:#bbb;font-size:11px;margin:0;">
             © ${new Date().getFullYear()} ListenTrueCrime &nbsp;·&nbsp;
-            <a href="${BASE}" style="color:#be123c;text-decoration:none;">Visit site</a>
+            <a href="${BASE}" style="color:#be123c;text-decoration:none;">Visit site</a>${unsubscribeUrl ? `
+            &nbsp;·&nbsp;
+            <a href="${unsubscribeUrl}" style="color:#be123c;text-decoration:none;">Unsubscribe</a>` : ''}
           </p>
         </td>
       </tr>
@@ -135,11 +139,18 @@ ${shopPromoRowHtml()}${referralPromoRowHtml(referralLink)}
 </html>`
 }
 
-export async function sendLeadMagnetEmail(email: string, podcasts: PodcastEntry[], referralLink?: string | null): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY ? sanitizeEnv(process.env.RESEND_API_KEY) : undefined
-  if (!apiKey) return // graceful degradation — no key, no send
+const SUBJECT = 'Your Top 10 True Crime Podcasts 🎧'
 
-  const html = buildLeadMagnetHtml(podcasts, referralLink)
+export async function sendLeadMagnetEmail(
+  email: string,
+  podcasts: LeadMagnetPodcast[],
+  referralLink: string | null | undefined,
+  transport: 'sendgrid' | 'resend',
+): Promise<void> {
+  if (transport === 'sendgrid') return sendViaSendGrid(email, podcasts, referralLink)
+
+  const apiKey = process.env.RESEND_API_KEY ? sanitizeEnv(process.env.RESEND_API_KEY) : undefined
+  if (!apiKey) throw new Error('RESEND_API_KEY is not configured')
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -150,8 +161,8 @@ export async function sendLeadMagnetEmail(email: string, podcasts: PodcastEntry[
     body: JSON.stringify({
       from: 'ListenTrueCrime <hello@listentruecrime.com>',
       to: email,
-      subject: 'Your Top 10 True Crime Podcasts 🎧',
-      html,
+      subject: SUBJECT,
+      html: buildLeadMagnetHtml(podcasts, referralLink),
     }),
   })
 
@@ -159,6 +170,30 @@ export async function sendLeadMagnetEmail(email: string, podcasts: PodcastEntry[
     const body = await res.text()
     throw new Error(`Resend error ${res.status}: ${body}`)
   }
+}
+
+async function sendViaSendGrid(email: string, podcasts: LeadMagnetPodcast[], referralLink?: string | null): Promise<void> {
+  const apiKey = process.env.SENDGRID_API_KEY ? sanitizeEnv(process.env.SENDGRID_API_KEY) : undefined
+  if (!apiKey) throw new Error('SENDGRID_API_KEY is not configured')
+
+  const fromEmail = process.env.SENDGRID_FROM_EMAIL ? sanitizeEnv(process.env.SENDGRID_FROM_EMAIL) : 'info@listentruecrime.com'
+  const fromName = process.env.SENDGRID_FROM_NAME ? sanitizeEnv(process.env.SENDGRID_FROM_NAME) : 'Listen True Crime'
+  const groupId = process.env.SENDGRID_UNSUBSCRIBE_GROUP_ID ? Number(sanitizeEnv(process.env.SENDGRID_UNSUBSCRIBE_GROUP_ID)) : undefined
+  // SendGrid fills this tag in with the recipient's own link, but only for mail sent with a group.
+  const html = buildLeadMagnetHtml(podcasts, referralLink, groupId ? '%asm_group_unsubscribe_raw_url%' : null)
+
+  const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      personalizations: [{ to: [{ email }] }],
+      from: { email: fromEmail, name: fromName },
+      subject: SUBJECT,
+      content: [{ type: 'text/html', value: html }],
+      ...(groupId ? { asm: { group_id: groupId } } : {}),
+    }),
+  })
+  if (!res.ok) throw new Error(`SendGrid mail/send error ${res.status}: ${await res.text()}`)
 }
 
 function escHtml(str: string): string {

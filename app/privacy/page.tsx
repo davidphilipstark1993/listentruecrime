@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
       <PolicySection title="What we collect">
         <List>
-          <li><B>Newsletter.</B> Your email address, your first name if you give it, which form you used, and a record of your consent: the time, the wording shown and a hashed (scrambled) copy of your IP address. You have to confirm by email before we add you. Our email provider may tell us whether a newsletter was opened and which links were followed.</li>
+          <li><B>Newsletter.</B> Your email address, your first name if you give it, which form you used, the campaign tags on the link that brought you here (if there were any), and a record of your consent: the time, the wording shown and a hashed (scrambled) copy of your IP address. You have to confirm by email before we add you. Our email provider may tell us whether a newsletter was opened and which links were followed.</li>
           <li><B>Referrals.</B> Each subscriber has a referral code. If you join with someone&apos;s code, we record the link between the two subscriptions. We don&apos;t tell the referrer who joined.</li>
           <li><B>Accounts.</B> Your email address if you sign in by emailed link, or the name, email address and profile picture Google shares if you choose to sign in with Google.</li>
           <li><B>Ratings, reviews and favourites.</B> These are linked to your account if you are signed in. If you rate without signing in, we receive the rating with a random code kept in your browser and a hashed copy of your IP address, so we can limit repeat and abusive ratings. Your browser also keeps a copy of the rating.</li>

@@ -23,6 +23,22 @@ export interface BlogPodcast {
   url: string
 }
 
+export interface NewsletterPitch {
+  headline?: string
+  body?: string
+  button?: string
+}
+
+/** Frontmatter newsletterPitch: either just the body text, or { headline, body, button }. */
+function parseNewsletterPitch(raw: unknown): NewsletterPitch | undefined {
+  if (typeof raw === 'string') return raw.trim() ? { body: raw } : undefined
+  if (!raw || typeof raw !== 'object') return undefined
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v : undefined)
+  const { headline, body, button } = raw as Record<string, unknown>
+  const pitch = { headline: text(headline), body: text(body), button: text(button) }
+  return pitch.headline || pitch.body || pitch.button ? pitch : undefined
+}
+
 export interface BlogPost {
   slug: string
   title: string
@@ -43,8 +59,8 @@ export interface BlogPost {
   podcastList?: boolean
   /** false hides the cross-promotion ad slot on this article (other pages unaffected). */
   crossPromo?: boolean
-  /** Article-specific line under the newsletter heading; omitted → the default copy. */
-  newsletterPitch?: string
+  /** Article-specific newsletter copy, used by the mid- and end-of-article boxes; omitted → the default copy. */
+  newsletterPitch?: NewsletterPitch
   faqs?: BlogFAQ[]
   books?: BlogBook[]
   podcasts?: BlogPodcast[]
@@ -101,7 +117,7 @@ function readAllPosts(): BlogPost[] {
         relatedPodcasts: data.relatedPodcasts ?? [],
         podcastList: data.podcastList === true,
         crossPromo: data.crossPromo !== false,
-        newsletterPitch: typeof data.newsletterPitch === 'string' ? data.newsletterPitch : undefined,
+        newsletterPitch: parseNewsletterPitch(data.newsletterPitch),
         faqs: data.faqs ?? [],
         books: data.books ?? [],
         podcasts: data.podcasts ?? [],
@@ -143,7 +159,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     relatedPodcasts: data.relatedPodcasts ?? [],
     podcastList: data.podcastList === true,
     crossPromo: data.crossPromo !== false,
-    newsletterPitch: typeof data.newsletterPitch === 'string' ? data.newsletterPitch : undefined,
+    newsletterPitch: parseNewsletterPitch(data.newsletterPitch),
     faqs: data.faqs ?? [],
     books: data.books ?? [],
     podcasts: data.podcasts ?? [],

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Mail, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { cn } from '@/lib/utils'
+import { currentUtm, rememberUtm } from '@/lib/newsletter/utm'
 
 interface NewsletterFormProps {
   source?: string
@@ -38,6 +39,7 @@ export function NewsletterForm({ source = 'unknown', variant = 'default', showFi
 
   // A shared link (/subscribe?ref=CODE) fills the field in for them.
   useEffect(() => {
+    rememberUtm(window.location.search)
     const fromUrl = cleanReferral(new URLSearchParams(window.location.search).get('ref') ?? '')
     if (fromUrl) { setReferral(fromUrl); setRefVisible(true) }
   }, [])
@@ -63,7 +65,7 @@ export function NewsletterForm({ source = 'unknown', variant = 'default', showFi
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, first_name: firstName || undefined, source, consent: true, ref: referral || undefined }),
+        body: JSON.stringify({ email, first_name: firstName || undefined, source, consent: true, ref: referral || undefined, ...currentUtm(window.location.search) }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong')
