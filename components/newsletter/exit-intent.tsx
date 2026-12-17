@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { X, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { consentSettled } from '@/lib/consent/client'
+import { currentUtm, rememberUtm } from '@/lib/newsletter/utm'
 
 const STORAGE_KEY = 'ltc_exit_dismissed'
 const ACTIVATE_DELAY_MS = 25000 // 25 seconds on page before trigger arms
@@ -17,7 +18,11 @@ export function ExitIntent() {
   const armed = useRef(false)
   const emailId = useId()
   // The /subscribe landing page is already one big signup form.
-  const onSubscribePage = usePathname() === '/subscribe'
+  const pathname = usePathname()
+  const onSubscribePage = pathname === '/subscribe'
+
+  // This is mounted on every page, so it notes campaign tags even where the landing page has no form.
+  useEffect(() => { rememberUtm(window.location.search) }, [pathname])
 
   useEffect(() => {
     if (onSubscribePage) return
@@ -74,7 +79,7 @@ export function ExitIntent() {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, source: 'exit_intent', consent: true }),
+        body: JSON.stringify({ email, source: 'exit_intent', consent: true, ...currentUtm(window.location.search) }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong')

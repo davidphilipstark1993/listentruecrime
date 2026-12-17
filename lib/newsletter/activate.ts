@@ -1,29 +1,38 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { sendLeadMagnetEmail } from '@/lib/email/lead-magnet'
+import { BEST_PICKS, orderPicks } from '@/lib/best-page-picks'
+import { sendLeadMagnetEmail, type LeadMagnetPodcast } from '@/lib/email/lead-magnet'
 import { sendSendGridWelcomeEmail } from '@/lib/email/sendgrid'
 import { subscribeSendGrid } from '@/lib/email/sendgrid-contacts'
+import { wantsTop10 } from '@/lib/newsletter/lead-magnet-source'
 import { referralLink } from '@/lib/referrals/code'
 
 /**
  * Runs once a subscriber has confirmed their address: syncs them to the
  * configured provider and sends the welcome / lead-magnet email. Nothing here
  * may throw, because the subscriber's confirmed state is already saved.
+ *
+ * Which email they get:
+ *   NEWSLETTER_PROVIDER=sendgrid  the Top 10 if a form promised it, else the welcome
+ *   otherwise, with Resend        the Top 10, always
+ *   otherwise, SendGrid key only  the Top 10 if a form promised it, else nothing
  */
 export async function activateSubscriber(supabase: SupabaseClient, email: string, firstName?: string | null): Promise<void> {
   const provider = process.env.NEWSLETTER_PROVIDER ?? 'supabase'
 
-  // Every subscriber has a referral code; the welcome email tells them their share link.
-  let shareLink: string | null = null
+  // '*' so that this still works if a newer column (utm_source) hasn't been added yet.
+  let sub: Record<string, any> | null = null
   try {
-    const { data } = await supabase.from('newsletter_subscribers').select('referral_code').eq('email', email).maybeSingle()
-    if (data?.referral_code) shareLink = referralLink(data.referral_code)
+    const { data } = await supabase.from('newsletter_subscribers').select('*').eq('email', email).maybeSingle()
+    sub = data
   } catch (err) {
-    console.error('Referral code lookup error:', err)
+    console.error('Subscriber lookup error:', err)
   }
+  // Every subscriber has a referral code; the welcome email tells them their share link.
+  const shareLink = sub?.referral_code ? referralLink(sub.referral_code) : null
 
   try {
     if (provider === 'sendgrid') {
-      const jobId = await subscribeSendGrid(email, firstName)
+      const jobId = await subscribeSendGrid(email, firstName, { source: sub?.source, utmSource: sub?.utm_source })
       await supabase.from('newsletter_subscribers').update({ sendgrid_synced: true, sendgrid_contact_id: jobId }).eq('email', email)
     } else if (provider === 'beehiiv') {
       await subscribeBeehiiv(email)
@@ -37,29 +46,50 @@ export async function activateSubscriber(supabase: SupabaseClient, email: string
     console.error(`Newsletter provider (${provider}) sync error:`, err)
   }
 
-  if (provider === 'sendgrid' && process.env.SENDGRID_API_KEY) {
-    // Awaited: on serverless the function is frozen once the response is sent.
+  // Sends below are awaited: on serverless the function is frozen once the response is sent.
+  const promised = wantsTop10(sub)
+  const sendgridIsProvider = provider === 'sendgrid' && Boolean(process.env.SENDGRID_API_KEY)
+  const transport = sendgridIsProvider ? 'sendgrid' : process.env.RESEND_API_KEY ? 'resend' : process.env.SENDGRID_API_KEY ? 'sendgrid' : null
+
+  if (transport && (promised || transport === 'resend')) {
+    try {
+      const podcasts = await getTop10(supabase)
+      if (podcasts.length) {
+        await sendLeadMagnetEmail(email, podcasts, shareLink, transport)
+        if (sendgridIsProvider) await markWelcomed(supabase, email)
+        return // this is their first email; they don't get a welcome as well
+      }
+    } catch (err) {
+      console.error('Lead magnet email error:', err)
+    }
+  }
+
+  if (sendgridIsProvider) {
     try {
       await sendSendGridWelcomeEmail(email, firstName, shareLink)
-      await supabase.from('newsletter_subscribers').update({ welcome_sent: true }).eq('email', email)
+      await markWelcomed(supabase, email)
     } catch (err) {
       console.error('SendGrid welcome email error:', err)
     }
-  } else if (process.env.RESEND_API_KEY) {
-    const { data: podcasts } = await supabase
-      .from('podcasts')
-      .select('title, slug, short_description, quick_verdict, binge_factor, case_types')
-      .eq('is_published', true)
-      .order('binge_factor', { ascending: false })
-      .limit(10)
-    if (podcasts?.length) {
-      try {
-        await sendLeadMagnetEmail(email, podcasts, shareLink)
-      } catch (err) {
-        console.error('Lead magnet email error:', err)
-      }
-    }
   }
+}
+
+async function markWelcomed(supabase: SupabaseClient, email: string) {
+  await supabase.from('newsletter_subscribers').update({ welcome_sent: true }).eq('email', email)
+}
+
+/**
+ * The first ten of the hand-ranked list on /best-true-crime-podcasts. Not "top
+ * ten by binge_factor": unrated shows sort first there, and dozens tie on 9.
+ */
+async function getTop10(supabase: SupabaseClient): Promise<LeadMagnetPodcast[]> {
+  const { data, error } = await supabase
+    .from('podcasts')
+    .select('title, slug, short_description, quick_verdict, binge_factor, case_types, best_episode_to_start')
+    .in('slug', BEST_PICKS)
+    .eq('is_published', true)
+  if (error) throw new Error(`Top 10 lookup failed: ${error.message}`)
+  return orderPicks((data ?? []) as LeadMagnetPodcast[]).slice(0, 10)
 }
 
 async function subscribeBeehiiv(email: string) {

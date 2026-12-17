@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -79,6 +80,8 @@ interface BookshopPageProps {
   showCategories?: boolean
   showGuides?: boolean
   productsHeading?: string
+  /** Shown after the shelves, before the category and guide links. */
+  newsletter?: ReactNode
 }
 
 export async function BookshopPage({
@@ -95,6 +98,7 @@ export async function BookshopPage({
   showCategories,
   showGuides,
   productsHeading = 'On the shelf',
+  newsletter,
 }: BookshopPageProps) {
   // A failed refresh keeps the last good shelf. Not during a build, where
   // there is no earlier page to keep and throwing would fail the deploy.
@@ -177,6 +181,8 @@ export async function BookshopPage({
                 We&apos;re still stocking this shelf — check back soon, or start with one of the buying guides below.
               </p>
             )}
+
+            {newsletter}
 
             {showCategories && (
               <section className="mt-12">

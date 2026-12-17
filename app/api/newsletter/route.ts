@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { issueConfirmation } from '@/lib/newsletter/confirmation'
 import { registerReferral } from '@/lib/referrals/service'
+import { TOP10_REQUESTED, promisesTop10 } from '@/lib/newsletter/lead-magnet-source'
+import { cleanUtm } from '@/lib/newsletter/utm'
 import {
   CONSENT_TEXT,
   MAX_SIGNUPS_PER_IP_PER_HOUR,
@@ -9,6 +11,9 @@ import {
   clientIp,
   hashIp,
 } from '@/lib/newsletter/optin'
+
+// "No such column", from PostgREST's schema cache and from Postgres itself.
+const UNKNOWN_COLUMN = new Set(['PGRST204', '42703'])
 
 // Double opt-in: this endpoint only records a *pending* subscriber and emails a
 // confirmation link. The subscriber becomes 'active' (and is synced to the
@@ -24,7 +29,8 @@ import {
 // probe the list, and an existing unsubscribed/bounced/suppressed row is never
 // reactivated by someone typing the address into a form.
 export async function POST(req: Request) {
-  const { email: rawEmail, first_name, source, consent, ref } = await req.json()
+  const body = await req.json()
+  const { email: rawEmail, first_name, source, consent, ref } = body
   const email = typeof rawEmail === 'string' ? rawEmail.toLowerCase().trim() : ''
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -39,11 +45,16 @@ export async function POST(req: Request) {
 
   const { data: existing } = await supabase
     .from('newsletter_subscribers')
-    .select('id, status, confirm_sent_at')
+    .select('id, status, confirm_sent_at, source, source_detail')
     .eq('email', email)
     .maybeSingle()
 
   if (existing) {
+    // Still unconfirmed, and this time they used a form that promises the Top 10: note it, so the
+    // list is sent once they confirm. `source` keeps saying where they first signed up.
+    if (existing.status === 'pending' && promisesTop10(source) && !promisesTop10(existing.source) && existing.source_detail !== TOP10_REQUESTED) {
+      await supabase.from('newsletter_subscribers').update({ source_detail: TOP10_REQUESTED }).eq('id', existing.id).eq('status', 'pending')
+    }
     // A pending subscriber who didn't get / lost the email can ask again, with a cooldown.
     if (existing.status === 'pending' && canResendConfirmation(existing.confirm_sent_at)) {
       await issueConfirmation(supabase, email, first_name)
@@ -60,7 +71,7 @@ export async function POST(req: Request) {
     .gte('consent_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())
   if ((recent ?? 0) >= MAX_SIGNUPS_PER_IP_PER_HOUR) return ok
 
-  const { data: inserted, error: insertError } = await supabase.from('newsletter_subscribers').insert({
+  const row = {
     email,
     first_name: first_name || null,
     source: source ?? 'unknown',
@@ -70,7 +81,15 @@ export async function POST(req: Request) {
     consent_at: new Date().toISOString(),
     consent_text: CONSENT_TEXT,
     consent_ip_hash: ipHash,
-  }).select('id').single()
+  }
+  const insert = (values: object) => supabase.from('newsletter_subscribers').insert(values).select('id').single()
+  const utm = cleanUtm(body)
+  let { data: inserted, error: insertError } = await insert({ ...row, ...utm })
+  // Campaign tags are a nice-to-have: if migration 049 hasn't been applied, sign them up without.
+  if (insertError && UNKNOWN_COLUMN.has(insertError.code) && Object.keys(utm).length) {
+    console.error('Newsletter UTM columns missing (apply migration 049):', insertError.message)
+    ;({ data: inserted, error: insertError } = await insert(row))
+  }
   if (insertError) {
     // 23505 = lost a race with a concurrent identical signup; nothing more to do.
     if (insertError.code !== '23505') {

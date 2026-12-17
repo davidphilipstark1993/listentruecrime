@@ -89,6 +89,9 @@ Open it from `/admin/discoveries`, optionally add a reason, and click **Reject**
 - On `/admin/newsletter`, you'll see a **Retry SendGrid sync** button whenever there are pending subscribers — click it to retry all of them at once.
 - When someone unsubscribes or bounces in SendGrid, a webhook (`/api/webhooks/sendgrid`) updates their status here automatically, so future sends skip them.
 
+- The first email after confirming is the **Top 10** for anyone who used a form that promises it (the exit-intent popup and the "10 Best" banners; see `lib/newsletter/lead-magnet-source.ts`), on SendGrid and Resend alike. On SendGrid everyone else gets the welcome email; on Resend everyone gets the Top 10. The list is the first ten of `BEST_PICKS` in `lib/best-page-picks.ts`.
+- `source` says which form they used. `utm_source`, `utm_medium` and `utm_campaign` are stored when their visit started on a tagged link (migration `049_newsletter_utm.sql`). `source` and `utm_source` go to SendGrid as the custom fields `ltc_source` and `ltc_utm_source`, which are created on first use.
+
 ## Running discovery manually
 
 Instead of waiting for Monday, go to the **Actions** tab on GitHub, select "Weekly Podcast Discovery," and click **Run workflow**. It runs the exact same process on demand.
