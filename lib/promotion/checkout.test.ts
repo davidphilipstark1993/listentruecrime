@@ -125,6 +125,12 @@ describe('buildCheckoutSessionParams', () => {
     expect(p.customer_email).toBe('sam@example.com')
     expect(p.allow_promotion_codes).toBe(false)
   })
+
+  it('turns Stripe Managed Payments off for every package', () => {
+    for (const p of promotionPackages) {
+      expect(build(p.id).managed_payments).toEqual({ enabled: false })
+    }
+  })
 })
 
 describe('isPromotionSession', () => {
