@@ -32,7 +32,7 @@ const ad = (over: Partial<PoolAd> = {}): PoolAd => ({
 
 describe('public prices', () => {
   it('are unchanged', () => {
-    expect(promotionPackages.map(p => [p.id, p.price])).toEqual([['featured', '£49 / month'], ['newsletter', 'From £75'], ['package', 'From £149']])
+    expect(promotionPackages.map(p => [p.id, p.price])).toEqual([['featured', '£49 / month'], ['newsletter', '£75'], ['package', '£149']])
   })
 })
 

@@ -38,6 +38,9 @@ import { rankSimilar } from '@/lib/seo/similar'
 import { podcastRatingSchema } from '@/lib/seo/podcast-rating-schema'
 import { getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 import { FurtherReading } from '@/components/affiliates/further-reading'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { TrackedLink } from '@/components/promotion/analytics'
+import { PROMOTE_PATH } from '@/lib/promotion/packages'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { ratingStatsOf } from '@/lib/rating-stats'
 import { getProfileExtras } from '@/lib/seo/podcast-profile-extras'
@@ -667,8 +670,25 @@ export default async function PodcastPage({ params }: Props) {
               {/* Editorially chosen affiliate products — only when added in /admin/affiliates */}
               <FurtherReading products={affiliateProducts.products} note={affiliateProducts.note} placement="podcast-sidebar" variant="sidebar" headingAs="h3" />
 
+              {/* Audible free trial (hidden unless NEXT_PUBLIC_AUDIBLE_*_URL is set) */}
+              <AudibleBanner placement="podcast-sidebar" />
+
               {/* This podcast's own promotion campaign, if one is running */}
               <AdSlot placement="promoted_profile" podcastId={podcast.id} />
+
+              {/* For the people who make the show */}
+              <div className="card p-5">
+                <p className="text-2xs text-stone-subtle font-semibold uppercase tracking-widest mb-2">For creators</p>
+                <TrackedLink
+                  href={`${PROMOTE_PATH}?${new URLSearchParams({ podcast: podcast.slug, utm_source: 'listentruecrime', utm_medium: 'podcast_profile', utm_campaign: 'creator_cta' }).toString()}`}
+                  event="promote_cta_click"
+                  params={{ location: 'podcast_profile', podcast: podcast.slug }}
+                  className="group block text-sm text-stone-muted hover:text-stone leading-relaxed transition-colors"
+                >
+                  Produce or host {podcast.title}? Feature your show across Listen True Crime and our Sunday newsletter{' '}
+                  <span aria-hidden="true" className="text-crimson group-hover:translate-x-0.5 inline-block transition-transform">→</span>
+                </TrackedLink>
+              </div>
 
               {/* Cross-promotion (managed in /admin/ads) */}
               <AdSlot placement="podcast_review" />

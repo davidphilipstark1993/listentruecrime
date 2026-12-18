@@ -59,6 +59,8 @@ export async function refreshWeeks(db: SupabaseClient, now: Date, count: number)
   const [from, to] = [weeks[0].start, weeks[weeks.length - 1].end]
   const sources = await loadSources(db)
   const daily = await readAll<DailyRecord>(() => db.from('growth_daily').select('source, metric, date, dimension, value')
+    // site_views (one row per page per day) is read on its own by lib/growth/site-views.ts
+    .neq('source', 'site_views')
     .gte('date', from).lte('date', to).order('source').order('metric').order('date').order('dimension'))
   const top = await readAll<TopRow>(() => db.from('growth_breakdowns').select('window_key, dimension, key, clicks, impressions, position')
     .eq('source', 'gsc').in('window_key', weeks.map(w => w.key)).order('window_key').order('dimension').order('key'))

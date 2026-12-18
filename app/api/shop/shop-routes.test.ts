@@ -88,6 +88,14 @@ describe('Stripe webhook', () => {
     expect(handlers.handleCheckoutPaid).toHaveBeenCalledTimes(2)
   })
 
+  it('leaves promotion bookings to their own webhook', async () => {
+    const payload = { ...event('evt_promo'), data: { object: { id: 'cs_test_p', object: 'checkout.session', metadata: { kind: 'promotion', campaign_id: 'camp_1' } } } }
+    const res = await stripeWebhook(stripeReq(payload))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ ignored: 'promotion' })
+    expect(handlers.handleCheckoutPaid).not.toHaveBeenCalled()
+  })
+
   it('acknowledges unrelated event types without acting', async () => {
     expect((await stripeWebhook(stripeReq(event('evt_x', 'customer.created')))).status).toBe(200)
     expect(handlers.handleCheckoutPaid).not.toHaveBeenCalled()

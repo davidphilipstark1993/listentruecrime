@@ -37,6 +37,9 @@ import { FurtherReading } from '@/components/affiliates/further-reading'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { AffiliateLink } from '@/components/affiliates/affiliate-link'
 import { AffiliateDisclosure } from '@/components/affiliates/affiliate-disclosure'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
+
+const AUDIBLE_INLINE_TAG = '<AudibleInline />'
 
 function slugifyText(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -191,8 +194,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // Pre-process MDX content to auto-link podcast names
   const linkedContent = autolinkPodcasts(post.content, allTitles)
   // Mid-article newsletter box, about a third of the way down (rendered by NewsletterInline below)
-  const articleContent = insertInlineBox(linkedContent)
+  const withNewsletter = insertInlineBox(linkedContent)
   const NewsletterInline = () => <NewsletterBox source="blog-post-inline" {...post.newsletterPitch} className="my-10" />
+  // Audible free-trial card a little past halfway (hidden when its env links are unset).
+  // Posts too short to place it fall back to a card straight after the article.
+  const articleContent = insertInlineBox(withNewsletter, { target: 0.6, tag: AUDIBLE_INLINE_TAG })
+  const audiblePlacedInline = articleContent !== withNewsletter
+  const AudibleInline = () => <AudibleBanner placement="blog-mid-article" className="my-10" />
 
   // Same branded OG image generateMetadata() builds for openGraph.images —
   // recomputed here since Article/BlogPosting rich results require `image`.
@@ -415,9 +423,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       remarkPlugins: [remarkGfm],
                     },
                   }}
-                  components={{ ...MDX_COMPONENTS, ...makeAffiliateMdxComponents(inlineAffiliates), NewsletterInline }}
+                  components={{ ...MDX_COMPONENTS, ...makeAffiliateMdxComponents(inlineAffiliates), NewsletterInline, AudibleInline }}
                 />
               </div>
+              {!audiblePlacedInline && <AudibleBanner placement="blog-after-article" className="my-10" />}
 
               <FurtherReading
                 products={sectionAffiliates}

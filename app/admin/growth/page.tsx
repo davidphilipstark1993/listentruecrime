@@ -6,6 +6,7 @@ import { SOURCE_LABELS } from '@/lib/growth/labels'
 import { FLOWS } from '@/lib/growth/metrics'
 import { gaugeLine, isStale, loadReport, metricLine, windowsFor, type Comparison, type Format, type GrowthReport, type MetricLine, type TopItem } from '@/lib/growth/report'
 import type { SourceRow } from '@/lib/growth/types'
+import { loadSiteViews, type SiteViewsSummary } from '@/lib/growth/site-views'
 
 export const metadata = { title: 'Growth', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
@@ -138,7 +139,44 @@ const regions = new Intl.DisplayNames(['en-GB'], { type: 'region' })
 const A3: Record<string, string> = { gbr: 'GB', usa: 'US', irl: 'IE', aus: 'AU', nzl: 'NZ', can: 'CA', zaf: 'ZA', ind: 'IN', deu: 'DE', fra: 'FR', nld: 'NL', esp: 'ES', ita: 'IT', swe: 'SE', nor: 'NO', dnk: 'DK', bel: 'BE', phl: 'PH', pol: 'PL', prt: 'PT' }
 const country = (c: string) => (A3[c] ? regions.of(A3[c]) ?? c : c.toUpperCase())
 
-async function getReport(): Promise<{ report: GrowthReport | null; error: string | null }> {
+function SiteViews({ v, days }: { v: SiteViewsSummary | null; days: 7 | 28 }) {
+  if (!v) return <Empty>Page counts could not be loaded. Check that migration 051 has been applied.</Empty>
+  if (!v.since) return <Empty>No page views counted yet. Counting starts once this release and migration 051 are live.</Empty>
+  const t = v.totals
+  const partial = (windowDays: number) => v.since! > addDaysIso(v.today, -windowDays) ? ' (partial: counting began ' + day(v.since!) + ')' : ''
+  const pct = (c: number, p: number) => (p ? `${c >= p ? '+' : '−'}${Math.abs(((c - p) / p) * 100).toFixed(0)}%` : '—')
+  const last14 = v.days.slice(-14)
+  const max = Math.max(1, ...last14.map(d => d.value))
+  return (
+    <>
+      <Table head={['Measure', 'Page views', 'Previous', 'Change']}>
+        <tr><td className={`${td} text-stone`}>Today so far</td><td className={`${td} text-right text-stone font-medium`}>{num.format(t.today)}</td><td className={`${td} text-right text-stone-muted`}>—</td><td className={`${td} text-right text-stone-muted`}>—</td></tr>
+        <tr><td className={`${td} text-stone`}>Yesterday</td><td className={`${td} text-right text-stone font-medium`}>{num.format(t.yesterday)}</td><td className={`${td} text-right text-stone-muted`}>—</td><td className={`${td} text-right text-stone-muted`}>—</td></tr>
+        <tr><td className={`${td} text-stone`}>Last 7 days{partial(7)}</td><td className={`${td} text-right text-stone font-medium`}>{num.format(t.d7)}</td><td className={`${td} text-right text-stone-muted`}>{num.format(t.prev7)}</td><td className={`${td} text-right text-stone-muted`}>{pct(t.d7, t.prev7)}</td></tr>
+        <tr><td className={`${td} text-stone`}>Last 28 days{partial(28)}</td><td className={`${td} text-right text-stone font-medium`}>{num.format(t.d28)}</td><td className={`${td} text-right text-stone-muted`}>{num.format(t.prev28)}</td><td className={`${td} text-right text-stone-muted`}>{pct(t.d28, t.prev28)}</td></tr>
+      </Table>
+      {last14.length > 0 && (
+        <Table head={['Day', 'Page views', '']}>
+          {last14.slice().reverse().map(d => (
+            <tr key={d.date}>
+              <td className={`${td} text-stone`}>{day(d.date)}{d.date === v.today ? ' (so far)' : ''}</td>
+              <td className={`${td} text-right text-stone`}>{num.format(d.value)}</td>
+              <td className={`${td} w-1/2`}><div className="h-2 rounded bg-crimson/60" style={{ width: `${(d.value / max) * 100}%` }} /></td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      {v.top.length > 0 && <Counts title={`Top pages, last ${days} days`} unit="Views" items={v.top.map(p => ({ key: p.key, current: p.value, previous: null }))} />}
+      <p className="text-xs text-stone-subtle mb-4">
+        Counted on our own server for every visitor, with no cookies and nothing stored about the visitor, so unlike Google Analytics it includes people who refuse consent. Known crawlers are left out; full days only for 7 and 28 days.
+      </p>
+    </>
+  )
+}
+
+const addDaysIso = (d: string, n: number) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
+
+async function getReport(days: 7 | 28): Promise<{ report: GrowthReport | null; siteViews: SiteViewsSummary | null; error: string | null }> {
   // The visitor's own session, not the service role: middleware gates /admin,
   // and row-level security independently limits these tables to admins.
   const db = await createClient()
@@ -146,17 +184,21 @@ async function getReport(): Promise<{ report: GrowthReport | null; error: string
   if (!user) redirect('/auth/login?redirect=/admin/growth')
   const { data: profile } = await db.from('profiles').select('is_admin').eq('id', user.id).single()
   if (!profile?.is_admin) redirect('/')
+  const siteViews = await loadSiteViews(db, new Date(), days).catch(err => {
+    console.error('Site views failed to load:', err instanceof Error ? err.message : err)
+    return null
+  })
   try {
-    return { report: await loadReport(db, new Date()), error: null }
+    return { report: await loadReport(db, new Date()), siteViews, error: null }
   } catch (err) {
     console.error('Growth report failed to load:', err instanceof Error ? err.message : err)
-    return { report: null, error: err instanceof Error ? err.message : 'Unknown error' }
+    return { report: null, siteViews, error: err instanceof Error ? err.message : 'Unknown error' }
   }
 }
 
 export default async function GrowthPage({ searchParams }: { searchParams: { days?: string } }) {
-  const { report, error } = await getReport()
   const days: 7 | 28 = searchParams.days === '7' ? 7 : 28
+  const { report, siteViews, error } = await getReport(days)
   const now = new Date()
 
   if (!report) {
@@ -197,6 +239,10 @@ export default async function GrowthPage({ searchParams }: { searchParams: { day
           ))}
         </div>
       </div>
+
+      <Section title="Site views (first-party)">
+        <SiteViews v={siteViews} days={days} />
+      </Section>
 
       <Section title="Google search">
         <SourceLine s={s.gsc} name="gsc" now={now} />

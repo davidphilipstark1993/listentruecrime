@@ -72,6 +72,9 @@ export const CHECKOUT_EXPIRY_MINUTES = 60
 // Fulfilment retry policy
 export const MAX_FULFILMENT_ATTEMPTS = 5
 export const RETRY_BACKOFF_MINUTES = [2, 10, 30, 120, 360]
+// Sending an already-created Printify order to production: same backoff, and
+// after this many failures the order goes to a human instead of retrying.
+export const MAX_PRODUCTION_SEND_ATTEMPTS = 5
 // A "submitting" claim older than this means a worker died mid-request; we
 // cannot know whether Printify received it, so a human checks (no blind retry).
 export const SUBMITTING_STALE_MINUTES = 10

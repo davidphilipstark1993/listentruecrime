@@ -22,6 +22,7 @@ import { COUNTRIES, CATEGORIES, CATEGORY_TO_CASE_TYPES } from '@/lib/types/datab
 import type { Podcast, RatingStats } from '@/lib/types/database'
 import { ratingStatsOf } from '@/lib/rating-stats'
 import { RelatedBooks } from '@/components/affiliates/related-books'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -377,6 +378,9 @@ export default async function PodcastsLikePage({ params }: Props) {
               </div>
             )}
           </div>
+
+          {/* Audible free trial (hidden unless NEXT_PUBLIC_AUDIBLE_*_URL is set) */}
+          <AudibleBanner placement="podcasts-like-mid" className="mt-8 max-w-xl" />
         </section>
 
         {/* ── Recommendations ── */}

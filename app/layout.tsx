@@ -5,6 +5,7 @@ import { ExitIntent } from '@/components/newsletter/exit-intent'
 import { ConsentDefaults } from '@/components/consent/consent-defaults'
 import { ConsentManager } from '@/components/consent/consent-manager'
 import { AdPageGuard } from '@/components/adsense/ad-page-guard'
+import { PageviewBeacon } from '@/components/analytics/pageview-beacon'
 import { ADSENSE_CLIENT, googleCmpEnabled } from '@/lib/adsense/config'
 import '@/app/globals.css'
 
@@ -114,6 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <ExitIntent />
         <AdPageGuard />
+        <PageviewBeacon />
         <ConsentManager gaId="G-9EHFH28GZF" googleCmp={googleCmpEnabled()} />
         <Toaster
           position="bottom-right"
