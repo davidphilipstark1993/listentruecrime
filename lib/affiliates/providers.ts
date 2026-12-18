@@ -202,3 +202,40 @@ export function requiredStatementsFor(providerIds: string[]): string[] {
     .filter((s): s is string => Boolean(s))
   return Array.from(new Set(statements))
 }
+
+// ─── Derived US links ────────────────────────────────────────────────────────
+// LTC's product URLs are amazon.co.uk links. When an Amazon.com Associates
+// tag is configured (NEXT_PUBLIC_AMAZON_US_TAG), a US link can be derived
+// for print books: an ISBN-10 is the same product on every Amazon
+// marketplace. Kindle, Audible and other Amazon-assigned ASINs (B0…) are
+// usually marketplace-specific, so deriving those would send US readers to
+// a dead page — they keep their UK link until a real US link is stored in
+// affiliate_product_links.
+
+const UK_DP_PATH = /^\/(?:[^/]+\/)?(?:dp|gp\/product)\/([A-Za-z0-9]{10})(?:[/?]|$)/
+const ISBN10 = /^\d{9}[\dX]$/
+
+/** The Amazon.com equivalent of an amazon.co.uk ISBN-10 link, or null when none can be derived safely. */
+export function deriveUsAmazonUrl(ukUrl: string, usTag: string | null | undefined): string | null {
+  const tag = usTag?.trim()
+  if (!tag || !/^[A-Za-z0-9-]+$/.test(tag)) return null
+  let url: URL
+  try {
+    url = new URL(ukUrl)
+  } catch {
+    return null
+  }
+  const host = url.hostname.toLowerCase()
+  if (url.protocol !== 'https:' || (host !== 'amazon.co.uk' && host !== 'www.amazon.co.uk')) return null
+  const asin = url.pathname.match(UK_DP_PATH)?.[1]?.toUpperCase()
+  if (!asin || !ISBN10.test(asin)) return null
+  return `https://www.amazon.com/dp/${asin}?tag=${encodeURIComponent(tag)}`
+}
+
+// IANA zones used in the United States. Used only on statically cached
+// pages, where the visitor's country isn't known on the server.
+const US_TIME_ZONE = /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Boise|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/
+
+export function isUsTimeZone(timeZone: string | null | undefined): boolean {
+  return Boolean(timeZone && US_TIME_ZONE.test(timeZone))
+}

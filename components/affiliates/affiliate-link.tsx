@@ -1,9 +1,9 @@
 'use client'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { trackEvent } from '@/lib/consent/client'
 import { cn } from '@/lib/utils'
-import { getAffiliateProvider } from '@/lib/affiliates/providers'
+import { deriveUsAmazonUrl, getAffiliateProvider, isUsTimeZone } from '@/lib/affiliates/providers'
 
 // Outbound affiliate link. The href is the affiliate URL exactly as
 // supplied — a plain <a>, no redirect or cloaking, so the destination is
@@ -12,6 +12,26 @@ import { getAffiliateProvider } from '@/lib/affiliates/providers'
 // On click it records the event in Google Analytics (the site's existing
 // analytics) and posts a small beacon to /api/affiliate-clicks. Neither
 // carries personal data, and neither can delay or block navigation.
+//
+// Statically cached pages (articles) are rendered once for everyone with
+// the UK link, so the server can't know the visitor's country. After
+// hydration, a UK Amazon book link is swapped for its Amazon.com
+// equivalent when the browser's time zone is a US one and an Amazon.com
+// tag is configured (NEXT_PUBLIC_AMAZON_US_TAG). Only print-book ISBNs
+// are swapped (see deriveUsAmazonUrl); everything else keeps the UK link.
+
+/** The Amazon.com link to serve this browser instead of `href`, if any. Never throws. */
+function usLinkForBrowser(provider: string, href: string, marketplace: string): string | null {
+  if (provider !== 'amazon' || marketplace !== 'uk') return null
+  const tag = process.env.NEXT_PUBLIC_AMAZON_US_TAG
+  if (!tag) return null
+  try {
+    if (!isUsTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone)) return null
+  } catch {
+    return null
+  }
+  return deriveUsAmazonUrl(href, tag.trim().replace(/^"+|"+$/g, ''))
+}
 
 interface AffiliateLinkProps {
   provider: string
@@ -64,17 +84,23 @@ function trackAffiliateClick(params: { provider: string; product?: string; place
 
 export function AffiliateLink({ provider, href, label, product, placement, marketplace = 'uk', variant = 'button', className, children }: AffiliateLinkProps) {
   const text = children ?? label ?? getAffiliateProvider(provider)?.defaultLinkText ?? 'View retailer'
+  // Server render and first client render use the given link, so hydration matches.
+  const [link, setLink] = useState({ href, marketplace })
+  useEffect(() => {
+    const us = usLinkForBrowser(provider, href, marketplace)
+    setLink(us ? { href: us, marketplace: 'us' } : { href, marketplace })
+  }, [provider, href, marketplace])
 
   return (
     <a
-      href={href}
+      href={link.href}
       target="_blank"
       // sponsored: tells search engines this is a paid link. noopener
       // without noreferrer, so the retailer still sees the referring page.
       rel="sponsored nofollow noopener"
       data-affiliate-provider={provider}
-      data-affiliate-marketplace={marketplace}
-      onClick={() => trackAffiliateClick({ provider, product, placement, marketplace })}
+      data-affiliate-marketplace={link.marketplace}
+      onClick={() => trackAffiliateClick({ provider, product, placement, marketplace: link.marketplace })}
       className={cn(
         variant === 'button'
           ? 'btn-outline !px-4 !py-2'

@@ -23,6 +23,7 @@ import type { Podcast, RatingStats } from '@/lib/types/database'
 import { ratingStatsOf } from '@/lib/rating-stats'
 import { RelatedBooks } from '@/components/affiliates/related-books'
 import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -561,6 +562,8 @@ export default async function PodcastsLikePage({ params }: Props) {
             </div>
           </section>
         )}
+
+        <ContextualShopStrip source="podcasts-like" frameClassName="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" />
 
         {/* ── Keep exploring ── */}
         <section aria-labelledby="keep-exploring" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

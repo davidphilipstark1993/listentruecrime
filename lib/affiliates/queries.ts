@@ -1,6 +1,13 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { AffiliateProduct } from '@/lib/types/database'
-import { AUDIOBOOK_SLUG_SUFFIX, type AffiliateMarketplace, type AffiliatePageType } from '@/lib/affiliates/providers'
+import { sanitizeEnv } from '@/lib/utils'
+import {
+  AUDIOBOOK_SLUG_SUFFIX,
+  deriveUsAmazonUrl,
+  marketplaceFromCountry,
+  type AffiliateMarketplace,
+  type AffiliatePageType,
+} from '@/lib/affiliates/providers'
 
 // Public-page reads. A product is only ever returned when it is active AND
 // has an affiliate URL — so products added in admin without a real link
@@ -23,7 +30,7 @@ function affiliateClient() {
 
 const PUBLIC_COLUMNS = 'id, slug, provider, title, creator, description, affiliate_url, link_text, image_url, category, disclosure_required'
 
-type PublicRow = Pick<
+export type PublicRow = Pick<
   AffiliateProduct,
   'id' | 'slug' | 'provider' | 'title' | 'creator' | 'description' | 'affiliate_url' | 'link_text' | 'image_url' | 'category' | 'disclosure_required'
 >
@@ -47,18 +54,39 @@ function isRenderable<T extends Pick<AffiliateProduct, 'affiliate_url'>>(p: T): 
 }
 
 /**
- * Swaps in the visitor's marketplace link where one exists (migration
- * 039). The UK affiliate_url stays the default: with no link for the
- * requested marketplace, the product keeps its UK URL and marketplace
- * 'uk'. Fails soft — if the links table isn't there yet (migration
- * not applied), everything renders exactly as before.
+ * Visitor country (ISO alpha-2, e.g. the x-vercel-ip-country header) to
+ * the marketplace whose links they should get. US, CA, AU and IE have
+ * their own; NZ is served AU (no NZ programme); everything else, and an
+ * unknown country, gets the UK default.
  */
-async function resolveMarketplaceLinks(
+export function resolveVisitorMarketplace(countryCode?: string | null): AffiliateMarketplace {
+  return marketplaceFromCountry(countryCode)
+}
+
+/** The configured Amazon.com Associates tag, or null when none is set. */
+export function amazonUsTag(): string | null {
+  const raw = process.env.NEXT_PUBLIC_AMAZON_US_TAG
+  const tag = raw ? sanitizeEnv(raw) : ''
+  return tag || null
+}
+
+/**
+ * Swaps in the visitor's marketplace link where one exists (migration
+ * 039). Stored affiliate_product_links rows always win. For the US with
+ * no stored row, a link is derived from the UK URL when
+ * NEXT_PUBLIC_AMAZON_US_TAG is set and the product is a print book
+ * (ISBN-10 — see deriveUsAmazonUrl). Otherwise the product keeps its UK
+ * URL and marketplace 'uk'. Fails soft — if the links table isn't there
+ * yet (migration not applied), stored links are skipped.
+ */
+export async function resolveMarketplaceLinks(
   products: PublicRow[],
   marketplace: AffiliateMarketplace,
 ): Promise<PublicAffiliateProduct[]> {
   const base = products.filter(isRenderable).map(p => ({ ...p, marketplace: 'uk' as AffiliateMarketplace }))
   if (marketplace === 'uk' || base.length === 0) return base
+
+  let stored = new Map<string, string>()
   try {
     const supabase = affiliateClient()
     const { data, error } = await supabase
@@ -66,15 +94,23 @@ async function resolveMarketplaceLinks(
       .select('product_id, affiliate_url')
       .in('product_id', base.map(p => p.id))
       .eq('marketplace', marketplace)
-    if (error || !data) return base
-    const byProduct = new Map((data as { product_id: string; affiliate_url: string }[]).map(l => [l.product_id, l.affiliate_url]))
-    return base.map(p => {
-      const url = byProduct.get(p.id)
-      return url ? { ...p, affiliate_url: url, marketplace } : p
-    })
+    if (!error && data) {
+      stored = new Map((data as { product_id: string; affiliate_url: string }[]).map(l => [l.product_id, l.affiliate_url]))
+    }
   } catch {
-    return base
+    // Links table unavailable: fall through to derived/UK links
   }
+
+  const usTag = marketplace === 'us' ? amazonUsTag() : null
+  return base.map(p => {
+    const url = stored.get(p.id)
+    if (url) return { ...p, affiliate_url: url, marketplace }
+    if (usTag && p.provider === 'amazon') {
+      const derived = deriveUsAmazonUrl(p.affiliate_url, usTag)
+      if (derived) return { ...p, affiliate_url: derived, marketplace }
+    }
+    return p
+  })
 }
 
 async function fetchLiveBySlugs(slugs: string[], marketplace: AffiliateMarketplace): Promise<PublicAffiliateProduct[]> {
@@ -176,6 +212,23 @@ export async function getFeaturedAffiliateProducts(
   } catch {
     return []
   }
+}
+
+/**
+ * Books to show at the end of an article that has no placements of its
+ * own: up to `limit` featured, live books/audiobooks, skipping any the
+ * article already shows inline.
+ */
+export async function getFallbackAffiliateProducts(
+  marketplace: AffiliateMarketplace = 'uk',
+  limit = 3,
+  excludeSlugs: Iterable<string> = [],
+): Promise<PublicAffiliateProduct[]> {
+  const exclude = new Set(excludeSlugs)
+  const featured = await getFeaturedAffiliateProducts(marketplace)
+  return featured
+    .filter(p => (p.category === 'book' || p.category === 'audiobook') && !exclude.has(p.slug))
+    .slice(0, Math.max(0, limit))
 }
 
 /** Providers whose disclosure applies to these products, including attached audiobooks. */
