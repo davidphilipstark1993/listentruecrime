@@ -30,7 +30,7 @@ import { insertInlineBox } from '@/lib/newsletter/inline-box'
 import { BASE } from '@/lib/seo/config'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { autolinkPodcasts } from '@/lib/podcast-autolink'
-import { disclosedProviders, getAffiliateProductsBySlugs, getAffiliateProductsForPage, type PublicAffiliateProduct } from '@/lib/affiliates/queries'
+import { disclosedProviders, getAffiliateProductsBySlugs, getAffiliateProductsForPage, getFallbackAffiliateProducts, type PublicAffiliateProduct } from '@/lib/affiliates/queries'
 import { extractAffiliateSlugs, parseSlugList } from '@/lib/affiliates/mdx'
 import { AffiliateProductCard } from '@/components/affiliates/affiliate-product-card'
 import { FurtherReading } from '@/components/affiliates/further-reading'
@@ -38,6 +38,7 @@ import { AdSlot } from '@/components/ads/ad-slot'
 import { AffiliateLink } from '@/components/affiliates/affiliate-link'
 import { AffiliateDisclosure } from '@/components/affiliates/affiliate-disclosure'
 import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 
 const AUDIBLE_INLINE_TAG = '<AudibleInline />'
 
@@ -185,7 +186,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   ])
 
   // Products placed inline in the MDX aren't repeated in the end-of-article section
-  const sectionAffiliates = pageAffiliates.products.filter(p => !inlineAffiliates.has(p.slug))
+  let sectionAffiliates = pageAffiliates.products.filter(p => !inlineAffiliates.has(p.slug))
+  // Articles with no books of their own get a few featured ones at the end.
+  // Always the UK links: this page is statically cached for everyone, so it
+  // can't read the visitor's country. AffiliateLink swaps in an Amazon.com
+  // link in US browsers instead (see components/affiliates/affiliate-link.tsx).
+  const fallbackAffiliates = inlineAffiliates.size === 0 && sectionAffiliates.length === 0
+  if (fallbackAffiliates) sectionAffiliates = await getFallbackAffiliateProducts('uk', 3, inlineAffiliates.keys())
   const affiliateProviders = disclosedProviders([...Array.from(inlineAffiliates.values()), ...sectionAffiliates])
 
   const relatedPodcastData = relatedPodcastsRes.data ?? []
@@ -430,8 +437,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
               <FurtherReading
                 products={sectionAffiliates}
-                placement="article-end"
-                note={pageAffiliates.note}
+                placement={fallbackAffiliates ? 'article-end-fallback' : 'article-end'}
+                heading={fallbackAffiliates ? 'Further true crime reading' : undefined}
+                note={fallbackAffiliates ? null : pageAffiliates.note}
                 headingAs="h2"
                 className="mt-10"
               />
@@ -479,6 +487,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 </p>
                 <NewsletterForm source="blog-post" buttonLabel={post.newsletterPitch?.button} />
               </div>
+
+              <ContextualShopStrip source="blog" className="mt-12" />
 
               {/* Related posts */}
               <RelatedPosts posts={related} />

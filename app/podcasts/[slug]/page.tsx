@@ -42,6 +42,7 @@ import { AudibleBanner } from '@/components/affiliates/audible-banner'
 import { TrackedLink } from '@/components/promotion/analytics'
 import { PROMOTE_PATH } from '@/lib/promotion/packages'
 import { AdSlot } from '@/components/ads/ad-slot'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 import { ratingStatsOf } from '@/lib/rating-stats'
 import { getProfileExtras } from '@/lib/seo/podcast-profile-extras'
 
@@ -824,6 +825,8 @@ export default async function PodcastPage({ params }: Props) {
               </div>
             </div>
           </div>
+
+          <ContextualShopStrip source="podcast" className="mt-10 sm:mt-12" />
 
           {/* Similar podcasts */}
           {similar.length > 0 && (
