@@ -14,6 +14,7 @@ export type PromotionEvent =
   | 'promotion_enquiry_started'
   | 'promotion_package_selected'
   | 'promotion_enquiry_submitted'
+  | 'promote_checkout_started'
 
 export function trackPromotion(event: PromotionEvent, params: Record<string, string> = {}) {
   try {

@@ -68,7 +68,9 @@ export async function loadReport(db: SupabaseClient, now: Date): Promise<GrowthR
   const since = addDays(ukDate(now), -75) // 56 days plus slack for sources that lag or have stalled
   const [sourceRows, daily, breakdowns, inspected, weeks, runs] = await Promise.all([
     loadSources(db),
-    readAll<DailyRecord>(() => db.from('growth_daily').select('source, metric, date, dimension, value').gte('date', since)
+    readAll<DailyRecord>(() => db.from('growth_daily').select('source, metric, date, dimension, value')
+      // site_views (one row per page per day) is read on its own by lib/growth/site-views.ts
+      .neq('source', 'site_views').gte('date', since)
       .order('source').order('metric').order('date').order('dimension')),
     readAll<any>(() => db.from('growth_breakdowns').select('window_key, dimension, key, clicks, impressions, position')
       .eq('source', 'gsc').in('window_key', ['7d', '7d_prev', '28d', '28d_prev']).order('window_key').order('dimension').order('key')),

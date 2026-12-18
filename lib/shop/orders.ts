@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { notifyAdmin } from '@/lib/email/adminNotify'
 import { BASE } from '@/lib/seo/config'
 import {
-  CURRENCY, MAX_FULFILMENT_ATTEMPTS, RETRY_BACKOFF_MINUTES, SUBMITTING_STALE_MINUTES, sendToProductionEnabled,
+  CURRENCY, MAX_FULFILMENT_ATTEMPTS, MAX_PRODUCTION_SEND_ATTEMPTS, RETRY_BACKOFF_MINUTES, SUBMITTING_STALE_MINUTES, sendToProductionEnabled,
 } from './config'
 import { buildDispatchEmail, buildOrderConfirmationEmail, sendShopEmail } from './email'
 import { releaseDiscountForOrder } from '@/lib/discounts/redeem'
@@ -369,24 +369,67 @@ async function markNeedsReview(order: ShopOrderRow, reason: string): Promise<Ful
   return 'needs_review'
 }
 
-/** Explicit second step: approve an already-created Printify order for production. */
-export async function sendOrderToProduction(orderId: string): Promise<boolean> {
+export type ProductionSendDecision = 'send' | 'wait' | 'not_paid' | 'exhausted' | 'nothing_to_send'
+
+/**
+ * Whether the scheduled job may send a created Printify order to production
+ * now. Only fully paid, unrefunded orders are ever sent; failures back off and
+ * stop after MAX_PRODUCTION_SEND_ATTEMPTS so a broken order can't loop forever.
+ */
+export function productionSendDecision(
+  order: Pick<ShopOrderRow, 'payment_status' | 'refunded_pence' | 'printify_order_id' | 'printify_sent_to_production_at' | 'next_retry_at'>,
+  failures: number,
+  now: Date = new Date(),
+): ProductionSendDecision {
+  if (!order.printify_order_id || order.printify_sent_to_production_at) return 'nothing_to_send'
+  if (order.payment_status !== 'paid' || order.refunded_pence > 0) return 'not_paid'
+  if (failures >= MAX_PRODUCTION_SEND_ATTEMPTS) return 'exhausted'
+  if (order.next_retry_at && new Date(order.next_retry_at).getTime() > now.getTime()) return 'wait'
+  return 'send'
+}
+
+async function countSendFailures(orderId: string): Promise<number> {
+  const { count } = await createAdminClient()
+    .from('shop_events').select('id', { count: 'exact', head: true })
+    .eq('order_id', orderId).eq('type', 'printify.send_failed')
+  return count ?? 0
+}
+
+/**
+ * Explicit second step: approve an already-created Printify order for production.
+ * `failuresSoFar` is passed by the scheduled job: it schedules the next try with
+ * backoff and alerts only on the first failure. Admin-initiated sends alert every time.
+ */
+export async function sendOrderToProduction(orderId: string, opts: { failuresSoFar?: number } = {}): Promise<boolean> {
   const admin = createAdminClient()
   const { data } = await admin.from('shop_orders').select('*').eq('id', orderId).maybeSingle()
   const order = data as ShopOrderRow | null
   if (!order?.printify_order_id || order.payment_status !== 'paid' || order.printify_sent_to_production_at) return false
   try {
     await printify.sendToProduction(order.printify_order_id)
-    await admin.from('shop_orders').update({ fulfilment_status: 'in_production', printify_sent_to_production_at: new Date().toISOString(), last_error: null }).eq('id', orderId)
+    await admin.from('shop_orders').update({ fulfilment_status: 'in_production', printify_sent_to_production_at: new Date().toISOString(), last_error: null, next_retry_at: null }).eq('id', orderId)
     await logEvent(orderId, 'info', 'printify.sent_to_production', 'Sent to production')
     return true
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
-    await admin.from('shop_orders').update({ last_error: message }).eq('id', orderId)
-    await logEvent(orderId, 'error', 'printify.send_failed', message)
-    await alertAdmin(order, `Could not send ${order.order_number} to production`, `The Printify order ${order.printify_order_id} exists but sending it to production failed:\n${message}`)
+    const scheduled = opts.failuresSoFar !== undefined
+    const failures = (opts.failuresSoFar ?? 0) + 1
+    await admin.from('shop_orders').update({ last_error: message, next_retry_at: nextRetryAt(failures) }).eq('id', orderId)
+    await logEvent(orderId, 'error', 'printify.send_failed', message, { attempt: failures })
+    if (!scheduled || failures === 1) {
+      await alertAdmin(order, `Could not send ${order.order_number} to production`, `The Printify order ${order.printify_order_id} exists but sending it to production failed:\n${message}${scheduled ? `\n\nThe scheduled job will retry with backoff, up to ${MAX_PRODUCTION_SEND_ATTEMPTS} attempts, then hand it to you.` : ''}`)
+    }
     return false
   }
+}
+
+/** Takes a held order out of the scheduled send loop for good, with one log line (and one alert if asked). */
+async function stopProductionRetries(order: ShopOrderRow, status: 'needs_review' | 'cancelled', reason: string, alert: boolean) {
+  const admin = createAdminClient()
+  const { error } = await admin.from('shop_orders').update({ fulfilment_status: status, next_retry_at: null, last_error: reason }).eq('id', order.id).eq('fulfilment_status', 'created')
+  if (error) console.error(`[shop] could not stop production retries for ${order.order_number}: ${error.message}`)
+  await logEvent(order.id, 'warn', 'printify.send_stopped', reason)
+  if (alert) await alertAdmin(order, `Order ${order.order_number} needs attention`, reason)
 }
 
 /** Admin override: link an order that was created in Printify by hand / after an ambiguous failure. */
@@ -438,12 +481,37 @@ export async function processDueRetries(): Promise<{ retried: number; stale: num
   }
 
   // Orders created in Printify but not yet sent, now that sending is enabled.
+  // Any payment status is selected so unpaid/refunded ones are taken out of the
+  // loop for good; only paid ones are ever sent, with backoff and a cap.
   if (sendToProductionEnabled()) {
     const { data: held } = await admin
-      .from('shop_orders').select('id')
-      .eq('fulfilment_status', 'created').eq('payment_status', 'paid')
-      .not('printify_order_id', 'is', null).is('printify_sent_to_production_at', null).limit(10)
-    for (const o of held ?? []) if (await sendOrderToProduction(o.id)) retried++
+      .from('shop_orders').select('*')
+      .eq('fulfilment_status', 'created')
+      .not('printify_order_id', 'is', null).is('printify_sent_to_production_at', null)
+      .or(`next_retry_at.is.null,next_retry_at.lte."${now}"`)
+      .order('created_at').limit(10)
+    for (const o of (held ?? []) as ShopOrderRow[]) {
+      const failures = await countSendFailures(o.id)
+      switch (productionSendDecision(o, failures)) {
+        case 'send':
+          if (await sendOrderToProduction(o.id, { failuresSoFar: failures })) retried++
+          break
+        case 'not_paid': {
+          const finished = ['refunded', 'expired', 'failed'].includes(o.payment_status)
+          await stopProductionRetries(o, finished ? 'cancelled' : 'needs_review',
+            `Not sent to production: payment is ${o.payment_status}${o.refunded_pence ? ` (${o.refunded_pence}p refunded)` : ''}. Delete or keep the Printify draft ${o.printify_order_id} by hand.`,
+            false)
+          break
+        }
+        case 'exhausted':
+          await stopProductionRetries(o, 'needs_review',
+            `Sending Printify order ${o.printify_order_id} to production failed ${failures} times, so automatic retries have stopped. Last error: ${o.last_error ?? 'unknown'}. Check it in Printify, then send it from the admin.`,
+            true)
+          break
+        default:
+          break // 'wait' is excluded by the query; 'nothing_to_send' can't match it
+      }
+    }
   }
   return { retried, stale: stale?.length ?? 0 }
 }

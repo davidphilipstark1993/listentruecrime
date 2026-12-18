@@ -1,7 +1,8 @@
 // A tiny in-memory stand-in for the parts of supabase-js the shop uses, so the
 // order lifecycle (idempotency, compare-and-swap claims) can be tested without a
 // database. Supports: insert / upsert / update / delete / select with
-// eq, neq, is, in, not, lt, lte, order, limit, single, maybeSingle, or-less.
+// eq, neq, is, in, not, lt, lte, or (simple), order, limit, single, maybeSingle
+// and count-only selects.
 
 type Row = Record<string, any>
 type Filter = (r: Row) => boolean
@@ -49,6 +50,7 @@ export function createFakeDb() {
     let payload: any = null
     let onConflict: string | undefined
     let wantRows = false
+    let countOnly = false
     let limitN: number | undefined
     let rangeN: [number, number] | undefined
     let orderBy: { col: string; asc: boolean } | undefined
@@ -119,7 +121,7 @@ export function createFakeDb() {
     }
 
     const q: any = {
-      select() { wantRows = true; return q },
+      select(_cols?: string, o?: { count?: string; head?: boolean }) { wantRows = true; if (o?.count) countOnly = Boolean(o.head); return q },
       insert(p: any) { op = 'insert'; payload = p; return q },
       upsert(p: any, o?: { onConflict?: string }) { op = 'upsert'; payload = p; onConflict = o?.onConflict; return q },
       update(p: any) { op = 'update'; payload = p; return q },
@@ -133,6 +135,28 @@ export function createFakeDb() {
       gte(c: string, v: any) { filters.push(r => r[c] != null && r[c] >= v); return q },
       lt(c: string, v: any) { filters.push(r => r[c] != null && r[c] < v); return q },
       lte(c: string, v: any) { filters.push(r => r[c] != null && r[c] <= v); return q },
+      // PostgREST or=(a.op.v,b.op.v): just is / eq / lt / lte / gt / gte, enough for the shop queries
+      or(expr: string) {
+        const parts = expr.split(',').map(p => {
+          const [c, o, ...rest] = p.split('.')
+          const raw = rest.join('.').replace(/^"|"$/g, '')
+          const v = raw === 'null' ? null : raw
+          return (r: any) => {
+            const x = r[c] ?? null
+            switch (o) {
+              case 'is': return x === v
+              case 'eq': return String(x) === v
+              case 'lt': return x != null && x < (v as string)
+              case 'lte': return x != null && x <= (v as string)
+              case 'gt': return x != null && x > (v as string)
+              case 'gte': return x != null && x >= (v as string)
+              default: throw new Error(`fake or(): unsupported operator ${o}`)
+            }
+          }
+        })
+        filters.push(r => parts.some(f => f(r)))
+        return q
+      },
       order(col: string, o?: { ascending?: boolean }) { orderBy = { col, asc: o?.ascending ?? true }; return q },
       limit(n: number) { limitN = n; return q },
       range(from: number, to: number) { rangeN = [from, to]; return q },
@@ -143,6 +167,7 @@ export function createFakeDb() {
         // supabase-js returns rows for insert/update only when .select() was chained
         // Rows are copied so callers never hold live references into the "database".
         const copy = (d: any) => (Array.isArray(d) ? d.map(x => ({ ...x })) : d)
+        if (countOnly) return Promise.resolve({ data: null, count: r.data?.length ?? 0, error: r.error }).then(resolve, reject)
         const shaped = (op === 'select' || wantRows) ? { data: copy(r.data), error: r.error } : { data: null, error: r.error }
         return Promise.resolve(shaped).then(resolve, reject)
       },

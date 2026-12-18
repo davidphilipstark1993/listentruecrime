@@ -22,8 +22,8 @@ interface OutgoingEmail {
   replyTo?: string
 }
 
-/** Returns true if a provider accepted the message. Never throws. */
-async function sendEmail({ to, subject, text, html, replyTo }: OutgoingEmail): Promise<boolean> {
+/** Returns true if a provider accepted the message. Never throws. Also used by lib/email/promotion-booking.ts. */
+export async function sendEmail({ to, subject, text, html, replyTo }: OutgoingEmail): Promise<boolean> {
   const sendgridKey = process.env.SENDGRID_API_KEY ? sanitizeEnv(process.env.SENDGRID_API_KEY) : undefined
   const resendKey = process.env.RESEND_API_KEY ? sanitizeEnv(process.env.RESEND_API_KEY) : undefined
 

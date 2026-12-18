@@ -4,11 +4,13 @@ import type { PromotionPackageId } from './packages'
 // tracking endpoint and the newsletter. Pure functions only, so every one of
 // those places answers "is this campaign running?" in exactly the same way.
 
-export const CAMPAIGN_STATUSES = ['draft', 'offer_sent', 'agreed', 'active', 'paused', 'completed', 'cancelled'] as const
+export const CAMPAIGN_STATUSES = ['draft', 'pending_payment', 'offer_sent', 'booked', 'agreed', 'active', 'paused', 'completed', 'cancelled'] as const
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number]
 
 export const CAMPAIGN_STATUS_LABEL: Record<CampaignStatus, string> = {
   draft: 'Draft',
+  pending_payment: 'Checkout started, not paid',
+  booked: 'Paid online, needs dates',
   offer_sent: 'Offer sent, awaiting reply',
   agreed: 'Agreed, not running',
   active: 'Active',
@@ -21,9 +23,17 @@ export const RENEWAL_CONSENTS = ['not_asked', 'given', 'declined'] as const
 export type RenewalConsent = (typeof RENEWAL_CONSENTS)[number]
 export const RENEWAL_LABEL: Record<RenewalConsent, string> = { not_asked: 'Not asked', given: 'Consent given', declined: 'Declined' }
 
-export const PAYMENT_STATUSES = ['none', 'invoiced', 'paid', 'waived'] as const
+export const PAYMENT_STATUSES = ['none', 'pending', 'invoiced', 'paid', 'failed', 'cancelled', 'waived'] as const
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
-export const PAYMENT_LABEL: Record<PaymentStatus, string> = { none: 'Not invoiced', invoiced: 'Invoiced, unpaid', paid: 'Paid', waived: 'No charge' }
+export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
+  none: 'Not invoiced',
+  pending: 'Checkout started',
+  invoiced: 'Invoiced, unpaid',
+  paid: 'Paid',
+  failed: 'Payment failed',
+  cancelled: 'Subscription cancelled',
+  waived: 'No charge',
+}
 
 export interface PromotionCampaign {
   id: string
@@ -44,6 +54,10 @@ export interface PromotionCampaign {
   payment_status: PaymentStatus
   payment_reference: string | null
   admin_notes: string | null
+  /** Self-serve bookings only (migration 050). */
+  stripe_checkout_session_id?: string | null
+  stripe_subscription_id?: string | null
+  requested_start_on?: string | null
 }
 
 export type CampaignSchedule = Pick<PromotionCampaign, 'status' | 'starts_on' | 'ends_on'>
@@ -85,6 +99,8 @@ export function campaignState(c: CampaignSchedule, now: Date = new Date()): Camp
 
 export const CAMPAIGN_STATE_LABEL: Record<CampaignState, string> = {
   draft: CAMPAIGN_STATUS_LABEL.draft,
+  pending_payment: CAMPAIGN_STATUS_LABEL.pending_payment,
+  booked: CAMPAIGN_STATUS_LABEL.booked,
   offer_sent: CAMPAIGN_STATUS_LABEL.offer_sent,
   agreed: CAMPAIGN_STATUS_LABEL.agreed,
   paused: CAMPAIGN_STATUS_LABEL.paused,

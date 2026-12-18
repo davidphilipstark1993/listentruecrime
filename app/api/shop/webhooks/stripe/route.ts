@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { getStripe, webhookSecret } from '@/lib/shop/stripe'
 import { finishWebhookEvent, claimWebhookEvent } from '@/lib/shop/webhook-events'
+import { isPromotionSession } from '@/lib/promotion/checkout'
 import {
   handleAsyncPaymentFailed, handleChargeRefunded, handleCheckoutExpired, handleCheckoutPaid, handleDispute, logEvent,
 } from '@/lib/shop/orders'
@@ -23,6 +24,12 @@ export async function POST(req: Request) {
   } catch (err) {
     console.warn('Stripe webhook signature verification failed:', err instanceof Error ? err.message : err)
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+  }
+
+  // Promotion bookings (/promote-your-podcast) are handled by their own webhook;
+  // without this they would be reported as "payment for an unknown order".
+  if (event.type.startsWith('checkout.session.') && isPromotionSession(event.data.object as Stripe.Checkout.Session)) {
+    return NextResponse.json({ received: true, ignored: 'promotion' })
   }
 
   let claim: Awaited<ReturnType<typeof claimWebhookEvent>>

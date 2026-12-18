@@ -4,6 +4,7 @@ import { Search, FileText, Megaphone, Mail, Check, ChevronDown, ChevronUp, Scale
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { PromotionPageView, TrackedLink } from '@/components/promotion/analytics'
+import { BookAndPay, CheckoutCancelledNotice } from '@/components/promotion/book-and-pay'
 import { BASE } from '@/lib/seo/config'
 import { buildBreadcrumbSchema, buildFAQSchema } from '@/lib/seo/content'
 import { cn } from '@/lib/utils'
@@ -70,9 +71,16 @@ const freeListingIncludes = [
 ]
 
 const steps = [
-  { title: 'Tell us about your podcast', body: 'Send a short enquiry with your podcast details and what you’re interested in.' },
-  { title: 'We reply personally', body: 'We’ll confirm suitability, availability and pricing, and suggest what fits your goals.' },
-  { title: 'Agree a campaign', body: 'Placements, dates and wording are agreed in advance. Nothing runs until you’ve confirmed.' },
+  { title: 'Book online or ask first', body: 'Pay securely with Book & Pay Now, or send a question if you’d like advice before you buy.' },
+  { title: 'We check and confirm', body: 'We check your podcast suits our readers and email you to confirm the start date. If it isn’t a fit, you get a full refund.' },
+  { title: 'Your promotion runs', body: 'Placements and wording are agreed with you in advance. Nothing goes live until you’ve confirmed.' },
+]
+
+// Verified figures only. Update here if they change.
+const proof = [
+  { figure: '560+', label: 'true crime podcasts reviewed and listed' },
+  { figure: 'Every Sunday', label: 'a hand-picked newsletter, opened by 50%+ of readers' },
+  { figure: 'Always labelled', label: 'promoted slots are marked as promoted, never disguised' },
 ]
 
 const faqs = [
@@ -95,6 +103,10 @@ const faqs = [
   {
     q: 'Can I advertise in the newsletter?',
     a: 'Newsletter promotion may be available, depending on space in upcoming issues and whether your podcast is a good fit for our readers. Sponsored newsletter placements are always clearly labelled.',
+  },
+  {
+    q: 'Can I pay online?',
+    a: 'Yes. Each package has a Book & Pay Now button that takes you to a secure Stripe checkout. Featured Podcast is a monthly subscription you can cancel any time by email; newsletter and package bookings are one-off payments. We confirm dates with you before anything goes live, and refund in full if we can’t run your promotion.',
   },
   {
     q: 'How long does promotion last?',
@@ -159,6 +171,7 @@ export default function PromoteYourPodcastPage() {
       <PromotionPageView page="promote" />
       <Header />
       <main id="main-content" className="pt-24 pb-16">
+        <CheckoutCancelledNotice />
 
         {/* Hero */}
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-20">
@@ -181,12 +194,12 @@ export default function PromoteYourPodcastPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <TrackedLink
-              href={enquiryHref()}
+              href="#packages"
               event="promote_cta_click"
               params={{ location: 'hero' }}
               className="btn-primary px-6 py-3 justify-center"
             >
-              Promote Your Podcast
+              See Packages &amp; Book
             </TrackedLink>
             <TrackedLink
               href="#free-listing"
@@ -197,6 +210,18 @@ export default function PromoteYourPodcastPage() {
               List Your Podcast Free
             </TrackedLink>
           </div>
+        </section>
+
+        {/* Audience proof */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20" aria-label="Audience">
+          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {proof.map(p => (
+              <li key={p.figure} className="card px-5 py-4 text-center">
+                <p className="font-serif text-2xl text-stone mb-1">{p.figure}</p>
+                <p className="text-stone-muted text-sm leading-snug">{p.label}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* What LTC offers */}
@@ -293,20 +318,21 @@ export default function PromoteYourPodcastPage() {
                   ))}
                 </ul>
                 {pkg.note && <p className="text-stone-subtle text-xs leading-relaxed mb-5">{pkg.note}</p>}
+                <BookAndPay pkg={{ id: pkg.id, name: pkg.name, price: pkg.price, billing: pkg.billing, highlighted: pkg.highlighted }} />
                 <TrackedLink
                   href={enquiryHref(pkg.id)}
                   event="promote_cta_click"
                   params={{ location: 'package_card', package: pkg.id }}
-                  className={cn(pkg.highlighted ? 'btn-primary' : 'btn-outline', 'w-full justify-center py-3')}
+                  className="text-stone-muted hover:text-stone text-sm text-center mt-3 underline-offset-2 hover:underline"
                 >
-                  {pkg.cta}
+                  Ask a question
                 </TrackedLink>
               </article>
             ))}
           </div>
           <p className="text-stone-subtle text-xs mt-6 max-w-3xl">
-            Prices are a starting point — we’ll confirm the final price and dates with you before anything
-            is booked. We don’t take payment online.
+            Prices are in GBP. Payment is taken securely by Stripe; we never see your card details. We confirm
+            start dates with you before anything goes live, and refund in full if we can’t run your promotion.
           </p>
         </section>
 

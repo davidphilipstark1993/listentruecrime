@@ -2,6 +2,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   gsc: 'Google Search Console',
   url_inspection: 'URL Inspection sample',
   ga4: 'Google Analytics 4',
+  site_views: 'First-party page counts (live)',
   affiliate_clicks: 'Affiliate click log',
   commissions: 'Amazon Associates reports',
   leads: 'Promotion enquiries',

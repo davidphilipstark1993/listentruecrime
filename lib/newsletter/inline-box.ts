@@ -5,13 +5,18 @@ export const INLINE_BOX_TAG = '<NewsletterInline />'
 
 const TARGET = 1 / 3
 
+/** Any tag this module inserts, so a second box is never placed right after the first. */
+const INSERTED_TAG_RE = /^<[A-Z][A-Za-z]*Inline \/>$/
+
 /**
  * Inserts the box before the section heading (## or ###) nearest to a third of
  * the way through. Never before the first section, between a heading and its
  * first sub-heading, or inside a code block or component. Returns the content
  * unchanged if there is no such place.
  */
-export function insertInlineBox(mdx: string): string {
+export function insertInlineBox(mdx: string, opts: { target?: number; tag?: string } = {}): string {
+  const target = opts.target ?? TARGET
+  const tag = opts.tag ?? INLINE_BOX_TAG
   const lines = mdx.split('\n')
   let inCode = false
   let inTag = false      // inside a multi-line opening tag: <Foo\n prop="..."\n>
@@ -32,8 +37,8 @@ export function insertInlineBox(mdx: string): string {
         if (!inTag && !/\/>\s*$/.test(line) && !/<\/[A-Za-z]+>\s*$/.test(line)) depth++
       } else if (/<\/[A-Za-z]+>\s*$/.test(line)) depth = Math.max(0, depth - 1)
       else if (depth === 0 && /^#{2,3}\s/.test(line)) {
-        if (seenHeading && !/^#{2,3}\s/.test(previous)) {
-          const distance = Math.abs(start / mdx.length - TARGET)
+        if (seenHeading && !/^#{2,3}\s/.test(previous) && !INSERTED_TAG_RE.test(previous.trim())) {
+          const distance = Math.abs(start / mdx.length - target)
           if (!best || distance < best.distance) best = { line: i, distance }
         }
         seenHeading = true
@@ -44,5 +49,5 @@ export function insertInlineBox(mdx: string): string {
 
   const found = best as { line: number } | null
   if (!found) return mdx
-  return [...lines.slice(0, found.line), INLINE_BOX_TAG, '', ...lines.slice(found.line)].join('\n')
+  return [...lines.slice(0, found.line), tag, '', ...lines.slice(found.line)].join('\n')
 }

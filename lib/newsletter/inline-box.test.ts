@@ -45,3 +45,24 @@ describe('every published post', () => {
     expect(posts.filter(p => p.content.includes('](/newsletter)')).map(p => p.slug)).toEqual([])
   })
 })
+
+describe('insertInlineBox with another card', () => {
+  const para = 'Lorem ipsum dolor sit amet. '.repeat(20)
+  const mdx = ['Intro ' + para, '## One', para, '## Two', para, '## Three', para, '## Four', para, '## Five', para].join('\n\n')
+
+  it('places a second card later in the article, never straight after the first', () => {
+    const once = insertInlineBox(mdx)
+    const twice = insertInlineBox(once, { target: 0.6, tag: '<AudibleInline />' })
+    const lines = twice.split('\n')
+    const n = lines.indexOf(INLINE_BOX_TAG)
+    const a = lines.indexOf('<AudibleInline />')
+    expect(n).toBeGreaterThan(-1)
+    expect(a).toBeGreaterThan(n)
+    expect(lines.slice(n + 1, a).some(l => l.startsWith('## '))).toBe(true)
+    expect(lines[a + 2]).toMatch(/^## /)
+  })
+
+  it('leaves a post with no suitable heading unchanged', () => {
+    expect(insertInlineBox(para, { tag: '<AudibleInline />' })).toBe(para)
+  })
+})

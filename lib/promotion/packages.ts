@@ -3,7 +3,9 @@
 // surface (landing page cards, enquiry form options, structured data,
 // admin labels, confirmation emails) picks the change up.
 //
-// No payments are taken yet — every CTA leads to an enquiry.
+// Each package can be booked and paid online (Stripe Checkout, see
+// lib/promotion/checkout.ts) or discussed first through the enquiry form.
+// `pricePence` is what Stripe charges; `price` is only the label.
 
 export type PromotionPackageId = 'featured' | 'newsletter' | 'package'
 export type PromotionInterest = PromotionPackageId | 'free_listing' | 'not_sure'
@@ -14,6 +16,10 @@ export interface PromotionPackage {
   price: string
   /** Machine-readable price for structured data. `from: true` means "from £X". */
   schemaPrice: { amount: number; from: boolean; unit?: 'MONTH' }
+  /** Amount charged by Stripe Checkout, in pence (GBP). */
+  pricePence: number
+  /** 'monthly' is a Stripe subscription; 'one_off' a single payment. */
+  billing: 'monthly' | 'one_off'
   summary: string
   includes: string[]
   note?: string
@@ -27,6 +33,8 @@ export const promotionPackages: PromotionPackage[] = [
     name: 'Featured Podcast',
     price: '£49 / month',
     schemaPrice: { amount: 49, from: false, unit: 'MONTH' },
+    pricePence: 4900,
+    billing: 'monthly',
     summary: 'Ongoing visibility for your show in the places listeners go looking for something new.',
     includes: [
       'Featured placement on relevant ListenTrueCrime pages',
@@ -41,8 +49,10 @@ export const promotionPackages: PromotionPackage[] = [
   {
     id: 'newsletter',
     name: 'Newsletter Promotion',
-    price: 'From £75',
-    schemaPrice: { amount: 75, from: true },
+    price: '£75',
+    schemaPrice: { amount: 75, from: false },
+    pricePence: 7500,
+    billing: 'one_off',
     summary: 'A single promotional slot in the weekly ListenTrueCrime newsletter.',
     includes: [
       'Promotional placement in a ListenTrueCrime newsletter',
@@ -51,14 +61,16 @@ export const promotionPackages: PromotionPackage[] = [
       'Direct listening link',
       'Clearly labelled as a sponsored placement',
     ],
-    note: 'Newsletter placements are subject to availability and editorial suitability.',
+    note: 'Newsletter placements are subject to availability and editorial suitability. If we can’t run yours, we refund in full.',
     cta: 'Ask About Newsletter Promotion',
   },
   {
     id: 'package',
     name: 'Podcast Promotion Package',
-    price: 'From £149',
-    schemaPrice: { amount: 149, from: true },
+    price: '£149',
+    schemaPrice: { amount: 149, from: false },
+    pricePence: 14900,
+    billing: 'one_off',
     summary: 'A planned campaign combining site placement and newsletter exposure.',
     includes: [
       'Featured podcast placement',
@@ -106,6 +118,10 @@ export type PromotionEnquiryStatus = (typeof PROMOTION_ENQUIRY_STATUSES)[number]
 
 export const PROMOTE_PATH = '/promote-your-podcast'
 export const PROMOTE_CONTACT_PATH = '/promote-your-podcast/contact'
+
+export function getPromotionPackage(id: string): PromotionPackage | null {
+  return promotionPackages.find(p => p.id === id) ?? null
+}
 
 export function enquiryHref(interest?: PromotionInterest) {
   return interest ? `${PROMOTE_CONTACT_PATH}?package=${interest}` : PROMOTE_CONTACT_PATH
