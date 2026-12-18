@@ -135,6 +135,10 @@ export function buildCheckoutSessionParams(args: {
           payment_intent_data: { metadata, description: `${pkg.name}: ${input.podcast_name}`.slice(0, 500) },
         }),
     allow_promotion_codes: false,
+    // LTC sells promotion as itself, not through Stripe as merchant of record:
+    // keep Managed Payments off explicitly so an account-level default can't
+    // turn it on for these sessions.
+    managed_payments: { enabled: false },
     success_url: `${base}${PROMOTE_PATH}/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}${PROMOTE_PATH}?cancelled=1`,
   }
