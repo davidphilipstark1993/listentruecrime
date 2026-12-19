@@ -31,7 +31,7 @@ import { BASE } from '@/lib/seo/config'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { autolinkPodcasts } from '@/lib/podcast-autolink'
 import { disclosedProviders, getAffiliateProductsBySlugs, getAffiliateProductsForPage, getFallbackAffiliateProducts, type PublicAffiliateProduct } from '@/lib/affiliates/queries'
-import { extractAffiliateSlugs, parseSlugList } from '@/lib/affiliates/mdx'
+import { extractAffiliateSlugs, needsFallbackBooks, parseSlugList } from '@/lib/affiliates/mdx'
 import { AffiliateProductCard } from '@/components/affiliates/affiliate-product-card'
 import { FurtherReading } from '@/components/affiliates/further-reading'
 import { AdSlot } from '@/components/ads/ad-slot'
@@ -188,10 +188,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // Products placed inline in the MDX aren't repeated in the end-of-article section
   let sectionAffiliates = pageAffiliates.products.filter(p => !inlineAffiliates.has(p.slug))
   // Articles with no books of their own get a few featured ones at the end.
+  // The inline Audible membership box (a subscription, not a book) doesn't
+  // count as the article having books.
   // Always the UK links: this page is statically cached for everyone, so it
   // can't read the visitor's country. AffiliateLink swaps in an Amazon.com
   // link in US browsers instead (see components/affiliates/affiliate-link.tsx).
-  const fallbackAffiliates = inlineAffiliates.size === 0 && sectionAffiliates.length === 0
+  const fallbackAffiliates = needsFallbackBooks(inlineAffiliates.values(), sectionAffiliates.length)
   if (fallbackAffiliates) sectionAffiliates = await getFallbackAffiliateProducts('uk', 3, inlineAffiliates.keys())
   const affiliateProviders = disclosedProviders([...Array.from(inlineAffiliates.values()), ...sectionAffiliates])
 
