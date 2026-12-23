@@ -9,7 +9,10 @@ export async function GET() {
     .from('podcasts')
     .select('title, slug, short_description, quick_verdict, binge_factor, case_types, country')
     .eq('is_published', true)
-    .order('binge_factor', { ascending: false })
+    // Postgres puts NULLs first in a DESC sort; unrated shows belong at the end.
+    .order('binge_factor', { ascending: false, nullsFirst: false })
+    .order('is_featured', { ascending: false })
+    .order('title', { ascending: true })
 
   if (!podcasts?.length) {
     return new Response('No podcasts found.\n', { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
