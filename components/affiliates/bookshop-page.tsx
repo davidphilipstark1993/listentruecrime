@@ -8,6 +8,7 @@ import { AffiliateDisclosure } from '@/components/affiliates/affiliate-disclosur
 import { FurtherReading } from '@/components/affiliates/further-reading'
 import { disclosedProviders, getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 import { BASE, ogDefaults } from '@/lib/seo/config'
+import { bookshopCollectionSchema, jsonLdString } from '@/lib/affiliates/bookshop-schema'
 
 // Shared shell for /bookshop and its category pages. Every page carries the
 // Amazon Associates sentence near the top, before the first affiliate link,
@@ -111,9 +112,18 @@ export async function BookshopPage({
   // disclose from.
   const providers = disclosedProviders([...products, ...extras])
   const disclosureProviders = providers.length > 0 ? providers : ['amazon']
+  // Featured extras render above the page's own shelf, so they come first.
+  const collectionSchema = bookshopCollectionSchema({
+    title,
+    description,
+    path,
+    products: [...extras, ...products],
+    categories: showCategories ? BOOKSHOP_CATEGORIES : undefined,
+  })
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(collectionSchema) }} />
       <Header />
       <main id="main-content" className="min-h-screen bg-ink-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-16 sm:pb-20">

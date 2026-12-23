@@ -236,7 +236,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       '@type': 'Organization',
       name: 'ListenTrueCrime',
       url: BASE,
-      logo: { '@type': 'ImageObject', url: `${BASE}/og` },
+      logo: { '@type': 'ImageObject', url: `${BASE}/icon.png`, width: 1254, height: 1254 },
     },
     keywords: post.tags.join(', '),
     articleSection: post.category,

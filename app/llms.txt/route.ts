@@ -40,6 +40,13 @@ Our methodology is fully explained at: ${BASE}/how-we-review
 - Canadian true crime: ${BASE}/country/CA
 - True crime on Spotify: ${BASE}/platform/Spotify
 - True crime on Apple Podcasts: ${BASE}/platform/apple-podcasts
+- Editor's Choice true crime podcasts: ${BASE}/editors-choice
+- New true crime podcasts: ${BASE}/new-true-crime-podcasts
+- True crime documentaries and companion podcasts: ${BASE}/true-crime-documentaries
+- Podcasts like Serial: ${BASE}/podcasts-like/serial (each reviewed podcast has a similar-shows guide at ${BASE}/podcasts-like/{podcast-slug})
+- The Bookshop (true crime books, audiobooks, games and listening gear): ${BASE}/bookshop
+- Weekly newsletter (five hand-picked shows every Sunday): ${BASE}/subscribe
+- Promote your podcast (sponsorships and creator listings): ${BASE}/promote-your-podcast
 
 ## Case deep-dive articles and blog
 
