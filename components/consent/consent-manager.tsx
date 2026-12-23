@@ -16,6 +16,8 @@ import { CONSENT_CHANGED_EVENT, OPEN_CONSENT_EVENT } from '@/lib/consent/client'
 //  * UK, EEA and Swiss visitors are asked. Elsewhere analytics and ads run unless the
 //    browser sends an opt-out signal, and the footer link still opens these settings.
 //  * With googleCmp on, Google's certified message asks instead and this only listens.
+//    Visitors our own region check places outside the UK, EEA and Switzerland don't wait for
+//    it: ads are released at once, unless Google says the GDPR applies to them after all.
 //  * Without it, nobody in the UK, EEA or Switzerland gets ad requests at all, whatever
 //    they choose: Google requires a certified CMP there. Our banner then asks about
 //    analytics only. Unknown location counts as one of those places until checked.
@@ -112,13 +114,24 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
     if (!googleCmp) return
     const w = window as AnyWindow
     let attached = false
+    let cancelled = false
+    let gdprApplies = false      // Google's answer; it overrules our region check
+    let answered = false         // Google has given a usable answer
+    let releasedByRegion = false
     const attach = () => {
       if (attached || typeof w.__tcfapi !== 'function') return
       attached = true
       w.__tcfapi('addEventListener', 2, (tc: TcData, ok: boolean) => {
         if (!ok) return
+        if (tc.gdprApplies === true) gdprApplies = true
         const c = consentFromTcf(tc, optOutSignal())
-        if (c) apply({ analytics: c.analytics, ads: c.ads }, true, c.personal)
+        if (c) {
+          answered = true
+          apply({ analytics: c.analytics, ads: c.ads }, true, c.personal)
+        } else if (gdprApplies && releasedByRegion) {
+          releasedByRegion = false
+          apply({ analytics: false, ads: false }, false)
+        }
       })
     }
     const fc = (w.googlefc = w.googlefc || {})
@@ -135,13 +148,22 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
         }
       },
     })
+    fetch('/api/consent-region')
+      .then(r => (r.ok ? r.json() : { required: true }))
+      .catch(() => ({ required: true }))
+      .then((r: { required?: boolean }) => {
+        if (cancelled || answered || gdprApplies || r.required !== false) return
+        releasedByRegion = true
+        const c = consentFromTcf({ gdprApplies: false }, optOutSignal())!
+        apply({ analytics: c.analytics, ads: c.ads }, true, c.personal)
+      })
     const timer = setInterval(attach, 500)
     const stop = setTimeout(() => clearInterval(timer), 20_000)
     const s = document.createElement('script')
     s.async = true
     s.src = `https://fundingchoicesmessages.google.com/i/${ADSENSE_PUBLISHER_ID}?ers=1`
     document.head.appendChild(s)
-    return () => { clearInterval(timer); clearTimeout(stop) }
+    return () => { cancelled = true; clearInterval(timer); clearTimeout(stop) }
   }, [apply, googleCmp])
 
   // "Cookie settings" in the footer and on the policy pages.

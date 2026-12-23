@@ -22,7 +22,9 @@ import { EpisodeCard } from '@/components/blog/EpisodeCard'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { Header } from '@/components/layout/header'
 import { AdCode } from '@/components/adsense/ad-code'
+import { AdUnit } from '@/components/adsense/ad-unit'
 import { blogInput } from '@/lib/adsense/content'
+import { inContentSlots } from '@/lib/adsense/units'
 import { Footer } from '@/components/layout/footer'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { NewsletterBox } from '@/components/newsletter/newsletter-box'
@@ -41,6 +43,8 @@ import { AudibleBanner } from '@/components/affiliates/audible-banner'
 import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 
 const AUDIBLE_INLINE_TAG = '<AudibleInline />'
+const AD_TOP_TAG = '<AdTopInline />'
+const AD_MID_TAG = '<AdMidInline />'
 
 function slugifyText(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -207,9 +211,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const NewsletterInline = () => <NewsletterBox source="blog-post-inline" {...post.newsletterPitch} className="my-10" />
   // Audible free-trial card a little past halfway (hidden when its env links are unset).
   // Posts too short to place it fall back to a card straight after the article.
-  const articleContent = insertInlineBox(withNewsletter, { target: 0.6, tag: AUDIBLE_INLINE_TAG })
-  const audiblePlacedInline = articleContent !== withNewsletter
+  const withAudible = insertInlineBox(withNewsletter, { target: 0.6, tag: AUDIBLE_INLINE_TAG })
+  const audiblePlacedInline = withAudible !== withNewsletter
   const AudibleInline = () => <AudibleBanner placement="blog-mid-article" className="my-10" />
+  // Two AdSense units on ad-eligible articles: after the opening section, and about halfway.
+  // Placed last, so they never move the boxes above or sit right after one.
+  const adSlots = await inContentSlots(`/blog/${post.slug}`, blogInput(post).text)
+  const withTopAd = adSlots.top ? insertInlineBox(withAudible, { target: 0, tag: AD_TOP_TAG }) : withAudible
+  const articleContent = adSlots.mid ? insertInlineBox(withTopAd, { target: 0.5, tag: AD_MID_TAG }) : withTopAd
+  const AdTopInline = () => (adSlots.top ? <AdUnit slot={adSlots.top} /> : null)
+  const AdMidInline = () => (adSlots.mid ? <AdUnit slot={adSlots.mid} /> : null)
 
   // Same branded OG image generateMetadata() builds for openGraph.images —
   // recomputed here since Article/BlogPosting rich results require `image`.
@@ -432,7 +443,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       remarkPlugins: [remarkGfm],
                     },
                   }}
-                  components={{ ...MDX_COMPONENTS, ...makeAffiliateMdxComponents(inlineAffiliates), NewsletterInline, AudibleInline }}
+                  components={{ ...MDX_COMPONENTS, ...makeAffiliateMdxComponents(inlineAffiliates), NewsletterInline, AudibleInline, AdTopInline, AdMidInline }}
                 />
               </div>
               {!audiblePlacedInline && <AudibleBanner placement="blog-after-article" className="my-10" />}

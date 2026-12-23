@@ -67,7 +67,15 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
   {
     key: 'promoted_home',
     label: 'Promoted: homepage',
-    where: 'A labelled strip on the homepage, below the newest additions and separate from every editorial list.',
+    where: 'The labelled "Featured this month" slot near the top of the homepage, separate from every editorial list.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+  },
+  {
+    key: 'promoted_best',
+    label: 'Promoted: best podcasts page',
+    where: 'The labelled "Featured this month" slot near the top of /best-true-crime-podcasts. It is not part of the ranked list.',
     layout: 'promoted',
     maxAds: 1,
     promoted: true,

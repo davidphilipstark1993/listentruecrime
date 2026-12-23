@@ -115,7 +115,7 @@ describe('slots', () => {
     expect(on('binge-worthy')).toBe(false)
   })
   it('every promoted slot holds exactly one advert', () => {
-    expect(AD_PLACEMENTS.filter(p => p.promoted).map(p => p.maxAds)).toEqual([1, 1, 1, 1, 1])
+    expect(AD_PLACEMENTS.filter(p => p.promoted && p.maxAds !== 1)).toEqual([])
   })
   it('marks links as sponsored and tags them, except links to this site', () => {
     const out = toPublicAd(ad(), 'promoted_home')

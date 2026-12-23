@@ -4,31 +4,28 @@ import { Headphones } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { AffiliateLink } from '@/components/affiliates/affiliate-link'
 import { AffiliateDisclosure } from '@/components/affiliates/affiliate-disclosure'
+import { pickAudibleLink } from '@/lib/affiliates/audible'
+import { isUsTimeZone } from '@/lib/affiliates/providers'
 
-// Compact Audible free-trial card. The links come from
-// NEXT_PUBLIC_AUDIBLE_UK_URL / NEXT_PUBLIC_AUDIBLE_US_URL exactly as entered
-// (Amazon Associates links), so nothing is generated or rewritten here. With
-// neither set, nothing renders: no broken or untagged link ever ships.
+// Compact Audible free-trial card. The link always carries an Associates tag: see
+// lib/affiliates/audible.ts, which also explains the env variables.
 //
 // Clicks go through <AffiliateLink>, which records them in GA (with consent)
 // and in /api/affiliate-clicks as provider 'audible' with this placement.
 
-const UK_URL = process.env.NEXT_PUBLIC_AUDIBLE_UK_URL?.trim() || ''
-const US_URL = process.env.NEXT_PUBLIC_AUDIBLE_US_URL?.trim() || ''
-
-const isHttps = (u: string) => {
-  try { return new URL(u).protocol === 'https:' } catch { return false }
+const ENV = {
+  uk: process.env.NEXT_PUBLIC_AUDIBLE_UK_URL,
+  us: process.env.NEXT_PUBLIC_AUDIBLE_US_URL,
+  usTag: process.env.NEXT_PUBLIC_AMAZON_US_TAG,
 }
 
-/** US visitors get the US link when there is one; everyone else the UK link. Exported for tests. */
-export function pickAudibleLink(locale: string | null, uk: string, us: string): { href: string; marketplace: 'uk' | 'us' } | null {
-  const okUk = isHttps(uk) ? uk : ''
-  const okUs = isHttps(us) ? us : ''
-  const wantsUs = /^en-US$/i.test(locale ?? '')
-  if (wantsUs && okUs) return { href: okUs, marketplace: 'us' }
-  if (okUk) return { href: okUk, marketplace: 'uk' }
-  if (okUs) return { href: okUs, marketplace: 'us' }
-  return null
+/** By time zone, like <AffiliateLink>: many browsers outside the US report en-US. */
+function inUs(): boolean {
+  try {
+    return isUsTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  } catch {
+    return false
+  }
 }
 
 interface AudibleBannerProps {
@@ -38,12 +35,11 @@ interface AudibleBannerProps {
 }
 
 export function AudibleBanner({ placement, className }: AudibleBannerProps) {
-  // Server render and first paint use the UK link; swap after hydration for US browsers.
-  const [link, setLink] = useState(() => pickAudibleLink(null, UK_URL, US_URL))
+  // Server render and first paint use the UK link; swap after hydration for US visitors.
+  const [link, setLink] = useState(() => pickAudibleLink(false, ENV))
   useEffect(() => {
-    setLink(pickAudibleLink(navigator.language, UK_URL, US_URL))
+    setLink(pickAudibleLink(inUs(), ENV))
   }, [])
-  if (!link) return null
 
   return (
     <aside aria-label="Audible free trial" className={cn('not-prose card p-5', className)}>
