@@ -70,7 +70,11 @@ export async function handlePromotionCheckoutPaid(session: Stripe.Checkout.Sessi
       adminLink(campaign.id),
     ].join('\n')),
     email && pkg
-      ? sendPromotionBookingConfirmation({ to: email, contactName: enquiry?.name ?? null, podcastName: campaign.name, pkg, requestedStart: campaign.requested_start_on })
+      ? sendPromotionBookingConfirmation({
+          to: email, contactName: enquiry?.name ?? null, podcastName: campaign.name, pkg, requestedStart: campaign.requested_start_on,
+          // Intro bookings are recorded with the intro price as the first payment (lib/promotion/intro.ts).
+          priceLabel: pkg.intro && campaign.agreed_price_pence === pkg.intro.pricePence ? `${pkg.intro.price} for the first month, then ${pkg.price}` : undefined,
+        })
       : Promise.resolve(false),
   ])
   return 'booked'

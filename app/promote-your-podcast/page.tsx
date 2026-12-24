@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Search, FileText, Megaphone, Mail, Check, ChevronDown, ChevronUp, Scale, ArrowRight } from 'lucide-react'
+import { Search, FileText, Megaphone, Mail, Check, ChevronDown, ChevronUp, Scale, ArrowRight, BarChart3, Sparkles } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { PromotionPageView, TrackedLink } from '@/components/promotion/analytics'
@@ -8,7 +8,21 @@ import { BookAndPay, CheckoutCancelledNotice } from '@/components/promotion/book
 import { BASE } from '@/lib/seo/config'
 import { buildBreadcrumbSchema, buildFAQSchema } from '@/lib/seo/content'
 import { cn } from '@/lib/utils'
-import { enquiryHref, promotionPackages, PROMOTE_PATH } from '@/lib/promotion/packages'
+import { enquiryHref, promotionPackages, PROMOTE_PATH, siteSponsorTier } from '@/lib/promotion/packages'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { introAvailable } from '@/lib/promotion/intro'
+
+// Hourly, so the intro offer disappears soon after its last place is taken.
+export const revalidate = 3600
+
+/** Whether checkout will still charge the Featured intro price. False if the database can't be read. */
+async function showIntroOffer(): Promise<boolean> {
+  try {
+    return await introAvailable(createAdminClient())
+  } catch {
+    return false
+  }
+}
 
 const PAGE_URL = `${BASE}${PROMOTE_PATH}`
 const TITLE = 'Promote Your True Crime Podcast'
@@ -76,11 +90,14 @@ const steps = [
   { title: 'Your promotion runs', body: 'Placements and wording are agreed with you in advance. Nothing goes live until you’ve confirmed.' },
 ]
 
-// Verified figures only. Update here if they change.
+// Verified media-kit figures only (December 2026). Update here if they change;
+// don't round up. Subscriber and podcast counts can be checked against the
+// newsletter_subscribers (active) and podcasts (published) tables.
 const proof = [
-  { figure: '560+', label: 'true crime podcasts reviewed and listed' },
-  { figure: 'Every Sunday', label: 'a hand-picked newsletter, opened by 50%+ of readers' },
-  { figure: 'Always labelled', label: 'promoted slots are marked as promoted, never disguised' },
+  { figure: '4,300+', label: 'monthly true crime readers actively searching for their next podcast' },
+  { figure: '58% US', label: 'readership, plus a strong UK, Canada and Australia share' },
+  { figure: '51.6%', label: 'Sunday newsletter open rate across 200+ opted-in true crime listeners' },
+  { figure: '560+', label: 'true crime podcasts reviewed and indexed' },
 ]
 
 const faqs = [
@@ -118,7 +135,7 @@ const faqs = [
   },
   {
     q: 'Do you guarantee listeners or downloads?',
-    a: 'No. We can’t guarantee traffic, downloads, rankings or listener numbers, and we’d be wary of anyone who does. Where it’s technically available, we’ll share basic reporting on how your placement performed.',
+    a: 'No. We can’t guarantee traffic, downloads, rankings or listener numbers, and we’d be wary of anyone who does. Every paid campaign comes with monthly click and impression reporting, so you can see how your placement performed.',
   },
 ]
 
@@ -131,7 +148,8 @@ const exploreLinks = [
   { href: '/blog/ethics-of-true-crime-podcasting', label: 'The ethics of true crime podcasting' },
 ]
 
-export default function PromoteYourPodcastPage() {
+export default async function PromoteYourPodcastPage() {
+  const intro = await showIntroOffer()
   const serviceSchema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -144,7 +162,7 @@ export default function PromoteYourPodcastPage() {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Podcast promotion options',
-      itemListElement: promotionPackages.map(pkg => ({
+      itemListElement: [...promotionPackages.map(pkg => ({
         '@type': 'Offer',
         name: pkg.name,
         description: pkg.summary,
@@ -155,7 +173,20 @@ export default function PromoteYourPodcastPage() {
           ...(pkg.schemaPrice.from ? { minPrice: pkg.schemaPrice.amount } : { price: pkg.schemaPrice.amount }),
           ...(pkg.schemaPrice.unit ? { unitCode: 'MON', unitText: 'month' } : {}),
         },
-      })),
+      })), {
+        '@type': 'Offer',
+        name: siteSponsorTier.name,
+        description: siteSponsorTier.summary,
+        url: `${BASE}${enquiryHref(siteSponsorTier.id)}`,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          priceCurrency: 'GBP',
+          minPrice: siteSponsorTier.schemaPrice.min,
+          maxPrice: siteSponsorTier.schemaPrice.max,
+          unitCode: 'MON',
+          unitText: 'month',
+        },
+      }],
     },
   }
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -214,14 +245,18 @@ export default function PromoteYourPodcastPage() {
 
         {/* Audience proof */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20" aria-label="Audience">
-          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {proof.map(p => (
-              <li key={p.figure} className="card px-5 py-4 text-center">
-                <p className="font-serif text-2xl text-stone mb-1">{p.figure}</p>
-                <p className="text-stone-muted text-sm leading-snug">{p.label}</p>
+              <li key={p.figure} className="card px-4 sm:px-5 py-4 text-center">
+                <p className="font-serif text-2xl text-stone mb-1 tabular-nums">{p.figure}</p>
+                <p className="text-stone-muted text-xs sm:text-sm leading-snug">{p.label}</p>
               </li>
             ))}
           </ul>
+          <p className="mt-4 flex items-start sm:items-center justify-center gap-2 text-stone-muted text-sm text-left sm:text-center">
+            <BarChart3 size={15} className="text-crimson shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+            Monthly click &amp; impression reporting included on every paid campaign.
+          </p>
         </section>
 
         {/* What LTC offers */}
@@ -308,6 +343,12 @@ export default function PromoteYourPodcastPage() {
               >
                 <h3 id={`package-${pkg.id}`} className="font-serif text-xl text-stone mb-1">{pkg.name}</h3>
                 <p className="text-stone text-2xl font-semibold tabular-nums mb-3">{pkg.price}</p>
+                {intro && pkg.intro && (
+                  <p className="flex items-start gap-2 rounded-lg border border-crimson/30 bg-crimson/10 px-3 py-2 text-stone text-xs leading-relaxed mb-4">
+                    <Sparkles size={13} className="text-crimson shrink-0 mt-0.5" aria-hidden="true" />
+                    <span><strong className="font-semibold">{pkg.intro.badge.split(':')[0]}:</strong>{pkg.intro.badge.slice(pkg.intro.badge.indexOf(':') + 1)}</span>
+                  </p>
+                )}
                 <p className="text-stone-muted text-sm leading-relaxed mb-5">{pkg.summary}</p>
                 <ul className="space-y-2.5 mb-6 flex-1">
                   {pkg.includes.map(item => (
@@ -330,6 +371,39 @@ export default function PromoteYourPodcastPage() {
               </article>
             ))}
           </div>
+          {/* Top tier: sold by enquiry, so no Book & Pay button */}
+          <article
+            id="site-sponsor"
+            className="card p-6 sm:p-8 mt-6 border-crimson/30 bg-gradient-to-br from-crimson/[0.06] to-transparent scroll-mt-24"
+            aria-labelledby="package-site-sponsor"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-6 lg:gap-10">
+              <div>
+                <p className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-2">Top tier</p>
+                <h3 id="package-site-sponsor" className="font-serif text-xl sm:text-2xl text-stone mb-1">{siteSponsorTier.name}</h3>
+                <p className="text-stone text-2xl font-semibold tabular-nums mb-3">{siteSponsorTier.price}</p>
+                <p className="text-stone-muted text-sm leading-relaxed mb-3">{siteSponsorTier.summary}</p>
+                <p className="text-stone-subtle text-sm leading-relaxed mb-6">{siteSponsorTier.audience}</p>
+                <TrackedLink
+                  href={enquiryHref(siteSponsorTier.id)}
+                  event="promote_cta_click"
+                  params={{ location: 'package_card', package: siteSponsorTier.id }}
+                  className="btn-primary px-6 py-3 w-full sm:w-auto justify-center"
+                >
+                  {siteSponsorTier.cta}
+                </TrackedLink>
+              </div>
+              <ul className="space-y-2.5 self-center">
+                {siteSponsorTier.includes.map(item => (
+                  <li key={item} className="flex items-start gap-2.5 text-stone-muted text-sm leading-relaxed">
+                    <Check size={15} className="text-crimson mt-0.5 shrink-0" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+
           <p className="text-stone-subtle text-xs mt-6 max-w-3xl">
             Prices are in GBP. Payment is taken securely by Stripe; we never see your card details. We confirm
             start dates with you before anything goes live, and refund in full if we can’t run your promotion.

@@ -188,6 +188,33 @@ export default async function NewTrueCrimePodcastsPage() {
             <NewsletterForm source="new_podcasts_page" />
           </div>
         </section>
+
+        {/* Crossover: listening and reading, and the creator offer */}
+        <section aria-label="More from ListenTrueCrime" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="card p-5">
+              <h2 className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-3">Listening &amp; Reading Hub</h2>
+              <ul className="space-y-2">
+                <li>
+                  <Link href="/bookshop/audiobooks" className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 text-sm text-stone-muted hover:text-stone transition-colors">
+                    True crime audiobooks &amp; listening gear <ArrowRight size={13} aria-hidden="true" />
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/bookshop" className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 text-sm text-stone-muted hover:text-stone transition-colors">
+                    Browse The Bookshop <ArrowRight size={13} aria-hidden="true" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div className="card p-5">
+              <h2 className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-3">For Podcast Creators</h2>
+              <Link href="/promote-your-podcast" className="inline-flex items-start gap-1 min-h-[44px] sm:min-h-0 text-sm text-stone-muted hover:text-stone transition-colors">
+                Launching a new true crime show? Get featured on ListenTrueCrime <ArrowRight size={13} aria-hidden="true" className="mt-1 shrink-0" />
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />

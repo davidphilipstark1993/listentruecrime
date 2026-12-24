@@ -10,6 +10,7 @@ import { Footer } from '@/components/layout/footer'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { RankedPodcastEntry, type RankedPodcast } from '@/components/best/ranked-podcast-entry'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
+import { NewsletterBox } from '@/components/newsletter/newsletter-box'
 import { NewsletterLeadMagnet } from '@/components/newsletter/newsletter-lead-magnet'
 import { CATEGORIES, COUNTRIES } from '@/lib/types/database'
 import { buildFAQSchema, buildBreadcrumbSchema } from '@/lib/seo/content'
@@ -24,6 +25,9 @@ import {
   BEST_PICKS, BEST_PICKS_UPDATED, BEST_TYPE_SECTIONS, formatPicksDate, isMustListen, orderPicks, TOP_TEN_REASONS,
 } from '@/lib/best-page-picks'
 import type { RatingStats } from '@/lib/types/database'
+
+/** The inline newsletter box goes after this many ranked entries. */
+const INLINE_NEWSLETTER_AFTER = 3
 
 const YEAR = CURRENT_YEAR
 const PAGE_URL = `${BASE}/best-true-crime-podcasts`
@@ -333,10 +337,21 @@ export default async function BestTrueCrimePodcastsPage() {
             </p>
           </div>
           <ol className="space-y-6">
-            {picks.map((p, i) => (
+            {picks.slice(0, INLINE_NEWSLETTER_AFTER).map((p, i) => (
               <RankedPodcastEntry key={p.id} podcast={p} rank={i + 1} priority={i < 2} />
             ))}
           </ol>
+          {/* Inline signup after the first few entries, while the reader is still choosing */}
+          {picks.length > INLINE_NEWSLETTER_AFTER && (
+            <>
+              <NewsletterBox source="best_page_inline" className="my-8" />
+              <ol start={INLINE_NEWSLETTER_AFTER + 1} className="space-y-6">
+                {picks.slice(INLINE_NEWSLETTER_AFTER).map((p, i) => (
+                  <RankedPodcastEntry key={p.id} podcast={p} rank={i + 1 + INLINE_NEWSLETTER_AFTER} />
+                ))}
+              </ol>
+            </>
+          )}
         </section>
 
         {/* Best by type */}

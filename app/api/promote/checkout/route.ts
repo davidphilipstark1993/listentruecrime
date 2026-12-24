@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { BASE } from '@/lib/seo/config'
 import { getStripe, stripeConfigured } from '@/lib/shop/stripe'
 import { buildCheckoutSessionParams, checkoutSchema, packageOrThrow, parsePodcastReference } from '@/lib/promotion/checkout'
+import { countIntroBookings, ensureIntroCoupon, featuredIntro, introSlotsLeft } from '@/lib/promotion/intro'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -49,7 +50,13 @@ export async function POST(req: Request) {
     podcastId = data.id
   }
 
-  const note = `Self-serve booking (Book & Pay Now): ${pkg.name}, ${pkg.price}. Preferred start ${input.start_date}.`
+  // Featured intro first month, while places remain (lib/promotion/intro.ts).
+  const introPkg = pkg.id === 'featured' ? featuredIntro() : null
+  const intro = Boolean(introPkg && introSlotsLeft(introPkg, await countIntroBookings(db, introPkg)) > 0)
+  const priceLabel = intro && introPkg ? `${introPkg.intro.price} intro first month, then ${pkg.price}` : pkg.price
+  const firstPaymentPence = intro && introPkg ? introPkg.intro.pricePence : pkg.pricePence
+
+  const note = `Self-serve booking (Book & Pay Now): ${pkg.name}, ${priceLabel}. Preferred start ${input.start_date}.`
   const { data: enquiry, error: enquiryError } = await db
     .from('podcast_promotion_enquiries')
     .insert({
@@ -77,7 +84,7 @@ export async function POST(req: Request) {
       package: pkg.id,
       status: 'pending_payment',
       payment_status: 'pending',
-      agreed_price_pence: pkg.pricePence,
+      agreed_price_pence: firstPaymentPence,
       requested_start_on: input.start_date,
       admin_notes: note,
     })
@@ -89,8 +96,10 @@ export async function POST(req: Request) {
   }
 
   try {
-    const session = await getStripe().checkout.sessions.create(
-      buildCheckoutSessionParams({ base: BASE, campaignId: campaign.id, input }),
+    const stripe = getStripe()
+    const introCouponId = intro && introPkg ? await ensureIntroCoupon(stripe, introPkg) : null
+    const session = await stripe.checkout.sessions.create(
+      buildCheckoutSessionParams({ base: BASE, campaignId: campaign.id, input, introCouponId }),
       { idempotencyKey: `promote-checkout-${campaign.id}` },
     )
     await db.from('promotion_campaigns').update({ stripe_checkout_session_id: session.id }).eq('id', campaign.id)

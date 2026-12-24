@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { BASE } from '@/lib/seo/config'
+import { OTHER_PROJECTS } from '@/lib/site/other-projects'
 
 export const metadata: Metadata = {
   title: 'About',
@@ -128,6 +129,23 @@ export default function AboutPage() {
             <Link href="/affiliate-disclosure" className="text-crimson hover:underline">full disclosure</Link>, or{' '}
             <Link href="/corrections" className="text-crimson hover:underline">tell us about a mistake</Link>.
           </p>
+        </section>
+
+        {/* The owner's other sites (see lib/site/other-projects.ts) */}
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-20" aria-labelledby="other-projects-heading">
+          <h2 id="other-projects-heading" className="heading-section text-2xl sm:text-3xl mb-4">Other projects by David Stark</h2>
+          <p className="text-stone-muted leading-relaxed mb-4">
+            ListenTrueCrime is one of David Stark’s independent sites. The others:
+          </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1">
+            {OTHER_PROJECTS.map(site => (
+              <li key={site.href}>
+                <a href={site.href} target="_blank" rel="noopener" className="inline-flex items-center min-h-[44px] sm:min-h-0 sm:py-1 text-crimson hover:underline">
+                  {site.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* CTA */}

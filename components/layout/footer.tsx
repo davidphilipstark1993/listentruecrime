@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { ConsentSettingsButton } from '@/components/consent/consent-settings-button'
 import { shopEnabled } from '@/lib/shop/config'
+import { OTHER_PROJECTS } from '@/lib/site/other-projects'
 
 const FOOTER_LINKS = {
   discover: [
@@ -169,6 +170,20 @@ export function Footer() {
           <p className="text-stone-subtle text-xs">
             Helping you find your next obsession, one episode at a time.
           </p>
+        </div>
+
+        {/* The owner's other sites (see lib/site/other-projects.ts) */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-0">
+          <p className="text-stone-subtle text-2xs uppercase tracking-widest">More projects</p>
+          <ul className="flex flex-wrap items-center gap-x-4 md:gap-x-3 gap-y-0">
+            {OTHER_PROJECTS.map(site => (
+              <li key={site.href}>
+                <a href={site.href} target="_blank" rel="noopener" className="flex items-center min-h-[44px] md:min-h-0 text-stone-subtle hover:text-stone text-xs transition-colors">
+                  {site.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </nav>
     </footer>

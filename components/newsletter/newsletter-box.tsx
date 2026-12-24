@@ -1,9 +1,13 @@
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { cn } from '@/lib/utils'
 
+// Inline signup copy for blog posts, /best-true-crime-podcasts and podcast pages.
+// Describes the issue as it is actually sent (five podcasts every Sunday); keep
+// it in step with lib/newsletter/render.ts. Figures are the verified media-kit
+// numbers also used on /promote-your-podcast: update both together.
 export const NEWSLETTER_BOX_DEFAULTS = {
-  headline: 'Never run out of something to listen to',
-  body: 'Every Sunday we email five true crime podcasts worth your time — new shows, hidden gems and established favourites, hand-picked by a human. Free, once a week, unsubscribe any time.',
+  headline: 'Get our Sunday true crime picks',
+  body: 'Five hand-picked, bingeable true crime podcasts every Sunday. Read by 200+ fans (51.6% open rate). Free, unsubscribe any time.',
   button: "Get this Sunday's five",
 }
 

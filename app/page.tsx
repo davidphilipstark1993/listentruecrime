@@ -20,6 +20,7 @@ import { stripHtml } from '@/lib/utils'
 import { shopEnabled } from '@/lib/shop/config'
 import { BASE, CURRENT_YEAR } from '@/lib/seo/config'
 import { HomepageShopPromo } from '@/components/shop/homepage-promo'
+import { PromotePodcastBanner } from '@/components/promotion/promote-podcast-banner'
 
 // The homepage owns the head term "true crime podcasts"; /best-true-crime-podcasts
 // owns "best" (and "top"/"good"), /new-true-crime-podcasts owns "new".
@@ -402,7 +403,11 @@ export default async function HomePage() {
         {shopEnabled() && <HomepageShopPromo />}
 
         {/* Cross-promotion (managed in /admin/ads) — renders nothing when no advert is live */}
-        <AdSlot placement="homepage_promo" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6" />
+        <AdSlot
+          placement="homepage_promo"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6"
+          fallback={<PromotePodcastBanner location="homepage" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6" />}
+        />
 
 
         {/* ═══════════════ TOP COMMUNITY RATED ═══════════════ */}

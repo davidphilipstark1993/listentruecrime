@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { CAMPAIGN_TIMING_VALUES, PROMOTION_INTEREST_VALUES } from '@/lib/promotion/packages'
+import { CAMPAIGN_TIMING_VALUES, PROMOTION_INTEREST_VALUES, siteSponsorFallback } from '@/lib/promotion/packages'
 import { sendPromotionEnquiryAdminEmail, sendPromotionEnquiryConfirmationEmail } from '@/lib/email/promotion-enquiry'
 
 // Public endpoint for /promote-your-podcast/contact. Saves the enquiry
@@ -72,11 +72,21 @@ export async function POST(req: Request) {
     .limit(1)
   if (recent?.length) return NextResponse.json({ ok: true })
 
-  const { data: saved, error: insertError } = await supabase
+  let { data: saved, error: insertError } = await supabase
     .from('podcast_promotion_enquiries')
     .insert(enquiry)
     .select('id')
     .single()
+
+  // site_sponsor needs migration 052. Until it is applied the check constraint
+  // rejects it (23514), so keep the lead as 'not_sure' with the tier noted.
+  if (insertError?.code === '23514' && enquiry.package_interest === 'site_sponsor') {
+    ;({ data: saved, error: insertError } = await supabase
+      .from('podcast_promotion_enquiries')
+      .insert(siteSponsorFallback(enquiry))
+      .select('id')
+      .single())
+  }
 
   if (insertError) console.error('Promotion enquiry insert error:', insertError.message)
 

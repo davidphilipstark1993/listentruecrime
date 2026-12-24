@@ -100,16 +100,20 @@ export function buildCheckoutSessionParams(args: {
   base: string
   campaignId: string
   input: Pick<CheckoutInput, 'package' | 'podcast_name' | 'email' | 'start_date'>
+  /** Stripe coupon for the intro first month (lib/promotion/intro.ts). Monthly packages only. */
+  introCouponId?: string | null
 }): Stripe.Checkout.SessionCreateParams {
   const { base, campaignId, input } = args
   const pkg = packageOrThrow(input.package)
   const mode = checkoutMode(pkg)
+  const intro = Boolean(args.introCouponId && pkg.intro && mode === 'subscription')
   const metadata = {
     kind: PROMOTION_CHECKOUT_KIND,
     campaign_id: campaignId,
     package: pkg.id,
     podcast_name: input.podcast_name.slice(0, 200),
     requested_start: input.start_date,
+    ...(intro ? { intro_first_month: 'true' } : {}),
   }
   return {
     mode,
@@ -134,7 +138,8 @@ export function buildCheckoutSessionParams(args: {
       : {
           payment_intent_data: { metadata, description: `${pkg.name}: ${input.podcast_name}`.slice(0, 500) },
         }),
-    allow_promotion_codes: false,
+    // Stripe accepts either a discount or promotion codes, never both.
+    ...(intro ? { discounts: [{ coupon: args.introCouponId! }] } : { allow_promotion_codes: false }),
     // LTC sells promotion as itself, not through Stripe as merchant of record:
     // keep Managed Payments off explicitly so an account-level default can't
     // turn it on for these sessions.
