@@ -44,7 +44,7 @@ export async function collectAffiliateClicks(now: Date, db: SupabaseClient): Pro
   })), LAUNCH.affiliate_clicks, to), LAUNCH.affiliate_clicks, to)
 }
 
-const PAID_INTEREST = new Set(['featured', 'newsletter', 'package', 'not_sure'])
+const PAID_INTEREST = new Set(['featured', 'newsletter', 'package', 'site_sponsor', 'not_sure'])
 const QUALIFIED_STATUS = new Set(['contacted', 'quoted', 'won', 'completed'])
 
 /** Interested in paid promotion, and taken forward by us. Free listings never count. */

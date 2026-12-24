@@ -1,4 +1,5 @@
 import { BookshopPage, bookshopMetadata } from '@/components/affiliates/bookshop-page'
+import { shopEnabled } from '@/lib/shop/config'
 
 export const revalidate = 3600
 
@@ -33,6 +34,15 @@ export default async function BookshopGiftsPage() {
           href: '/bookshop/listening',
           linkLabel: 'Listening gear',
         },
+        // Our own merch, only while the shop is switched on
+        ...(shopEnabled()
+          ? [{
+              heading: 'ListenTrueCrime Merch',
+              body: 'Original true crime sweatshirts, t-shirts and mugs designed for late-night listeners — printed to order and shipped directly from our own shop.',
+              href: '/shop',
+              linkLabel: 'Browse the ListenTrueCrime Shop',
+            }]
+          : []),
       ]}
     />
   )

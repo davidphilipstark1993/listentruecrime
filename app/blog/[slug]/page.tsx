@@ -41,6 +41,7 @@ import { AffiliateLink } from '@/components/affiliates/affiliate-link'
 import { AffiliateDisclosure } from '@/components/affiliates/affiliate-disclosure'
 import { AudibleBanner } from '@/components/affiliates/audible-banner'
 import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
+import { PromotePodcastBanner } from '@/components/promotion/promote-podcast-banner'
 
 const AUDIBLE_INLINE_TAG = '<AudibleInline />'
 const AD_TOP_TAG = '<AdTopInline />'
@@ -458,7 +459,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               />
 
               {/* Cross-promotion (managed in /admin/ads) */}
-              {post.crossPromo !== false && <AdSlot placement="article" className="mt-10" />}
+              {post.crossPromo !== false && (
+                <AdSlot placement="article" className="mt-10" fallback={<PromotePodcastBanner location="article" className="mt-10" />} />
+              )}
 
               <ShareButtons title={post.title} url={postUrl} />
 

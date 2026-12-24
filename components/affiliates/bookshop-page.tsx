@@ -28,6 +28,7 @@ export const BOOKSHOP_CATEGORIES = [
 export const BOOKSHOP_GUIDES = [
   { href: '/blog/best-true-crime-books-2027', label: 'Best True Crime Books 2027' },
   { href: '/blog/best-true-crime-books-on-kindle', label: 'Best True Crime Books on Kindle' },
+  { href: '/blog/best-true-crime-audiobooks-on-audible', label: 'Best True Crime Audiobooks on Audible' },
   { href: '/blog/best-murder-mystery-games-for-adults', label: 'Best Murder Mystery Games for Adults' },
   { href: '/blog/best-cold-case-file-games', label: 'Best Cold Case File Games' },
   { href: '/blog/best-headphones-for-listening-to-podcasts', label: 'Best Headphones for Listening to Podcasts' },

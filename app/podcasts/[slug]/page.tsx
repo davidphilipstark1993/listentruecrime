@@ -12,6 +12,7 @@ import { HelpfulWidget } from '@/components/podcasts/helpful-widget'
 import { ReviewForm } from '@/components/podcasts/review-form'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
+import { NewsletterBox } from '@/components/newsletter/newsletter-box'
 import { buildBreadcrumbSchema } from '@/lib/seo/content'
 import { countryDisplayName } from '@/lib/country-names'
 import { listenLinks, websiteLink } from '@/lib/platform-urls'
@@ -47,6 +48,7 @@ import { AdSlot } from '@/components/ads/ad-slot'
 import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 import { ratingStatsOf } from '@/lib/rating-stats'
 import { getProfileExtras } from '@/lib/seo/podcast-profile-extras'
+import { PromotePodcastBanner } from '@/components/promotion/promote-podcast-banner'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -612,6 +614,9 @@ export default async function PodcastPage({ params }: Props) {
                 </div>
               )}
 
+              {/* Inline newsletter signup, between the verdict and the community section */}
+              <NewsletterBox source="podcast_page_inline" />
+
               {/* Rate this — #rate is linked directly from newsletter emails */}
               <div id="rate" className="scroll-mt-24">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4">
@@ -703,7 +708,7 @@ export default async function PodcastPage({ params }: Props) {
               </div>
 
               {/* Cross-promotion (managed in /admin/ads) */}
-              <AdSlot placement="podcast_review" />
+              <AdSlot placement="podcast_review" fallback={<PromotePodcastBanner location="podcast_review" stacked />} />
 
               {/* Categories this podcast belongs to */}
               {podcastCategories.length > 0 && (

@@ -12,8 +12,11 @@ export async function sendPromotionBookingConfirmation(args: {
   podcastName: string
   pkg: PromotionPackage
   requestedStart: string | null
+  /** Overrides the price shown, e.g. for an intro first month. */
+  priceLabel?: string
 }): Promise<boolean> {
   const { to, contactName, podcastName, pkg, requestedStart } = args
+  const priceLabel = args.priceLabel ?? pkg.price
   const start = requestedStart
     ? new Date(`${requestedStart}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     : null
@@ -22,7 +25,7 @@ export async function sendPromotionBookingConfirmation(args: {
   const text = [
     `Hi ${contactName || 'there'},`,
     '',
-    `Thank you for booking ${pkg.name} (${pkg.price}) for ${podcastName}. Your payment has gone through, and Stripe will email your receipt separately.`,
+    `Thank you for booking ${pkg.name} (${priceLabel}) for ${podcastName}. Your payment has gone through, and Stripe will email your receipt separately.`,
     '',
     'What happens next:',
     `1. We check ${podcastName} meets our listing guidelines and, if it isn’t listed yet, add it to the directory.`,
