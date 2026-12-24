@@ -1,4 +1,5 @@
 import { BASE } from '@/lib/seo/config'
+import { OTHER_PROJECTS } from '@/lib/site/other-projects'
 
 export async function GET() {
   const content = `# ListenTrueCrime
@@ -68,6 +69,12 @@ A compact listing of every podcast in our database (name, verdict, binge score, 
 ListenTrueCrime was built to cut through the noise of podcast discovery. Every show in our database is reviewed on consistent dimensions — giving listeners the signal, not the noise.
 
 Contact: info@listentruecrime.com
+
+## Related sites
+
+Other websites run by the same owner:
+
+${OTHER_PROJECTS.map(site => `- ${site.label}: ${site.href}`).join('\n')}
 `
 
   return new Response(content, {
