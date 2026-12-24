@@ -103,8 +103,14 @@ How the site reads the answer (PRs #200, #201):
   `lib/consent/config.ts`. Nothing counts until the visitor has answered.
 - Ads need purpose 1 and Google as a vendor (755); personalised ads also need
   purposes 3 and 4; analytics needs purposes 1, 8 and 9.
-- Ad requests start paused in every mode and are released only on that answer, or
-  when Google reports consent does not apply. If the message fails to load, no ads.
+- Ad requests start paused in every mode: pages are cached, so the same HTML goes to
+  every country. In the UK, EEA and Switzerland they are released only on that answer; if
+  the message fails to load, no ads.
+- Outside those places (`/api/consent-region`, from Vercel's country header) ads are
+  released at once, without waiting for Google's script (owner's request, 23 Dec 2026).
+  An unknown country counts as needing consent, opt-out signals still mean
+  non-personalised ads and no analytics, and if Google says the GDPR applies after all,
+  requests are paused again until the visitor answers.
 - A visitor who declines gets no ads at all, not Google's limited ads. This is a
   deliberate cautious choice; do not relax it to raise revenue without the owner's
   decision.
@@ -115,6 +121,16 @@ How the site reads the answer (PRs #200, #201):
 Tested 16 Dec 2026 from the UK with cleared cookies: message shown; no ad or analytics
 requests before an answer; Do not consent, Consent, a partial choice (storage only)
 and withdrawal each gave the expected result.
+
+## In-content units
+
+Eligible articles and podcast pages have room for two labelled units in the text flow:
+below the opening section and about halfway (`lib/adsense/units.ts`,
+`components/adsense/ad-unit.tsx`). They follow the same eligibility check as the ad code
+and draw nothing until ads are allowed for the visitor. Each needs a Display ad unit
+created in AdSense, with its numeric ID in `NEXT_PUBLIC_ADSENSE_SLOT_TOP` or
+`NEXT_PUBLIC_ADSENSE_SLOT_MID`; without an ID that unit is not rendered. No overlays,
+anchors or interstitials.
 
 ## Account settings
 

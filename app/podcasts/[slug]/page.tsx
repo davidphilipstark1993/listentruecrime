@@ -25,6 +25,8 @@ import { Assessment } from '@/components/podcasts/assessment'
 import { getGuide } from '@/content/podcasts/guides'
 import { Guide } from '@/components/podcasts/guide'
 import { AdCode } from '@/components/adsense/ad-code'
+import { AdUnit } from '@/components/adsense/ad-unit'
+import { inContentSlots } from '@/lib/adsense/units'
 import { distinctDescription, distinctSummary, podcastInput } from '@/lib/adsense/content'
 import { getAuthor } from '@/lib/authors'
 import { BASE } from '@/lib/seo/config'
@@ -292,6 +294,9 @@ export default async function PodcastPage({ params }: Props) {
     })),
   }
 
+  const adText = podcastInput(podcast, { assessment, guide: guide ?? undefined, extras: extras ?? undefined, copied }).text
+  const adSlots = await inContentSlots(`/podcasts/${slug}`, adText)
+
   return (
     <>
       {/* No PodcastSeries markup for a profile that is about a TV show with no podcast feed */}
@@ -300,7 +305,7 @@ export default async function PodcastPage({ params }: Props) {
       {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       {personSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />}
 
-      <AdCode path={`/podcasts/${slug}`} text={podcastInput(podcast, { assessment, guide: guide ?? undefined, extras: extras ?? undefined, copied }).text} />
+      <AdCode path={`/podcasts/${slug}`} text={adText} />
       <Header />
 
       <main id="main-content" className="pt-16">
@@ -502,6 +507,9 @@ export default async function PodcastPage({ params }: Props) {
                 </div>
               )}
 
+              {/* AdSense, ad-eligible pages only: below the opening section */}
+              {adSlots.top && <AdUnit slot={adSlots.top} className="my-0" />}
+
               {/* Who is it for */}
               {whoIsItFor.length > 0 && (
                 <div className="card p-5 sm:p-6">
@@ -562,6 +570,9 @@ export default async function PodcastPage({ params }: Props) {
                   <p className="text-stone-muted text-sm leading-relaxed">{startWith}</p>
                 </div>
               )}
+
+              {/* AdSense: about halfway */}
+              {adSlots.mid && <AdUnit slot={adSlots.mid} className="my-0" />}
 
               {/* Episode titles as published, so readers can judge the subject matter */}
               {feed && feed.recent_episodes.length > 0 && (

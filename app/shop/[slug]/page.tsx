@@ -80,10 +80,12 @@ export default async function ProductPage({ params }: { params: { slug: string }
             )}
 
             <div className="mt-10 divide-y divide-white/[0.06] border-y border-white/[0.06]">
-              <details className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold uppercase tracking-wider text-stone">Size guide <span className="text-stone-subtle transition group-open:rotate-45">+</span></summary>
-                <div className="mt-4"><SizeGuideTable guide={product.sizeGuide} /></div>
-              </details>
+              {product.sizeGuide && (
+                <details className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold uppercase tracking-wider text-stone">Size guide <span className="text-stone-subtle transition group-open:rotate-45">+</span></summary>
+                  <div className="mt-4"><SizeGuideTable guide={product.sizeGuide} /></div>
+                </details>
+              )}
               <details className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold uppercase tracking-wider text-stone">Delivery and returns <span className="text-stone-subtle transition group-open:rotate-45">+</span></summary>
                 <div className="mt-4"><DeliveryInfo /></div>

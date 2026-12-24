@@ -1,9 +1,6 @@
 import type { SizeGuide } from '@/lib/shop/types'
 
-export function SizeGuideTable({ guide }: { guide: SizeGuide | null }) {
-  if (!guide) {
-    return <p className="text-sm text-stone-muted">The size chart for this product will appear here once the final item is confirmed. Until then, please check back before ordering.</p>
-  }
+export function SizeGuideTable({ guide }: { guide: SizeGuide }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">

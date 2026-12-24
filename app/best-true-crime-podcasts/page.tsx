@@ -16,6 +16,8 @@ import { buildFAQSchema, buildBreadcrumbSchema } from '@/lib/seo/content'
 import { BASE, CURRENT_YEAR, ogDefaults } from '@/lib/seo/config'
 import { getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 import { FurtherReading } from '@/components/affiliates/further-reading'
+import { FeaturedThisMonth } from '@/components/promotion/featured-this-month'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
 import { POPULAR_GUIDES } from '@/lib/seo/popular-guides'
 import { rankPodcasts } from '@/lib/best-of-meta'
 import {
@@ -217,6 +219,12 @@ export default async function BestTrueCrimePodcastsPage() {
             {' · '}<Link href="/how-we-review" className="hover:text-stone underline underline-offset-2">How we review</Link>
           </p>
         </section>
+
+        {/* Paid slot (labelled) and Audible trial. Both sit outside every editorial list. */}
+        <div className="max-w-5xl mx-auto mb-14 px-4 sm:px-6 lg:px-8 grid gap-6 md:grid-cols-2 items-start">
+          <FeaturedThisMonth placement="promoted_best" location="best_podcasts" />
+          <AudibleBanner placement="best_podcasts-top" />
+        </div>
 
         {/* How we chose: unique editorial intro (150-250 words). Shows named here are
             all in BEST_PICKS; update this copy if they leave the list. */}

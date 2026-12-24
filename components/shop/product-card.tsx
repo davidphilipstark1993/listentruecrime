@@ -67,7 +67,7 @@ export function ProductCard({ product, priority = false }: { product: PublicProd
                 <Dialog.Title className="font-serif text-2xl text-stone">{product.title}</Dialog.Title>
                 <Dialog.Description className="mt-2 text-sm text-stone-muted">{product.shortDescription}</Dialog.Description>
                 <div className="mt-5"><PurchasePanel product={product} compact /></div>
-                <Link href={href} className="mt-5 inline-block text-sm text-crimson hover:underline">Full details, size guide and delivery →</Link>
+                <Link href={href} className="mt-5 inline-block text-sm text-crimson hover:underline">{product.sizeGuide ? 'Full details, size guide and delivery' : 'Full details and delivery'} →</Link>
               </div>
             </div>
           </Dialog.Content>
