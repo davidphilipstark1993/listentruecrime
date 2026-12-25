@@ -51,7 +51,7 @@ async function activate(env: Record<string, string>, sub: Record<string, unknown
 
 describe('the promised Top 10 is sent on every provider branch', () => {
   for (const [name, env] of Object.entries(ENV)) {
-    for (const source of ['exit_intent', 'lead_magnet', 'best_page_lead_magnet', 'category_lead_cold-cases']) {
+    for (const source of ['exit_intent', 'lead_magnet', 'best_page_lead_magnet', 'category_lead_cold-cases', 'browse_bottom']) {
       it(`${name}: ${source}`, async () => {
         const mails = await activate(env, { source })
         expect(mails.map(m => m.subject)).toEqual(['Your Top 10 True Crime Podcasts 🎧']) // one email, not two

@@ -75,7 +75,7 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
   {
     key: 'promoted_best',
     label: 'Promoted: best podcasts page',
-    where: 'The labelled "Featured this month" slot near the top of /best-true-crime-podcasts. It is not part of the ranked list.',
+    where: 'The labelled "Featured this month" slot near the top of /best-true-crime-podcasts and every /best/... list. It is not part of any ranked list.',
     layout: 'promoted',
     maxAds: 1,
     promoted: true,

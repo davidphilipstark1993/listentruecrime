@@ -19,6 +19,7 @@ import { getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 import { FurtherReading } from '@/components/affiliates/further-reading'
 import { FeaturedThisMonth } from '@/components/promotion/featured-this-month'
 import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 import { POPULAR_GUIDES } from '@/lib/seo/popular-guides'
 import { rankPodcasts } from '@/lib/best-of-meta'
 import {
@@ -505,6 +506,8 @@ export default async function BestTrueCrimePodcastsPage() {
             />
           </section>
         )}
+
+        <ContextualShopStrip source="best-hub" frameClassName="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-16" />
 
         {/* FAQ */}
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">

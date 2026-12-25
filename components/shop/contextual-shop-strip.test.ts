@@ -42,6 +42,7 @@ describe('pickStripProducts', () => {
 describe('withShopUtm', () => {
   it('tags links with the page type', () => {
     expect(withShopUtm('/shop', 'podcasts-like')).toBe('/shop?utm_source=ltc_site&utm_medium=contextual_strip&utm_campaign=podcasts-like')
+    expect(withShopUtm('/shop', 'best-hub')).toBe('/shop?utm_source=ltc_site&utm_medium=contextual_strip&utm_campaign=best-hub')
     expect(withShopUtm('/shop?x=1', 'blog')).toBe('/shop?x=1&utm_source=ltc_site&utm_medium=contextual_strip&utm_campaign=blog')
   })
 })

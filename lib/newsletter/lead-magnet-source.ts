@@ -5,8 +5,9 @@
 //   lead_magnet              NewsletterLeadMagnet's default
 //   best_page_lead_magnet    /best-true-crime-podcasts
 //   category_lead_<slug>     /category/[slug]
+//   browse_bottom            /browse
 export function promisesTop10(source: unknown): boolean {
-  return typeof source === 'string' && /^(exit_intent|(.+_)?lead_magnet|category_lead_.+)$/.test(source)
+  return typeof source === 'string' && /^(exit_intent|(.+_)?lead_magnet|category_lead_.+|browse_bottom)$/.test(source)
 }
 
 /** source_detail value for someone who first signed up elsewhere, then asked for the list before confirming. */

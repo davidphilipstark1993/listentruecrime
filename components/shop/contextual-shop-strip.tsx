@@ -8,7 +8,16 @@ import type { PublicProduct } from '@/lib/shop/types'
 import { cn } from '@/lib/utils'
 import { ProductImage } from './product-image'
 
-export type ShopStripSource = 'blog' | 'podcast' | 'podcasts-like'
+export type ShopStripSource =
+  | 'blog'
+  | 'podcast'
+  | 'podcasts-like'
+  | 'best-hub'
+  | 'best-of'
+  | 'browse'
+  | 'category'
+  | 'editors-choice'
+  | 'documentaries'
 
 interface ContextualShopStripProps {
   source: ShopStripSource
@@ -18,7 +27,7 @@ interface ContextualShopStripProps {
   frameClassName?: string
 }
 
-// Every article and podcast page renders this strip, so the catalogue is
+// Every article, podcast and hub page renders this strip, so the catalogue is
 // read once an hour and shared, rather than queried per page in a build.
 const getStripCatalogue = unstable_cache(() => getAllProducts(), ['contextual-shop-strip'], { revalidate: 3600 })
 
