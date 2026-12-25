@@ -4,6 +4,8 @@ import { getDocumentaryPosts } from '@/lib/blog'
 import { getDocumentaryCollections } from '@/lib/documentary-collections'
 import { PostCard } from '@/components/blog/PostCard'
 import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { BASE } from '@/lib/seo/config'
@@ -131,6 +133,9 @@ export default function DocumentariesPage() {
               <PostCard key={post.slug} post={post} />
             ))}
           </div>
+
+          <AudibleBanner placement="documentaries-bottom" className="mt-12" />
+          <ContextualShopStrip source="documentaries" className="mt-8" />
 
           <div className="mt-12 rounded-xl border border-white/[0.07] bg-ink-800/40 p-6 text-sm text-stone-muted">
             Looking for something to listen to instead? Try our guides to the{' '}

@@ -10,6 +10,10 @@ import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { RelatedBooks } from '@/components/affiliates/related-books'
+import { FeaturedThisMonth } from '@/components/promotion/featured-this-month'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 import { BEST_OF_PAGES, getBestOfPage } from '@/lib/best-of'
 import { CATEGORIES } from '@/lib/types/database'
 import { BASE, breadcrumbSchema } from '@/lib/seo'
@@ -149,6 +153,12 @@ export default async function BestOfPage({ params }: Props) {
           </div>
         </section>
 
+        {/* Paid slot (labelled) and Audible trial. Both sit outside the editorial list. */}
+        <div className="max-w-5xl mx-auto mb-14 px-4 sm:px-6 lg:px-8 grid gap-6 md:grid-cols-2 items-start">
+          <FeaturedThisMonth placement="promoted_best" location={`best_${slug}`} />
+          <AudibleBanner placement={`best-${slug}-top`} />
+        </div>
+
         {/* Podcast grid */}
         {podcasts.length > 0 ? (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
@@ -171,6 +181,9 @@ export default async function BestOfPage({ params }: Props) {
             </div>
           </section>
         )}
+
+        <RelatedBooks pageKey={`best-${slug}`} placement={`best-${slug}-reading`} />
+        <ContextualShopStrip source="best-of" frameClassName="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12" />
 
         {faqs.length > 0 && (
           <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 section-divider pt-12">

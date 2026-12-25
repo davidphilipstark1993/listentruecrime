@@ -17,6 +17,8 @@ import { POPULAR_GUIDES } from '@/lib/seo/popular-guides'
 import { clampMeta } from '@/lib/seo/new-podcasts'
 import type { Podcast, RatingStats } from '@/lib/types/database'
 import { RelatedBooks } from '@/components/affiliates/related-books'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -221,6 +223,10 @@ export default async function CategoryPage({ params }: Props) {
 
         <RelatedBooks pageKey={`category-${slug}`} placement="category-reading" />
 
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+          <AudibleBanner placement={`category-${slug}-mid`} />
+        </div>
+
         {/* ── FAQ ── */}
         {seo?.faqs && (
           <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -246,6 +252,8 @@ export default async function CategoryPage({ params }: Props) {
         <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
           <NewsletterLeadMagnet variant="banner" source={`category_lead_${slug}`} />
         </section>
+
+        <ContextualShopStrip source="category" frameClassName="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-10" />
 
         {/* ── Popular guides ── */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 section-divider">

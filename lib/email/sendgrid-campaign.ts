@@ -55,6 +55,12 @@ export async function sendNewsletterCampaignViaSendGrid(
           { type: 'text/html', value: newsletter.html_content },
         ],
         categories: [`newsletter-${newsletter.id}`],
+        // Set per send, so opens and clicks are recorded whatever the shared account's defaults are.
+        // Links in the plain text part are left alone: rewritten, they show as long tracking URLs.
+        tracking_settings: {
+          click_tracking: { enable: true, enable_text: false },
+          open_tracking: { enable: true },
+        },
         ...(groupId ? { asm: { group_id: groupId } } : {}),
       }),
     })

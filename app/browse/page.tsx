@@ -7,6 +7,9 @@ import { PodcastCard } from '@/components/podcasts/podcast-card'
 import { BrowseControls } from '@/components/browse/browse-controls'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { Pagination } from '@/components/ui/pagination'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { NewsletterLeadMagnet } from '@/components/newsletter/newsletter-lead-magnet'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 import { BASE, ogDefaults } from '@/lib/seo/config'
 import { getPodcastCount, roundedPodcastCount } from '@/lib/podcast-count'
 import type { Podcast, RatingStats } from '@/lib/types/database'
@@ -198,6 +201,16 @@ export default async function BrowsePage({ searchParams }: Props) {
         )}
 
         <Pagination currentPage={page} totalPages={totalPages} basePath="/browse" searchParams={preservedParams} />
+
+        {podcasts.length > 0 && (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-12">
+              <AudibleBanner placement="browse-bottom" />
+              <NewsletterLeadMagnet variant="banner" source="browse_bottom" />
+            </div>
+            <ContextualShopStrip source="browse" className="mt-8" />
+          </>
+        )}
       </main>
       <Footer />
     </>

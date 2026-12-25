@@ -8,6 +8,8 @@ import { supabasePublic } from '@/lib/supabase/public'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { NewsletterForm } from '@/components/newsletter/newsletter-form'
+import { AudibleBanner } from '@/components/affiliates/audible-banner'
+import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
 import { BASE, breadcrumbSchema } from '@/lib/seo'
 import { ogDefaults } from '@/lib/seo/config'
 import { cn, countryFlag, scoreBg } from '@/lib/utils'
@@ -267,6 +269,11 @@ export default async function EditorsChoicePage() {
             )
           })}
         </div>
+
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+          <AudibleBanner placement="editors-choice-bottom" />
+        </div>
+        <ContextualShopStrip source="editors-choice" frameClassName="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-8" />
 
         {/* ── Newsletter CTA ────────────────────────────────────────────────── */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 section-divider pt-16">
