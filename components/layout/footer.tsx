@@ -174,7 +174,7 @@ export function Footer() {
 
         {/* The owner's other sites (see lib/site/other-projects.ts) */}
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-0">
-          <p className="text-stone-subtle text-2xs uppercase tracking-widest">More projects</p>
+          <p className="text-stone-subtle text-2xs uppercase tracking-widest">Our other sites</p>
           <ul className="flex flex-wrap items-center gap-x-4 md:gap-x-3 gap-y-0">
             {OTHER_PROJECTS.map(site => (
               <li key={site.href}>
