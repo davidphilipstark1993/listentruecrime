@@ -106,6 +106,8 @@ export function buildCheckoutSessionParams(args: {
   agreedPence?: number | null
   /** Where Stripe's back link goes; defaults to the promote page. */
   cancelUrl?: string
+  /** Paying an offer from the advertiser page: if the checkout expires, the offer stays open. */
+  fromOffer?: boolean
   now?: Date
 }): Stripe.Checkout.SessionCreateParams {
   const { base, campaignId, input } = args
@@ -124,6 +126,7 @@ export function buildCheckoutSessionParams(args: {
     podcast_name: input.podcast_name.slice(0, 200),
     requested_start: input.start_date,
     ...(intro ? { intro_first_month: 'true' } : {}),
+    ...(args.fromOffer ? { from_offer: 'true' } : {}),
   }
   return {
     mode,
