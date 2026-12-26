@@ -34,10 +34,10 @@ export async function PromotePodcastBanner({ location, className, stacked = fals
           <div className="min-w-0 flex-1">
             <p className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-2">For true crime podcasters &amp; brands</p>
             <p className={cn('font-serif text-lg text-stone leading-snug mb-2', !stacked && 'sm:text-xl')}>
-              Reach 4,300+ monthly true crime listeners actively hunting for their next binge
+              Reach true crime listeners while they choose their next podcast
             </p>
             <p className="text-stone-muted text-xs sm:text-sm leading-relaxed">
-              {featured} · Sunday Newsletter (51.6% open rate) · Site-Wide Sponsorships
+              {featured} · Sunday newsletter · Site-wide sponsorship
             </p>
           </div>
           <TrackedLink

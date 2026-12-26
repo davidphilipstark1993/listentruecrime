@@ -3,11 +3,10 @@ import { cn } from '@/lib/utils'
 
 // Inline signup copy for blog posts, /best-true-crime-podcasts and podcast pages.
 // Describes the issue as it is actually sent (five podcasts every Sunday); keep
-// it in step with lib/newsletter/render.ts. Figures are the verified media-kit
-// numbers also used on /promote-your-podcast: update both together.
+// it in step with lib/newsletter/render.ts.
 export const NEWSLETTER_BOX_DEFAULTS = {
   headline: 'Get our Sunday true crime picks',
-  body: 'Five hand-picked, bingeable true crime podcasts every Sunday. Read by 200+ fans (51.6% open rate). Free, unsubscribe any time.',
+  body: 'Five hand-picked, bingeable true crime podcasts every Sunday. Free, unsubscribe any time.',
   button: "Get this Sunday's five",
 }
 
