@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { renderNewsletterHtml, renderNewsletterPlainText, type NewsletterRenderItem, type NewsletterRenderInput, type NewsletterSponsor } from './render'
 import { sendNewsletterCampaign } from '@/lib/email/newsletter-campaign'
-import { loadIssueSponsor } from '@/lib/promotion/newsletter-sponsor'
+import { loadIssueSponsor, loadSiteSponsor } from '@/lib/promotion/newsletter-sponsor'
 import type { Newsletter, NewsletterSubmission } from '@/lib/types/database'
 
 /**
@@ -44,8 +44,8 @@ async function buildRenderItems(supabase: SupabaseClient, approved: NewsletterSu
   }))
 }
 
-function newsletterRenderInput(n: Newsletter, items: NewsletterRenderItem[], sponsor: NewsletterSponsor | null): NewsletterRenderInput {
-  return { title: n.title, intro: n.intro, editorsNote: n.editors_note, body: n.body, conclusion: n.conclusion, sponsor, items }
+function newsletterRenderInput(n: Newsletter, items: NewsletterRenderItem[], sponsor: NewsletterSponsor | null, siteSponsor: NewsletterSponsor | null): NewsletterRenderInput {
+  return { title: n.title, intro: n.intro, editorsNote: n.editors_note, body: n.body, conclusion: n.conclusion, sponsor, siteSponsor, items }
 }
 
 async function loadApprovedSubmissions(supabase: SupabaseClient, newsletterId: string): Promise<NewsletterSubmission[]> {
@@ -69,15 +69,19 @@ export async function previewManualNewsletter(supabase: SupabaseClient, newslett
 
   const approved = await loadApprovedSubmissions(supabase, newsletterId)
   const items = await buildRenderItems(supabase, approved)
-  const { sponsor } = await loadIssueSponsor(supabase, newsletter)
-  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items, sponsor)
+  const [{ sponsor }, { sponsor: siteSponsor }] = await Promise.all([loadIssueSponsor(supabase, newsletter), loadSiteSponsor(supabase, newsletter)])
+  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items, sponsor, siteSponsor)
   return { newsletter, html: renderNewsletterHtml(input) }
 }
+
+/** Resend's batch size, the smaller of the two providers. Up to this many go out in one request, or not at all. */
+const SINGLE_REQUEST_LIMIT = 100
 
 export type SendResult =
   | { ok: true; sentCount: number; campaignId: string; sponsorLeftOut: string | null }
   | { ok: false; reason: 'not_ready'; approvedCount: number; explicitlyApproved: boolean }
   | { ok: false; reason: 'no_subscribers' }
+  | { ok: false; reason: 'already_sending'; since: string | null }
 
 /**
  * The one place that actually sends a manually-curated newsletter. Called
@@ -121,7 +125,13 @@ export async function sendApprovedManualNewsletter(supabase: SupabaseClient, new
     await supabase.from('newsletters').update({ sponsor_ad_id: null }).eq('id', newsletterId) // so reports never claim it ran
   }
 
-  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items, sponsor)
+  const { sponsor: siteSponsor, problem: siteSponsorLeftOut } = await loadSiteSponsor(supabase, newsletter)
+  if (siteSponsorLeftOut) {
+    console.warn(`Site sponsor left out of issue #${newsletter.issue_number}: ${siteSponsorLeftOut}`)
+    await supabase.from('newsletters').update({ site_sponsor_ad_id: null }).eq('id', newsletterId)
+  }
+
+  const input: NewsletterRenderInput = newsletterRenderInput(newsletter, items, sponsor, siteSponsor)
   const html_content = renderNewsletterHtml(input)
   const plain_text_content = renderNewsletterPlainText(input)
   await supabase.from('newsletters').update({ html_content, plain_text_content }).eq('id', newsletterId)
@@ -129,12 +139,31 @@ export async function sendApprovedManualNewsletter(supabase: SupabaseClient, new
   const { data: subscribers } = await supabase.from('newsletter_subscribers').select('email, referral_code').eq('status', 'active')
   if (!subscribers?.length) return { ok: false, reason: 'no_subscribers' }
 
-  const { campaignId, sentCount } = await sendNewsletterCampaign({ ...newsletter, html_content, plain_text_content }, subscribers)
+  // Only one sender can take the issue. "Send now", the Sunday job and a second
+  // run of either all pass through here, so subscribers never get two copies.
+  const { data: claimed, error: claimError } = await supabase.from('newsletters').update({ sending_started_at: new Date().toISOString() })
+    .eq('id', newsletterId).eq('status', 'approved').is('sending_started_at', null).select('id')
+  if (claimError) throw new Error(`Could not start sending: ${claimError.message}`)
+  if (!claimed?.length) return { ok: false, reason: 'already_sending', since: newsletter.sending_started_at ?? null }
+
+  let sent: { campaignId: string; sentCount: number }
+  try {
+    sent = await sendNewsletterCampaign({ ...newsletter, html_content, plain_text_content }, subscribers)
+  } catch (err) {
+    // Refused outright and small enough for one request: nobody got it, so a retry
+    // is safe. Otherwise some may have, so the issue stays locked until someone
+    // checks the email provider and approves it again.
+    const message = err instanceof Error ? err.message : ''
+    const refused = message.startsWith('Not sent:') || (/error [45]\d\d/.test(message) && subscribers.length <= SINGLE_REQUEST_LIMIT)
+    if (refused) await supabase.from('newsletters').update({ sending_started_at: null }).eq('id', newsletterId)
+    throw err
+  }
+  const { campaignId, sentCount } = sent
 
   await supabase
     .from('newsletters')
     .update({ status: 'sent', sent_at: new Date().toISOString(), sendgrid_campaign_id: campaignId })
     .eq('id', newsletterId)
 
-  return { ok: true, sentCount, campaignId, sponsorLeftOut }
+  return { ok: true, sentCount, campaignId, sponsorLeftOut: [sponsorLeftOut, siteSponsorLeftOut].filter(Boolean).join('. ') || null }
 }

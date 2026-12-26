@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { LayoutDashboard, Mic2, MessageSquare, Upload, ArrowLeft, Users, Star, Compass, Mail, CalendarCheck, ImageIcon, Megaphone, Link2, PanelTop, Store, CornerUpRight, Send, Handshake, TrendingUp, ShieldCheck } from 'lucide-react'
+import { LayoutDashboard, Mic2, MessageSquare, Upload, ArrowLeft, Users, Star, Compass, Mail, CalendarCheck, ImageIcon, Megaphone, Link2, PanelTop, Store, CornerUpRight, Send, Handshake, TrendingUp, ShieldCheck, PoundSterling, Contact, KeyRound } from 'lucide-react'
 
 // Admin pages read live data (subscribers, reviews, ratings…). Without this,
 // pages with no dynamic APIs are prerendered at build time and only show data
@@ -15,6 +15,8 @@ export const metadata: Metadata = { robots: { index: false, follow: false } }
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/growth', label: 'Growth', icon: TrendingUp },
+  { href: '/admin/revenue', label: 'Revenue', icon: PoundSterling },
+  { href: '/admin/crm', label: 'CRM', icon: Contact },
   { href: '/admin/podcasts', label: 'Podcasts', icon: Mic2 },
   { href: '/admin/artwork', label: 'Artwork', icon: ImageIcon },
   { href: '/admin/weekly-newsletter', label: "This Week's Newsletter", icon: CalendarCheck },
@@ -32,6 +34,7 @@ const navItems = [
   { href: '/admin/redirects', label: 'Redirects', icon: CornerUpRight },
   { href: '/admin/ratings', label: 'Ratings', icon: Star },
   { href: '/admin/import', label: 'Import CSV', icon: Upload },
+  { href: '/admin/operations', label: 'Operations Access', icon: KeyRound },
 ]
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

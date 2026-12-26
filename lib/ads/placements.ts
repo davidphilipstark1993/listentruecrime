@@ -114,7 +114,7 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
   {
     key: 'promoted_guide',
     label: 'Promoted: listening guides',
-    where: 'A labelled strip after the recommendations in podcast guides (/blog and /podcasts-like). Never on case articles or anything about a real victim.',
+    where: 'A labelled strip in podcast guides (/blog and /podcasts-like). Never on case articles or anything about a real victim.',
     layout: 'promoted',
     maxAds: 1,
     promoted: true,
@@ -183,6 +183,9 @@ export const AD_PLACEMENT_KEYS = AD_PLACEMENTS.map(p => p.key) as [string, ...st
 export function placementsMatch(placements: string[], isCampaignAd: boolean): boolean {
   return placements.every(k => Boolean(getPlacement(k)?.promoted) === isCampaignAd)
 }
+
+/** Blog categories that recommend shows. "Deep Dives" and "True Crime Cases" cover real cases, so they carry no paid promotion. */
+export const PROMOTED_GUIDE_CATEGORIES = ['Podcast Recommendations', 'Listening Guides', 'Comparisons', 'Beginner Guides', 'New Releases']
 
 /** The slots each package includes. */
 export const PACKAGE_PLACEMENTS: Record<'featured' | 'newsletter' | 'package' | 'site_sponsor', string[]> = {

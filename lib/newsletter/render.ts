@@ -49,6 +49,8 @@ export interface NewsletterRenderInput {
   bookshopPicks?: BookshopPick[]
   /** Campaign sponsor, already checked by loadIssueSponsor (lib/promotion/newsletter-sponsor.ts). */
   sponsor?: NewsletterSponsor | null
+  /** The Site-Wide Sponsor's callout, shown before the five podcasts. */
+  siteSponsor?: NewsletterSponsor | null
   items: NewsletterRenderItem[]
 }
 
@@ -111,13 +113,13 @@ function bookshopRowHtml(input: NewsletterRenderInput): string {
 
 const SPONSOR_NOTE = 'Paid placement. Sponsors have no say in our five picks, reviews or ratings.'
 
-function sponsorRowHtml(s: NewsletterSponsor | null | undefined): string {
+function sponsorRowHtml(s: NewsletterSponsor | null | undefined, label = 'Ad · Sponsored'): string {
   if (!s) return ''
   return `
       <tr>
         <td style="padding:28px 32px 8px;">
           <div style="border:1px solid #262626;border-radius:10px;padding:20px 22px;">
-            <p style="${KICKER_STYLE}">Ad · Sponsored</p>
+            <p style="${KICKER_STYLE}">${label}</p>
             <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
               <td width="80" valign="top" style="padding-right:16px;">
                 <img src="${escHtml(s.imageUrl)}" width="80" height="80" alt="" style="border-radius:10px;display:block;object-fit:cover;" />
@@ -213,6 +215,7 @@ export function renderNewsletterHtml(input: NewsletterRenderInput): string {
       </tr>
       ${textBlockRow("Editor's note", input.editorsNote, { accent: true, top: 28, bottom: 4 })}
       ${textBlockRow(null, input.body ?? input.intro, { top: 24, bottom: 4 })}
+      ${sponsorRowHtml(input.siteSponsor, 'Ad · Site sponsor')}
       <tr><td><table width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
       ${sponsorRowHtml(input.sponsor)}
       ${textBlockRow('Wrapping up', input.conclusion, { top: 28, bottom: 8 })}
@@ -242,6 +245,11 @@ export function renderNewsletterPlainText(input: NewsletterRenderInput): string 
   if (input.editorsNote?.trim()) parts.push("EDITOR'S NOTE", input.editorsNote.trim(), '')
   const body = (input.body ?? input.intro)?.trim()
   if (body) parts.push(body, '')
+
+  if (input.siteSponsor) {
+    const s = input.siteSponsor
+    parts.push('SITE SPONSOR (Ad)', s.title, ...(s.description ? [s.description] : []), `${s.buttonText}: ${s.href}`, SPONSOR_NOTE, '')
+  }
 
   for (const item of input.items.sort((a, b) => a.position - b.position)) {
     const podcastUrl = item.slug ? `${BASE}/podcasts/${item.slug}` : item.websiteUrl ?? ''

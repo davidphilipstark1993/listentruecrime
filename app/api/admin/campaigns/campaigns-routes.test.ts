@@ -201,4 +201,33 @@ describe('newsletter approval', () => {
     t().newsletters[0].status = 'sent'
     expect((await patchIssue(req({ sponsor_ad_id: null }), p(ISSUE))).status).toBe(409)
   })
+  it('sends each issue once, whoever presses send', async () => {
+    const [a, b] = await Promise.all([sendApprovedManualNewsletter(db.current.client, ISSUE), sendApprovedManualNewsletter(db.current.client, ISSUE)])
+    expect(send).toHaveBeenCalledTimes(1)
+    expect([a, b].filter(r => r.ok)).toHaveLength(1)
+  })
+  it('stays locked after an unclear failure, until someone approves it again', async () => {
+    send.mockRejectedValueOnce(new Error('socket hang up'))
+    await expect(sendApprovedManualNewsletter(db.current.client, ISSUE)).rejects.toThrow()
+    expect(await sendApprovedManualNewsletter(db.current.client, ISSUE)).toMatchObject({ ok: false, reason: 'already_sending' })
+    expect((await approveIssue(req(), p(ISSUE))).status).toBe(200)
+    expect(await sendApprovedManualNewsletter(db.current.client, ISSUE)).toMatchObject({ ok: true })
+  })
+  it('can simply be retried when the provider refused it', async () => {
+    send.mockRejectedValueOnce(new Error('SendGrid mail/send error 500: x'))
+    await expect(sendApprovedManualNewsletter(db.current.client, ISSUE)).rejects.toThrow()
+    expect(await sendApprovedManualNewsletter(db.current.client, ISSUE)).toMatchObject({ ok: true })
+  })
+  it('adds a booked promotion and the site sponsor at approval, and labels both', async () => {
+    Object.assign(t().newsletters[0], { status: 'review', sponsor_ad_id: null })
+    Object.assign(t().promotion_campaigns[0], { newsletter_issue_on: '2027-01-17' })
+    t().promotion_campaigns.push({ ...t().promotion_campaigns[0], id: 'brand', name: 'Brand', package: 'site_sponsor', newsletter_issue_on: null })
+    t().ads.push({ ...t().ads[1], id: 'brand-ad', title: 'Brand Game', campaign_id: 'brand', placements: ['sponsor_newsletter'] })
+    expect((await approveIssue(req(), p(ISSUE))).status).toBe(200)
+    expect(t().newsletters[0]).toMatchObject({ sponsor_ad_id: SPONSOR, site_sponsor_ad_id: 'brand-ad', status: 'approved' })
+    await sendApprovedManualNewsletter(db.current.client, ISSUE)
+    expect(sentHtml()).toContain('Ad · Site sponsor')
+    expect(sentHtml()).toContain('Ad · Sponsored')
+    expect(sentHtml()).toContain('utm_content=sponsor_newsletter')
+  })
 })

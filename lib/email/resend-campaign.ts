@@ -3,6 +3,7 @@ import type { Newsletter } from '@/lib/types/database'
 import { REFERRAL_LINK_TAG } from './referral-promo'
 import { referralLink } from '@/lib/referrals/code'
 
+const SENDGRID_UNSUBSCRIBE_TOKEN = '%asm_group_unsubscribe_raw_url%'
 const RESEND_BATCH_SIZE = 100 // Resend's /emails/batch cap per request
 
 interface Recipient {
@@ -27,6 +28,10 @@ export async function sendNewsletterCampaignViaResend(
   const apiKey = process.env.RESEND_API_KEY ? sanitizeEnv(process.env.RESEND_API_KEY) : undefined
   if (!apiKey) throw new Error('RESEND_API_KEY is not configured')
   if (!newsletter.html_content) throw new Error('Newsletter has no generated html_content')
+  // Only SendGrid fills in this link. Without it the unsubscribe link is dead, which isn't lawful to send.
+  if (newsletter.html_content.includes(SENDGRID_UNSUBSCRIBE_TOKEN)) {
+    throw new Error('Not sent: from here the unsubscribe link would not work. Leave the issue approved and the Sunday job will send it, or run the "Weekly Manual Newsletter Send" workflow in GitHub.')
+  }
   if (!recipients.length) throw new Error('No active recipients to send to')
 
   const fromEmail = process.env.RESEND_FROM_EMAIL ? sanitizeEnv(process.env.RESEND_FROM_EMAIL) : 'hello@listentruecrime.com'

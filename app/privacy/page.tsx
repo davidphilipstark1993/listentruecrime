@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           <li><B>Analytics.</B> If analytics is allowed (see &quot;Your choices&quot;), Google Analytics records pages viewed, approximate location, and device and browser type.</li>
           <li><B>Page counts.</B> Whatever your analytics choice, we add one to a daily total for each page you open. Only the page address and the date are used. No cookie is set, and nothing that could identify you or your device is stored with it.</li>
           <li><B>Promotion bookings.</B> If you book promotion for a podcast, your name, email address, the podcast&apos;s details and the date you asked for. Stripe takes the payment; we never see your card details.</li>
-          <li><B>Affiliate clicks.</B> Which link was clicked, on which page and when. We don&apos;t store your IP address, device details or account with it.</li>
+          <li><B>Affiliate clicks.</B> Which link was clicked, on which page, when, and the country it came from. We don&apos;t store your IP address, device details or account with it.</li>
           <li><B>Our own promotions.</B> Which promoted podcast or house advert was seen or clicked, on which page and when. If analytics is allowed, a random code for that browser tab stops us counting the same view twice, and we keep only a scrambled version of it. Podcasts we promote may be given totals, never information about individual visitors.</li>
           <li><B>Messages.</B> Whatever you send when you email us or submit a podcast or promotion enquiry.</li>
           {shopEnabled() && <li><B>Shop orders.</B> See <L href="#shop">Shop orders</L> below.</li>}

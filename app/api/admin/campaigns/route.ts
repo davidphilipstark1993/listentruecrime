@@ -23,5 +23,6 @@ export async function POST(req: Request) {
 
   const { data, error } = await admin.from('promotion_campaigns').insert({ ...columns, enquiry_id: enquiryId }).select('id').single()
   if (error || !data) return NextResponse.json({ error: error?.message ?? 'Could not save' }, { status: 400 })
+  await admin.from('sales_prospects').update({ campaign_id: data.id, ...(columns.status === 'offer_sent' ? { stage: 'proposal' } : {}) }).eq('enquiry_id', enquiryId)
   return NextResponse.json({ ok: true, id: data.id })
 }

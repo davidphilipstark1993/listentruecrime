@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireAdminPage } from '@/lib/supabase/admin-auth'
 import { CampaignForm } from '@/components/admin/campaign-form'
-import { promotionPackages } from '@/lib/promotion/packages'
+import { CAMPAIGN_PACKAGE_IDS } from '@/lib/promotion/packages'
 import { slugify } from '@/lib/utils'
 import { UUID_RE } from '@/lib/promotion/ids'
 
@@ -26,7 +26,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
         initial={{
           name: enquiry.podcast_name,
           podcast_slug: podcast?.slug ?? '',
-          package: promotionPackages.find(p => p.id === enquiry.package_interest)?.id,
+          package: CAMPAIGN_PACKAGE_IDS.find(id => id === enquiry.package_interest),
         }}
       />
     </div>

@@ -40,11 +40,21 @@ describe('referral link in the weekly issue', () => {
     ])
   })
 
+  it('Resend: refuses an issue whose unsubscribe link only SendGrid can fill in', async () => {
+    process.env.RESEND_API_KEY = 're_test'; delete process.env.SENDGRID_API_KEY
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(sendNewsletterCampaign(issue() as any, [{ email: 'a@x.com' }])).rejects.toThrow('unsubscribe link would not work')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('Resend: the placeholder is replaced per recipient and never reaches an inbox', async () => {
     process.env.NEXT_PUBLIC_SHOP_ENABLED = 'true'; process.env.RESEND_API_KEY = 're_test'; delete process.env.SENDGRID_API_KEY
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'r1' }] }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
-    await sendNewsletterCampaign(issue() as any, [{ email: 'a@x.com', referral_code: 'AAAAAA' }, { email: 'b@x.com', referral_code: 'BBBBBB' }])
+    const own = issue()
+    own.html_content = own.html_content.replace('%asm_group_unsubscribe_raw_url%', 'https://example.com/unsubscribe')
+    await sendNewsletterCampaign(own as any, [{ email: 'a@x.com', referral_code: 'AAAAAA' }, { email: 'b@x.com', referral_code: 'BBBBBB' }])
     const mails = JSON.parse((fetchMock.mock.calls[0] as any)[1].body)
     expect(mails[0].html).toContain('ref=AAAAAA'); expect(mails[1].html).toContain('ref=BBBBBB')
     expect(mails[0].html).not.toContain('ref=BBBBBB')

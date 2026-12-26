@@ -27,7 +27,9 @@ const fail = (error: string): LaunchResult => ({ ok: false, error })
 async function freeIssue(db: SupabaseClient, from: string, campaignId: string): Promise<string> {
   const { data, error } = await db.from('promotion_campaigns').select('id, newsletter_issue_on').gte('newsletter_issue_on', from).neq('status', 'cancelled')
   if (error) throw new Error(error.message)
-  const taken = new Set((data ?? []).filter(r => r.id !== campaignId).map(r => r.newsletter_issue_on as string))
+  const { data: issues, error: issuesError } = await db.from('newsletters').select('publication_date').gte('publication_date', from).in('status', ['approved', 'sent'])
+  if (issuesError) throw new Error(issuesError.message)
+  const taken = new Set([...(issues ?? []).map(i => i.publication_date as string), ...(data ?? []).filter(r => r.id !== campaignId).map(r => r.newsletter_issue_on as string)])
   let day = nextSunday(new Date(`${from}T12:00:00Z`))
   while (taken.has(day)) day = addDays(day, 7)
   return day

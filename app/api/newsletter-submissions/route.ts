@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils'
 import { getOrCreateThisWeeksNewsletter, recomputeNewsletterStatus } from '@/lib/newsletter/week'
-import { loadIssueSponsor, sponsorOptions } from '@/lib/promotion/newsletter-sponsor'
+import { attachBookedSponsors, loadIssueSponsor, sponsorOptions } from '@/lib/promotion/newsletter-sponsor'
 import { findDuplicate, type ComparableRecord } from '@/scripts/discovery/duplicateCheck'
 
 async function requireAdmin() {
@@ -25,7 +25,7 @@ export async function GET() {
   if (authError) return authError
 
   const admin = createAdminClient()
-  const newsletter = await getOrCreateThisWeeksNewsletter(admin)
+  const newsletter = await attachBookedSponsors(admin, await getOrCreateThisWeeksNewsletter(admin))
 
   const [{ data: submissions }, { data: podcasts }] = await Promise.all([
     admin.from('newsletter_submissions').select('*').eq('newsletter_id', newsletter.id).order('created_at', { ascending: true }),

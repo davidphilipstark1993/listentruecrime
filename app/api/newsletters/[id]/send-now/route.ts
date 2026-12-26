@@ -38,7 +38,9 @@ export async function POST(_req: Request, { params }: Props) {
     if (!result.ok) {
       const message = result.reason === 'not_ready'
         ? `Not ready to send — ${result.approvedCount}/5 approved, explicitly approved for sending: ${result.explicitlyApproved ? 'yes' : 'no'}.`
-        : 'No active subscribers to send to.'
+        : result.reason === 'already_sending'
+          ? 'This issue has already started sending. Check the email provider before approving it again, or some subscribers could get it twice.'
+          : 'No active subscribers to send to.'
       return NextResponse.json({ error: message }, { status: 400 })
     }
 

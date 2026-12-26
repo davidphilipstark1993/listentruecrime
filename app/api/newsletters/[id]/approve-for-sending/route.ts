@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { loadIssueSponsor } from '@/lib/promotion/newsletter-sponsor'
+import { attachBookedSponsors, loadIssueSponsor, loadSiteSponsor } from '@/lib/promotion/newsletter-sponsor'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -24,8 +24,9 @@ export async function POST(_req: Request, { params }: Props) {
 
   const admin = createAdminClient()
 
-  const { data: newsletter } = await admin.from('newsletters').select('*').eq('id', id).single()
-  if (!newsletter) return NextResponse.json({ error: 'Newsletter not found' }, { status: 404 })
+  const { data: found } = await admin.from('newsletters').select('*').eq('id', id).single()
+  if (!found) return NextResponse.json({ error: 'Newsletter not found' }, { status: 404 })
+  if (found.status === 'sent') return NextResponse.json({ error: 'This issue has already been sent' }, { status: 409 })
 
   const { data: submissions } = await admin.from('newsletter_submissions').select('status').eq('newsletter_id', id)
   const approvedCount = (submissions ?? []).filter(s => s.status === 'approved').length
@@ -34,10 +35,11 @@ export async function POST(_req: Request, { params }: Props) {
     return NextResponse.json({ error: `Exactly 5 approved podcasts are required — currently ${approvedCount}` }, { status: 400 })
   }
 
-  const { problem } = await loadIssueSponsor(admin, newsletter)
+  const newsletter = await attachBookedSponsors(admin, found) // a paid slot can't be forgotten
+  const problem = (await loadIssueSponsor(admin, newsletter)).problem ?? (await loadSiteSponsor(admin, newsletter)).problem
   if (problem) return NextResponse.json({ error: `Sponsored slot: ${problem}. Remove or change it, then approve.` }, { status: 400 })
 
-  const { error } = await admin.from('newsletters').update({ status: 'approved' }).eq('id', id)
+  const { error } = await admin.from('newsletters').update({ status: 'approved', sending_started_at: null }).eq('id', id).neq('status', 'sent')
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   return NextResponse.json({ ok: true, status: 'approved' })

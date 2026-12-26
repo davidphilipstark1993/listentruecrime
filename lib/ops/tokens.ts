@@ -4,15 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // Access for Grok. A token can do only what its scopes say, expires, and can be
 // revoked at once in Admin. We keep a hash, so a database leak reveals no token.
 
-export const SCOPES = {
-  'reports:read': 'Read revenue, inventory, pipeline and weekly report figures',
-  'sales:write': 'Add and update prospects, and log conversations',
-  'sales:send': 'Send one sales email at a time, within the daily limit',
-  'campaigns:launch': 'Launch campaigns that have already been paid for',
-  'content:draft': 'Add unpublished podcast drafts and newsletter picks for review',
-} as const
-export type Scope = keyof typeof SCOPES
-export const SCOPE_KEYS = Object.keys(SCOPES) as [Scope, ...Scope[]]
+export { SCOPES, SCOPE_KEYS, type Scope } from './scopes'
 
 const PREFIX = 'ltcops_'
 export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')

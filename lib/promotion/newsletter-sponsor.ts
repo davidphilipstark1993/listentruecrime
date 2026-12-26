@@ -11,15 +11,16 @@ import { ukToday, type PromotionCampaign } from './campaigns'
 // an admin, and only ever sent by the existing approve-then-send flow.
 
 export const SPONSOR_PLACEMENT = 'newsletter_sponsor'
+export const SITE_SPONSOR_PLACEMENT = 'sponsor_newsletter'
 
 type SponsorAd = Pick<Ad, 'is_active' | 'archived_at' | 'starts_at' | 'ends_at' | 'placements' | 'campaign_id'>
 type SponsorCampaign = Pick<PromotionCampaign, 'status' | 'starts_on' | 'ends_on'>
 
 /** Why this advert can't be in the issue dated `publicationDate`, or null when it can. */
-export function sponsorProblem(ad: SponsorAd | null, campaign: SponsorCampaign | null, publicationDate: string, now: Date = new Date()): string | null {
+export function sponsorProblem(ad: SponsorAd | null, campaign: SponsorCampaign | null, publicationDate: string, now: Date = new Date(), placement: string = SPONSOR_PLACEMENT): string | null {
   if (!ad) return 'The sponsored advert no longer exists'
   if (!ad.campaign_id || !campaign) return 'The sponsored advert is not linked to a campaign'
-  if (!ad.placements.includes(SPONSOR_PLACEMENT)) return 'The sponsored advert is not set up for the newsletter'
+  if (!ad.placements.includes(placement)) return 'The sponsored advert is not set up for the newsletter'
   if (campaign.status !== 'active' || !campaign.starts_on || !campaign.ends_on) return 'The sponsor’s campaign is not active'
   if (publicationDate < campaign.starts_on || publicationDate > campaign.ends_on) return 'This issue falls outside the sponsor’s agreed dates'
   if (ukToday(now) > campaign.ends_on) return 'The sponsor’s campaign has ended'
@@ -27,7 +28,7 @@ export function sponsorProblem(ad: SponsorAd | null, campaign: SponsorCampaign |
   return null
 }
 
-export function toNewsletterSponsor(ad: Ad): NewsletterSponsor {
+export function toNewsletterSponsor(ad: Ad, placement: string = SPONSOR_PLACEMENT): NewsletterSponsor {
   return {
     title: ad.title,
     description: ad.description,
@@ -35,7 +36,7 @@ export function toNewsletterSponsor(ad: Ad): NewsletterSponsor {
     imageUrl: adImageUrl(ad.image_path),
     // Tagged even for our own pages: the tag is how the report finds these clicks
     href: buildTrackedUrl(ad.destination_url, {
-      source: AD_SOURCE_SITE, medium: 'email', campaign: ad.utm_campaign || slugifyCampaign(ad.title), content: SPONSOR_PLACEMENT,
+      source: AD_SOURCE_SITE, medium: 'email', campaign: ad.utm_campaign || slugifyCampaign(ad.title), content: placement,
     }),
   }
 }
@@ -47,13 +48,51 @@ export async function loadIssueSponsor(
   supabase: SupabaseClient,
   issue: { sponsor_ad_id?: string | null; publication_date: string }
 ): Promise<IssueSponsor> {
-  if (!issue.sponsor_ad_id) return { sponsor: null, problem: null }
-  const { data: ad } = await supabase.from('ads').select('*').eq('id', issue.sponsor_ad_id).maybeSingle()
+  return loadSponsor(supabase, issue.sponsor_ad_id, issue.publication_date, SPONSOR_PLACEMENT)
+}
+
+/** The Site-Wide Sponsor's callout for an issue, checked the same way. */
+export async function loadSiteSponsor(supabase: SupabaseClient, issue: { site_sponsor_ad_id?: string | null; publication_date: string }): Promise<IssueSponsor> {
+  return loadSponsor(supabase, issue.site_sponsor_ad_id, issue.publication_date, SITE_SPONSOR_PLACEMENT)
+}
+
+async function loadSponsor(supabase: SupabaseClient, adId: string | null | undefined, publicationDate: string, placement: string): Promise<IssueSponsor> {
+  if (!adId) return { sponsor: null, problem: null }
+  const { data: ad } = await supabase.from('ads').select('*').eq('id', adId).maybeSingle()
   const { data: campaign } = ad?.campaign_id
     ? await supabase.from('promotion_campaigns').select('status, starts_on, ends_on').eq('id', ad.campaign_id).maybeSingle()
     : { data: null }
-  const problem = sponsorProblem(ad as Ad | null, campaign as SponsorCampaign | null, issue.publication_date)
-  return problem ? { sponsor: null, problem } : { sponsor: toNewsletterSponsor(ad as Ad), problem: null }
+  const problem = sponsorProblem(ad as Ad | null, campaign as SponsorCampaign | null, publicationDate, new Date(), placement)
+  return problem ? { sponsor: null, problem } : { sponsor: toNewsletterSponsor(ad as Ad, placement), problem: null }
+}
+
+/**
+ * Puts paid-for adverts into an issue that hasn't been approved: the promotion
+ * booked for that Sunday, and the current site sponsor. Never replaces a choice
+ * already made, and never touches an approved or sent issue.
+ */
+export async function attachBookedSponsors<T extends { id: string; publication_date: string; status: string; sponsor_ad_id?: string | null; site_sponsor_ad_id?: string | null }>(supabase: SupabaseClient, issue: T): Promise<T> {
+  if (!['draft', 'review'].includes(issue.status)) return issue
+  const find = async (placement: string, campaigns: { id: string }[]) => {
+    if (!campaigns.length) return null
+    const { data } = await supabase.from('ads').select('id, placements').in('campaign_id', campaigns.map(c => c.id)).eq('is_active', true).is('archived_at', null)
+    return (data ?? []).find(a => (a.placements as string[]).includes(placement))?.id as string | undefined ?? null
+  }
+  const patch: { sponsor_ad_id?: string; site_sponsor_ad_id?: string } = {}
+  if (!issue.sponsor_ad_id) {
+    const { data } = await supabase.from('promotion_campaigns').select('id').eq('status', 'active').eq('newsletter_issue_on', issue.publication_date)
+    const ad = await find(SPONSOR_PLACEMENT, data ?? [])
+    if (ad) patch.sponsor_ad_id = ad
+  }
+  if (!issue.site_sponsor_ad_id) {
+    const { data } = await supabase.from('promotion_campaigns').select('id').eq('status', 'active').eq('package', 'site_sponsor')
+      .lte('starts_on', issue.publication_date).gte('ends_on', issue.publication_date)
+    const ad = await find(SITE_SPONSOR_PLACEMENT, data ?? [])
+    if (ad) patch.site_sponsor_ad_id = ad
+  }
+  if (!Object.keys(patch).length) return issue
+  const { error } = await supabase.from('newsletters').update(patch).eq('id', issue.id).in('status', ['draft', 'review'])
+  return error ? issue : { ...issue, ...patch }
 }
 
 /** Adverts that could sponsor an issue on this date, for the admin dropdown. */
@@ -75,5 +114,7 @@ export async function reopenSponsoredIssues(supabase: SupabaseClient, adIds: str
   if (!adIds.length) return
   const { data: issues, error } = await supabase.from('newsletters').select('id').in('sponsor_ad_id', adIds).eq('status', 'approved')
   if (error) throw new Error(error.message)
-  for (const issue of issues ?? []) await recomputeNewsletterStatus(supabase, issue.id)
+  const { data: siteIssues, error: siteError } = await supabase.from('newsletters').select('id').in('site_sponsor_ad_id', adIds).eq('status', 'approved')
+  if (siteError) throw new Error(siteError.message)
+  for (const issue of [...(issues ?? []), ...(siteIssues ?? [])]) await recomputeNewsletterStatus(supabase, issue.id)
 }

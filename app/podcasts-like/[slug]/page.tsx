@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink, Headphones, Star } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { AdSlot } from '@/components/ads/ad-slot'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { PodcastCard } from '@/components/podcasts/podcast-card'
@@ -383,6 +384,8 @@ export default async function PodcastsLikePage({ params }: Props) {
           {/* Audible free trial (hidden unless NEXT_PUBLIC_AUDIBLE_*_URL is set) */}
           <AudibleBanner placement="podcasts-like-mid" className="mt-8 max-w-xl" />
         </section>
+
+        <AdSlot placement="promoted_guide" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-8" />
 
         {/* ── Recommendations ── */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 section-divider">
