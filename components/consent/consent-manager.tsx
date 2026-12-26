@@ -199,13 +199,14 @@ export function ConsentManager({ gaId, googleCmp }: { gaId: string; googleCmp: b
     }
   }
 
-  const isAdmin = pathname?.startsWith('/admin')
+  // Advertiser addresses contain a private key, so they must never reach Google Analytics
+  const isPrivate = pathname?.startsWith('/admin') || pathname?.startsWith('/advertiser/')
 
   return (
     <>
-      {consent?.analytics && !isAdmin && <GoogleAnalytics gaId={gaId} />}
+      {consent?.analytics && !isPrivate && <GoogleAnalytics gaId={gaId} />}
 
-      {open && !googleCmp && !isAdmin && (
+      {open && !googleCmp && !isPrivate && (
         <section
           role="region"
           aria-labelledby="consent-title"

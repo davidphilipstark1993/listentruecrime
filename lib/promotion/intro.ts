@@ -5,7 +5,7 @@ import { getPromotionPackage, type PromotionPackage } from './packages'
 // The Featured Podcast introductory first month (see `intro` in packages.ts).
 //
 // An intro booking is a Featured campaign whose agreed first payment is the
-// intro price. Paid ones count against the limit, and so do pending ones from
+// intro price. Any that has ever been paid counts against the limit, even if later cancelled, and so do pending ones from
 // the last hour, so two people paying at once can't both take the last place.
 // Checkout charges the intro price by attaching a one-off Stripe coupon for
 // the difference, so the subscription renews at the full monthly price.
@@ -35,7 +35,7 @@ export async function countIntroBookings(db: SupabaseClient, pkg: IntroPackage, 
     .select('id', { count: 'exact', head: true })
     .eq('package', pkg.id)
     .eq('agreed_price_pence', pkg.intro.pricePence)
-    .or(`payment_status.eq.paid,and(payment_status.eq.pending,created_at.gte.${since})`)
+    .or(`payment_status.in.(paid,failed,cancelled,disputed),and(payment_status.eq.pending,created_at.gte.${since})`)
   // If we can't tell, assume the offer has gone: never promise a price checkout may not honour.
   if (error || count == null) return pkg.intro.slots
   return count

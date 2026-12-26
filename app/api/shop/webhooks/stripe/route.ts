@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { getStripe, webhookSecret } from '@/lib/shop/stripe'
 import { finishWebhookEvent, claimWebhookEvent } from '@/lib/shop/webhook-events'
-import { isPromotionSession } from '@/lib/promotion/checkout'
-import { handlePromotionCheckoutExpired, handlePromotionCheckoutPaid } from '@/lib/promotion/payments'
+import { processPromotionEvent } from '@/lib/promotion/webhook'
 import {
   handleAsyncPaymentFailed, handleChargeRefunded, handleCheckoutExpired, handleCheckoutPaid, handleDispute, logEvent,
 } from '@/lib/shop/orders'
@@ -29,20 +28,12 @@ export async function POST(req: Request) {
 
   // Promotion bookings (/promote-your-podcast) share this Stripe account. They are
   // handled here as well as by /api/promote/webhooks/stripe, so a payment is recorded
-  // whichever endpoint Stripe calls; the handlers only ever apply a payment once.
-  if (event.type.startsWith('checkout.session.') && isPromotionSession(event.data.object as Stripe.Checkout.Session)) {
-    const session = event.data.object as Stripe.Checkout.Session
-    try {
-      if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
-        await handlePromotionCheckoutPaid(session)
-      } else if (event.type === 'checkout.session.expired') {
-        await handlePromotionCheckoutExpired(session)
-      }
-      return NextResponse.json({ received: true, handled: 'promotion' })
-    } catch (err) {
-      console.error(`Promotion ${event.type} failed:`, err)
-      return NextResponse.json({ error: 'Processing failed' }, { status: 500 }) // Stripe will retry
-    }
+  // whichever endpoint Stripe calls. 'ignored' means it isn't a promotion's event.
+  try {
+    if ((await processPromotionEvent(event)) !== 'ignored') return NextResponse.json({ received: true, handled: 'promotion' })
+  } catch (err) {
+    console.error(`Promotion ${event.type} failed:`, err)
+    return NextResponse.json({ error: 'Processing failed' }, { status: 500 }) // Stripe will retry
   }
 
   let claim: Awaited<ReturnType<typeof claimWebhookEvent>>

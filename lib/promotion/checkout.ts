@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type Stripe from 'stripe'
-import { getPromotionPackage, PROMOTE_PATH, type PromotionPackage, type PromotionPackageId } from './packages'
+import { campaignPackage, getPromotionPackage, PROMOTE_PATH, type CampaignPackageId, type PromotionPackage, type PromotionPackageId } from './packages'
 
 // Self-serve "Book & Pay Now" for /promote-your-podcast. Pure helpers only, so
 // the validation and the exact Stripe request can be unit-tested without a
@@ -99,14 +99,24 @@ export function packageOrThrow(id: PromotionPackageId): PromotionPackage {
 export function buildCheckoutSessionParams(args: {
   base: string
   campaignId: string
-  input: Pick<CheckoutInput, 'package' | 'podcast_name' | 'email' | 'start_date'>
-  /** Stripe coupon for the intro first month (lib/promotion/intro.ts). Monthly packages only. */
+  input: { package: CampaignPackageId; podcast_name: string; email: string; start_date: string }
+  /** Stripe coupon for the intro first month (lib/promotion/intro.ts). Featured only. */
   introCouponId?: string | null
+  /** The price agreed for a Site-Wide Sponsor. Every other package has one fixed price. */
+  agreedPence?: number | null
+  /** Where Stripe's back link goes; defaults to the promote page. */
+  cancelUrl?: string
+  now?: Date
 }): Stripe.Checkout.SessionCreateParams {
   const { base, campaignId, input } = args
-  const pkg = packageOrThrow(input.package)
+  const pkg = campaignPackage(input.package)
+  if (!pkg) throw new Error(`Unknown promotion package ${input.package}`)
   const mode = checkoutMode(pkg)
-  const intro = Boolean(args.introCouponId && pkg.intro && mode === 'subscription')
+  const intro = Boolean(args.introCouponId && input.package === 'featured')
+  const unitAmount = pkg.minPence === pkg.maxPence ? pkg.minPence : args.agreedPence
+  if (!unitAmount || !Number.isInteger(unitAmount) || unitAmount < pkg.minPence || unitAmount > pkg.maxPence) {
+    throw new Error(`The agreed price for ${pkg.name} is outside its published range`)
+  }
   const metadata = {
     kind: PROMOTION_CHECKOUT_KIND,
     campaign_id: campaignId,
@@ -125,10 +135,10 @@ export function buildCheckoutSessionParams(args: {
       quantity: 1,
       price_data: {
         currency: 'gbp',
-        unit_amount: pkg.pricePence,
+        unit_amount: unitAmount,
         product_data: {
           name: `${pkg.name}: ${input.podcast_name}`.slice(0, 250),
-          description: 'ListenTrueCrime podcast promotion. Clearly labelled as promoted; no effect on editorial ratings.',
+          description: 'ListenTrueCrime promotion. Clearly labelled as promoted; no effect on editorial ratings.',
         },
         ...(mode === 'subscription' ? { recurring: { interval: 'month' as const } } : {}),
       },
@@ -144,8 +154,10 @@ export function buildCheckoutSessionParams(args: {
     // keep Managed Payments off explicitly so an account-level default can't
     // turn it on for these sessions.
     managed_payments: { enabled: false },
+    // Matches how long a place at the intro price is held, so a stale page can't take a fourth.
+    expires_at: Math.floor((args.now ?? new Date()).getTime() / 1000) + 60 * 60,
     success_url: `${base}${PROMOTE_PATH}/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${base}${PROMOTE_PATH}?cancelled=1`,
+    cancel_url: args.cancelUrl ?? `${base}${PROMOTE_PATH}?cancelled=1`,
   }
 }
 

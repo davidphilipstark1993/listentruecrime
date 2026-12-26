@@ -4,7 +4,7 @@ import { BASE } from '@/lib/seo/config'
 // Private and transactional paths no crawler should fetch. A crawler obeys
 // only the most specific group that names it, so every named group below must
 // repeat these rules; otherwise naming a bot would silently re-open them.
-const PRIVATE_PATHS = ['/admin/', '/api/', '/auth/', '/shop/basket', '/shop/checkout/']
+const PRIVATE_PATHS = ['/admin/', '/api/', '/auth/', '/advertiser/', '/shop/basket', '/shop/checkout/']
 
 // Search and AI-answer crawlers we explicitly welcome on public content.
 const AI_CRAWLERS = [

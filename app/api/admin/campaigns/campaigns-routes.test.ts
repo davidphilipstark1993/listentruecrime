@@ -24,6 +24,7 @@ import { DELETE as deleteAd, PATCH as patchAd } from '../ads/[id]/route'
 import { POST as track } from '../../ads/track/route'
 import { PATCH as patchIssue } from '../../newsletters/[id]/route'
 import { POST as approveIssue } from '../../newsletters/[id]/approve-for-sending/route'
+import { SHARED_SLOT_CAPACITY } from '@/lib/ads/placements'
 import { sendApprovedManualNewsletter } from '@/lib/newsletter/manualSend'
 
 const id = (n: number) => `${String(n).repeat(8)}-1111-4111-8111-111111111111`
@@ -110,15 +111,27 @@ describe('campaign records', () => {
 })
 
 describe('inventory', () => {
-  it('refuses a second advert in a taken slot', async () => {
+  // Fill every other place in the shared homepage slot over campaign ONE's dates
+  const fillHomepage = () => {
+    for (let i = 1; i < SHARED_SLOT_CAPACITY; i++) {
+      const cid = `other-${i}`
+      t().ads.push({ ...adBody, id: `ad-${i}`, archived_at: null, campaign_id: cid, campaign: { ...t().promotion_campaigns[0], id: cid, name: cid } })
+    }
+  }
+  it('lets campaigns share a slot, and refuses one more than it holds', async () => {
+    Object.assign(t().promotion_campaigns[1], { status: 'agreed', starts_on: '2027-01-20', ends_on: '2027-02-20' })
+    expect((await createAd(req(adBody))).status).toBe(200)
+    t().ads.pop()
+    fillHomepage()
     Object.assign(t().promotion_campaigns[1], { status: 'agreed', starts_on: '2027-01-20', ends_on: '2027-02-20' })
     const res = await createAd(req(adBody))
     expect(res.status).toBe(409)
-    expect((await res.json()).error).toContain('already taken')
+    expect((await res.json()).error).toContain('is full')
   })
   it('allows preparing an advert at offer stage, then refuses the dates if they clash', async () => {
     expect((await createAd(req(adBody))).status).toBe(200)
     Object.assign(t().ads.at(-1), { archived_at: null, campaign: t().promotion_campaigns[1] })
+    fillHomepage()
     expect((await saveCampaign(req({ ...form, status: 'agreed' }), p(TWO))).status).toBe(409)
     expect((await saveCampaign(req({ ...form, status: 'agreed', starts_on: '2027-02-01', ends_on: '2027-02-28' }), p(TWO))).status).toBe(200)
   })

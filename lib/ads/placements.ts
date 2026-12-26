@@ -17,6 +17,14 @@ export interface AdPlacement {
   /** Most adverts shown at once in this placement. Keep this low: they should read as recommendations. */
   maxAds: number
   /**
+   * How many campaigns may share a promoted slot over the same dates. Visitors see
+   * `maxAds` of them at a time, picked at random (see AdSlotClient), so every
+   * campaign gets an equal share. Left out: one campaign only.
+   */
+  capacity?: number
+  /** Sold with the Site-Wide Sponsor package only. */
+  sponsor?: boolean
+  /**
    * A slot sold through /promote-your-podcast. Promoted slots only ever show
    * adverts linked to a campaign, and every other slot only ever shows house
    * adverts, so a paid advert can't appear under the house label or vice versa.
@@ -27,6 +35,9 @@ export interface AdPlacement {
   /** Where it is delivered. Newsletter slots are never rendered on a web page. */
   channel?: 'newsletter'
 }
+
+/** Campaigns a shared slot can hold. More would leave each one too small a share to be worth £49. */
+export const SHARED_SLOT_CAPACITY = 18
 
 export const AD_PLACEMENTS: readonly AdPlacement[] = [
   {
@@ -71,6 +82,7 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
     layout: 'promoted',
     maxAds: 1,
     promoted: true,
+    capacity: SHARED_SLOT_CAPACITY,
   },
   {
     key: 'promoted_best',
@@ -79,6 +91,7 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
     layout: 'promoted',
     maxAds: 1,
     promoted: true,
+    capacity: SHARED_SLOT_CAPACITY,
   },
   {
     key: 'promoted_browse',
@@ -87,6 +100,7 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
     layout: 'promoted',
     maxAds: 1,
     promoted: true,
+    capacity: SHARED_SLOT_CAPACITY,
   },
   {
     key: 'promoted_category',
@@ -95,6 +109,16 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
     layout: 'promoted',
     maxAds: 1,
     promoted: true,
+    capacity: SHARED_SLOT_CAPACITY,
+  },
+  {
+    key: 'promoted_guide',
+    label: 'Promoted: listening guides',
+    where: 'A labelled strip after the recommendations in podcast guides (/blog and /podcasts-like). Never on case articles or anything about a real victim.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+    capacity: SHARED_SLOT_CAPACITY,
   },
   {
     key: 'promoted_profile',
@@ -114,6 +138,43 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
     promoted: true,
     channel: 'newsletter',
   },
+  {
+    key: 'sponsor_home',
+    label: 'Site sponsor: homepage',
+    where: 'A labelled sponsor banner on the homepage. One sponsor at a time.',
+    layout: 'banner',
+    maxAds: 1,
+    promoted: true,
+    sponsor: true,
+  },
+  {
+    key: 'sponsor_best',
+    label: 'Site sponsor: best podcasts page',
+    where: 'A labelled sponsor banner on /best-true-crime-podcasts, below the ranked list.',
+    layout: 'banner',
+    maxAds: 1,
+    promoted: true,
+    sponsor: true,
+  },
+  {
+    key: 'sponsor_podcast',
+    label: 'Site sponsor: podcast pages',
+    where: 'A labelled sponsor card in the sidebar of podcast pages.',
+    layout: 'card',
+    maxAds: 1,
+    promoted: true,
+    sponsor: true,
+  },
+  {
+    key: 'sponsor_newsletter',
+    label: 'Site sponsor: every newsletter',
+    where: 'A labelled callout in every Sunday issue during the sponsorship, separate from the single promotion slot.',
+    layout: 'promoted',
+    maxAds: 1,
+    promoted: true,
+    sponsor: true,
+    channel: 'newsletter',
+  },
 ] as const
 
 export const AD_PLACEMENT_KEYS = AD_PLACEMENTS.map(p => p.key) as [string, ...string[]]
@@ -121,6 +182,14 @@ export const AD_PLACEMENT_KEYS = AD_PLACEMENTS.map(p => p.key) as [string, ...st
 /** Promoted slots take campaign adverts only; house slots take house adverts only. */
 export function placementsMatch(placements: string[], isCampaignAd: boolean): boolean {
   return placements.every(k => Boolean(getPlacement(k)?.promoted) === isCampaignAd)
+}
+
+/** The slots each package includes. */
+export const PACKAGE_PLACEMENTS: Record<'featured' | 'newsletter' | 'package' | 'site_sponsor', string[]> = {
+  featured: ['promoted_home', 'promoted_best', 'promoted_browse', 'promoted_category', 'promoted_guide', 'promoted_profile'],
+  newsletter: ['newsletter_sponsor'],
+  package: ['promoted_home', 'promoted_best', 'promoted_browse', 'promoted_category', 'promoted_guide', 'promoted_profile', 'newsletter_sponsor'],
+  site_sponsor: ['sponsor_home', 'sponsor_best', 'sponsor_podcast', 'sponsor_newsletter'],
 }
 
 export function getPlacement(key: string): AdPlacement | undefined {

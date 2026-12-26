@@ -21,6 +21,12 @@ const UNIQUE: Record<string, string[][]> = {
   growth_daily: [['source', 'metric', 'date', 'dimension']],
   growth_breakdowns: [['source', 'window_key', 'dimension', 'key']],
   growth_weekly: [['week_start']],
+  // Revenue operations (migration 053)
+  promotion_payments: [['external_id']],
+  stripe_events: [['event_id']],
+  contact_suppressions: [['email']],
+  report_deliveries: [['report_key']],
+  ops_tokens: [['token_hash']],
 }
 
 const REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'

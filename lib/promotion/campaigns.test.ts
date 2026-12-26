@@ -3,14 +3,15 @@ import { describe, expect, it, vi } from 'vitest'
 // React's cache() only exists in the server build Next.js uses
 vi.mock('react', async original => ({ ...(await original<object>()), cache: (fn: unknown) => fn }))
 
-import { AD_PLACEMENTS, getPlacement, placementsMatch } from '@/lib/ads/placements'
+import { AD_PLACEMENTS, SHARED_SLOT_CAPACITY, getPlacement, placementsMatch } from '@/lib/ads/placements'
 import { fitsSlot, toPublicAd, type PoolAd } from '@/lib/ads/queries'
+import { pickFairly } from '@/lib/ads/rotation'
 import { isLive } from '@/lib/ads/schedule'
 import { adSchema } from '@/lib/ads/schema'
 import { renderNewsletterHtml, renderNewsletterPlainText } from '@/lib/newsletter/render'
 import { addDays, campaignState, ukMidnight, ukToday, withinCampaign, type PromotionCampaign } from './campaigns'
 import { campaignSchema } from './campaign-schema'
-import { findConflicts, type PlacedAd } from './inventory'
+import { findConflicts, slotAvailability, type PlacedAd } from './inventory'
 import { sponsorProblem, toNewsletterSponsor } from './newsletter-sponsor'
 import { promotionPackages } from './packages'
 import { relevantToCategory } from './relevance'
@@ -146,12 +147,30 @@ describe('inventory', () => {
   const c = (id: string, over = {}) => ({ id, name: id, podcast_id: `pod-${id}`, ...running, ...over })
   const placed = (id: string, campaign: ReturnType<typeof c>, placements = ['promoted_home']): PlacedAd => ({ id, title: id, placements, campaign_id: campaign.id, campaign })
 
-  it('blocks a second campaign in the same slot on overlapping dates, including a single shared day', () => {
-    const taken = [placed('x', c('one'))]
-    expect(findConflicts({ campaign: c('two'), placements: ['promoted_home'] }, taken)).toHaveLength(1)
-    expect(findConflicts({ campaign: c('two', { starts_on: '2027-01-31', ends_on: '2027-02-28' }), placements: ['promoted_home'] }, taken)).toHaveLength(1)
-    expect(findConflicts({ campaign: c('two', { starts_on: '2027-02-01', ends_on: '2027-02-28' }), placements: ['promoted_home'] }, taken)).toEqual([])
-    expect(findConflicts({ campaign: c('two'), placements: ['promoted_browse'] }, taken)).toEqual([])
+  it('blocks a second campaign in a single-campaign slot on overlapping dates, including one shared day', () => {
+    const taken = [placed('x', c('one'), ['sponsor_home'])]
+    const clash = (over: object, placement = 'sponsor_home') => findConflicts({ campaign: c('two', over), placements: [placement] }, taken)
+    expect(clash({})).toHaveLength(1)
+    expect(clash({ starts_on: '2027-01-31', ends_on: '2027-02-28' })).toHaveLength(1)
+    expect(clash({ starts_on: '2027-02-01', ends_on: '2027-02-28' })).toEqual([])
+    expect(clash({}, 'sponsor_best')).toEqual([])
+  })
+  it('shares website slots between at least 15 campaigns, then says they are full', () => {
+    const taken = Array.from({ length: SHARED_SLOT_CAPACITY }, (_, i) => placed(`ad${i}`, c(`c${i}`)))
+    const target = { campaign: c('new'), placements: ['promoted_home'] }
+    expect(SHARED_SLOT_CAPACITY).toBeGreaterThanOrEqual(15)
+    expect(findConflicts(target, taken.slice(1))).toEqual([])
+    expect(findConflicts(target, taken)[0]).toMatch(/full/)
+    expect(slotAvailability(taken.slice(3), '2027-01-15', AD_PLACEMENTS).find(s => s.key === 'promoted_home')).toMatchObject({ booked: SHARED_SLOT_CAPACITY - 3, free: 3 })
+    expect(slotAvailability(taken, '2028-01-15', AD_PLACEMENTS).every(s => s.booked === 0)).toBe(true)
+  })
+  it('gives every campaign sharing a slot the same share of page views', () => {
+    const items = Array.from({ length: 15 }, (_, i) => i)
+    const seen = items.map(() => 0)
+    for (let v = 0; v < 1500; v++) for (const i of pickFairly(items, 2, v / 1500)) seen[i]++
+    expect(Math.max(...seen) - Math.min(...seen)).toBeLessThanOrEqual(2)
+    expect(new Set(pickFairly(items, 2, 0.999)).size).toBe(2)
+    expect(pickFairly([], 1, 0.5)).toEqual([])
   })
   it('offers and cancelled campaigns reserve nothing', () => {
     for (const status of ['offer_sent', 'draft', 'cancelled', 'completed']) {

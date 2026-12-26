@@ -4,9 +4,9 @@ import { usePathname } from 'next/navigation'
 
 // Counts page views without cookies (see app/api/analytics/pageview). Sends
 // the path only: no query string, referrer, screen size or identifier. Runs
-// once per client-side navigation. Admin and API paths are never sent.
+// once per client-side navigation. Admin, API and private advertiser paths are never sent.
 
-const SKIP = /^\/(admin|api)(\/|$)/
+const SKIP = /^\/(admin|api|advertiser)(\/|$)/
 
 export function PageviewBeacon() {
   const pathname = usePathname()
