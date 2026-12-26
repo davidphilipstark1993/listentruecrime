@@ -48,6 +48,7 @@ Our methodology is fully explained at: ${BASE}/how-we-review
 - The Bookshop (true crime books, audiobooks, games and listening gear): ${BASE}/bookshop
 - Weekly newsletter (five hand-picked shows every Sunday): ${BASE}/subscribe
 - Promote your podcast (sponsorships and creator listings): ${BASE}/promote-your-podcast
+- Media kit (dated audience figures and prices): ${BASE}/media-kit
 
 ## Case deep-dive articles and blog
 

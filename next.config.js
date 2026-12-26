@@ -76,6 +76,8 @@ const nextConfig = {
   // and the critical-*-2026-09-11 source packs).
   async redirects() {
     const redirects = [
+      { source: '/advertise', destination: '/media-kit', permanent: true },
+      { source: '/promote', destination: '/promote-your-podcast', permanent: true },
       { source: '/podcasts/murder-mile-uk-true-crime-podcast', destination: '/podcasts/murder-mile-uk-true-crime', permanent: true },
       { source: '/podcasts/cults-parcast', destination: '/podcasts/cults', permanent: true },
       { source: '/podcasts/serial-killers-parcast', destination: '/podcasts/serial-killers', permanent: true },

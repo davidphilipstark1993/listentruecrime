@@ -152,6 +152,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...caseUrls,
     { url: `${BASE}/badge`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${BASE}/promote-your-podcast`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/media-kit`, changeFrequency: 'weekly', priority: 0.4 },
     ...authorUrls,
     { url: BASE, changeFrequency: 'daily', priority: 1.0 },
     { url: `${BASE}/browse`, changeFrequency: 'daily', priority: 0.9 },

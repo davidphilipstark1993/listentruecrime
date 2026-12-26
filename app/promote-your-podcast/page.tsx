@@ -10,6 +10,7 @@ import { buildBreadcrumbSchema, buildFAQSchema } from '@/lib/seo/content'
 import { cn } from '@/lib/utils'
 import { enquiryHref, promotionPackages, PROMOTE_PATH, siteSponsorTier } from '@/lib/promotion/packages'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { audienceStats, loadAudience } from '@/lib/audience'
 import { introAvailable } from '@/lib/promotion/intro'
 
 // Hourly, so the intro offer disappears soon after its last place is taken.
@@ -90,16 +91,6 @@ const steps = [
   { title: 'Your promotion runs', body: 'Placements and wording are agreed with you in advance. Nothing goes live until you’ve confirmed.' },
 ]
 
-// Verified media-kit figures only (December 2026). Update here if they change;
-// don't round up. Subscriber and podcast counts can be checked against the
-// newsletter_subscribers (active) and podcasts (published) tables.
-const proof = [
-  { figure: '4,300+', label: 'monthly true crime readers actively searching for their next podcast' },
-  { figure: '58% US', label: 'readership, plus a strong UK, Canada and Australia share' },
-  { figure: '51.6%', label: 'Sunday newsletter open rate across 200+ opted-in true crime listeners' },
-  { figure: '560+', label: 'true crime podcasts reviewed and indexed' },
-]
-
 const faqs = [
   {
     q: 'Can I list my podcast for free?',
@@ -149,7 +140,8 @@ const exploreLinks = [
 ]
 
 export default async function PromoteYourPodcastPage() {
-  const intro = await showIntroOffer()
+  const [intro, audience] = await Promise.all([showIntroOffer(), loadAudience(createAdminClient())])
+  const proof = audienceStats(audience).slice(0, 6)
   const serviceSchema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -245,9 +237,9 @@ export default async function PromoteYourPodcastPage() {
 
         {/* Audience proof */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20" aria-label="Audience">
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <ul className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {proof.map(p => (
-              <li key={p.figure} className="card px-4 sm:px-5 py-4 text-center">
+              <li key={p.label} className="card px-4 sm:px-5 py-4 text-center">
                 <p className="font-serif text-2xl text-stone mb-1 tabular-nums">{p.figure}</p>
                 <p className="text-stone-muted text-xs sm:text-sm leading-snug">{p.label}</p>
               </li>
@@ -255,7 +247,10 @@ export default async function PromoteYourPodcastPage() {
           </ul>
           <p className="mt-4 flex items-start sm:items-center justify-center gap-2 text-stone-muted text-sm text-left sm:text-center">
             <BarChart3 size={15} className="text-crimson shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
-            Monthly click &amp; impression reporting included on every paid campaign.
+            <span>
+              Monthly click &amp; impression reporting included on every paid campaign.{' '}
+              <Link href="/media-kit" className="text-crimson hover:underline">Media kit: dates and sources for these figures</Link>
+            </span>
           </p>
         </section>
 
