@@ -36,11 +36,14 @@ export async function POST(_req: Request, { params }: Props) {
   }
 
   const newsletter = await attachBookedSponsors(admin, found) // a paid slot can't be forgotten
-  const problem = (await loadIssueSponsor(admin, newsletter)).problem ?? (await loadSiteSponsor(admin, newsletter)).problem
+  const { problem } = await loadIssueSponsor(admin, newsletter)
   if (problem) return NextResponse.json({ error: `Sponsored slot: ${problem}. Remove or change it, then approve.` }, { status: 400 })
 
-  const { error } = await admin.from('newsletters').update({ status: 'approved', sending_started_at: null }).eq('id', id).neq('status', 'sent')
+  // Chosen automatically, so if it can no longer run it is dropped automatically too
+  const { problem: siteSponsorLeftOut } = await loadSiteSponsor(admin, newsletter)
+
+  const { error } = await admin.from('newsletters').update({ status: 'approved', sending_started_at: null, ...(siteSponsorLeftOut ? { site_sponsor_ad_id: null } : {}) }).eq('id', id).neq('status', 'sent')
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  return NextResponse.json({ ok: true, status: 'approved' })
+  return NextResponse.json({ ok: true, status: 'approved', siteSponsorLeftOut })
 }

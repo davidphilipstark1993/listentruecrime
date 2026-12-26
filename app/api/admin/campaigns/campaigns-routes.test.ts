@@ -230,4 +230,9 @@ describe('newsletter approval', () => {
     expect(sentHtml()).toContain('Ad · Sponsored')
     expect(sentHtml()).toContain('utm_content=sponsor_newsletter')
   })
+  it('drops a site sponsor that can no longer run instead of blocking approval', async () => {
+    Object.assign(t().newsletters[0], { status: 'review', site_sponsor_ad_id: 'gone' })
+    expect((await approveIssue(req(), p(ISSUE))).status).toBe(200)
+    expect(t().newsletters[0]).toMatchObject({ status: 'approved', site_sponsor_ad_id: null })
+  })
 })

@@ -137,6 +137,7 @@ export function createFakeDb() {
       is(c: string, v: any) { filters.push(r => (r[c] ?? null) === v); return q },
       in(c: string, v: any[]) { filters.push(r => v.includes(r[c])); return q },
       not(c: string, o: string, v: any) { filters.push(r => (o === 'is' ? (r[c] ?? null) !== v : !String(v).replace(/[()]/g, '').split(',').includes(r[c]))); return q },
+      like(c: string, v: string) { filters.push(r => typeof r[c] === 'string' && r[c].startsWith(v.replace(/%$/, ''))); return q }, // prefix patterns only
       gt(c: string, v: any) { filters.push(r => r[c] != null && r[c] > v); return q },
       gte(c: string, v: any) { filters.push(r => r[c] != null && r[c] >= v); return q },
       lt(c: string, v: any) { filters.push(r => r[c] != null && r[c] < v); return q },

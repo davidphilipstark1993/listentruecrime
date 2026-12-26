@@ -2,7 +2,9 @@
 
 Fulfilment for `/promote-your-podcast`. Admin only, at `/admin/campaigns`. Needs migration `044_promotion_campaigns.sql`.
 
-**It never** bills, invoices, emails, renews, publishes a listing, sends a newsletter or changes a score or ranking. Free listings are separate and need no campaign.
+Payments, launching, renewals, revenue and advertiser reports are covered in [REVENUE_OPERATIONS.md](REVENUE_OPERATIONS.md). This page covers setting up a campaign by hand.
+
+**It never** publishes a listing, sends a newsletter or changes a score or ranking. Free listings are separate and need no campaign.
 
 ## Running one
 
@@ -13,15 +15,15 @@ Fulfilment for `/promote-your-podcast`. Admin only, at `/admin/campaigns`. Needs
 5. Set **Active**. Adverts show from the start date to the end date (both inclusive, UK time), then stop by themselves.
 6. **Export CSV** each month. It leaves out contact details, price, payment reference and notes.
 
-Record the invoice or payment reference and any renewal consent by hand. To renew, agree new dates with the owner.
+A campaign can't be made Active without a verified payment on record (or **Waived**). Card payments record themselves; use **Record a bank transfer** for the rest.
 
 ## Slots
 
-Each holds one advert at a time: homepage, `/browse`, matching category pages, the podcast's own profile, and one per newsletter issue. All are labelled "Ad". They are defined in `lib/ads/placements.ts` (`promoted: true`). House adverts can't use them, and campaign adverts can't use house slots.
+Up to 18 campaigns share each promoted slot and take turns with an equal chance. The site sponsor's slots and the newsletter slot hold one. All are labelled "Ad". They are defined in `lib/ads/placements.ts`. Paid promotion never appears on case articles ("Deep Dives", "True Crime Cases").
 
 ## Newsletter
 
-Choose the sponsor in **This Week's Newsletter**. Changing the sponsor, its advert or its campaign takes the issue out of "approved". If the campaign has stopped by the time the issue is sent, the issue goes out without the advert and you are told. Sponsors appear in the email only, not on the web archive or RSS.
+A campaign booked for a Sunday, and the current site sponsor, are added to that issue automatically. You can also choose the sponsor in **This Week's Newsletter**. Changing the sponsor, its advert or its campaign takes the issue out of "approved". If the campaign has stopped by the time the issue is sent, the issue goes out without the advert and you are told. Sponsors appear in the email only, not on the web archive or RSS.
 
 ## How it fits together
 

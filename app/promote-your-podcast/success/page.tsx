@@ -4,8 +4,9 @@ import { CheckCircle2, Clock } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { getStripe, stripeConfigured } from '@/lib/shop/stripe'
+import { formatPence } from '@/lib/promotion/campaigns'
 import { isPromotionSession } from '@/lib/promotion/checkout'
-import { getPromotionPackage, PROMOTE_CONTACT_PATH, PROMOTE_PATH } from '@/lib/promotion/packages'
+import { campaignPackage, PROMOTE_CONTACT_PATH, PROMOTE_PATH } from '@/lib/promotion/packages'
 
 export const metadata: Metadata = {
   title: 'Booking received',
@@ -23,7 +24,8 @@ async function lookup(sessionId: string | undefined) {
     if (!isPromotionSession(session)) return null
     return {
       paid: session.payment_status === 'paid',
-      pkg: getPromotionPackage(session.metadata?.package ?? ''),
+      pkg: campaignPackage(session.metadata?.package ?? ''),
+      price: session.amount_total === null ? 'price as agreed' : formatPence(session.amount_total),
       podcast: session.metadata?.podcast_name ?? null,
     }
   } catch {
@@ -49,7 +51,7 @@ export default async function PromotionSuccessPage({ searchParams }: { searchPar
             </h1>
             <p className="text-stone-muted leading-relaxed mb-6">
               {booking?.pkg && booking.podcast
-                ? <>We’ve received your booking for <strong className="text-stone">{booking.pkg.name}</strong> ({booking.pkg.price}) for <strong className="text-stone">{booking.podcast}</strong>.</>
+                ? <>We’ve received your booking for <strong className="text-stone">{booking.pkg.name}</strong> ({booking.price}) for <strong className="text-stone">{booking.podcast}</strong>.</>
                 : <>We’ve received your booking.</>}{' '}
               {pending
                 ? 'Your bank is still confirming the payment. We’ll email you as soon as it clears.'
@@ -64,7 +66,7 @@ export default async function PromotionSuccessPage({ searchParams }: { searchPar
             </ol>
             <p className="text-stone-subtle text-xs leading-relaxed mb-8">
               Promoted placements are always labelled as promoted, and paying for promotion never affects our reviews or ratings.
-              {booking?.pkg?.billing === 'monthly' && ' Featured Podcast renews monthly; reply to your confirmation email any time to cancel.'}
+              {booking?.pkg?.billing === 'monthly' && ' This renews monthly. You can cancel at any time from the private page linked in your confirmation email.'}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3">
