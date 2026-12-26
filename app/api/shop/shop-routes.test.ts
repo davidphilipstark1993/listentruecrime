@@ -88,12 +88,26 @@ describe('Stripe webhook', () => {
     expect(handlers.handleCheckoutPaid).toHaveBeenCalledTimes(2)
   })
 
-  it('leaves promotion bookings to their own webhook', async () => {
-    const payload = { ...event('evt_promo'), data: { object: { id: 'cs_test_p', object: 'checkout.session', metadata: { kind: 'promotion', campaign_id: 'camp_1' } } } }
-    const res = await stripeWebhook(stripeReq(payload))
-    expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ ignored: 'promotion' })
+  it('records a paid promotion booking once, however often and wherever Stripe delivers it', async () => {
+    db.current.tables.podcast_promotion_enquiries = [{ id: 'enq_1', name: 'Sam', email: 'sam@example.com', status: 'new' }]
+    db.current.tables.promotion_campaigns = [{ id: 'camp_1', name: 'Test Show', enquiry_id: 'enq_1', package: 'featured', status: 'pending_payment', payment_status: 'pending', agreed_price_pence: 2900 }]
+    const payload = { ...event('evt_promo'), data: { object: {
+      id: 'cs_test_p', object: 'checkout.session', payment_status: 'paid', amount_total: 2900, currency: 'gbp', subscription: 'sub_1',
+      metadata: { kind: 'promotion', campaign_id: 'camp_1' },
+    } } }
+    for (let i = 0; i < 2; i++) {
+      const res = await stripeWebhook(stripeReq(payload))
+      expect(res.status).toBe(200)
+      expect(await res.json()).toMatchObject({ handled: 'promotion' })
+    }
+    expect(db.current.tables.promotion_campaigns[0]).toMatchObject({ status: 'booked', payment_status: 'paid', stripe_subscription_id: 'sub_1' })
     expect(handlers.handleCheckoutPaid).not.toHaveBeenCalled()
+  })
+  it('does not book a promotion from a forged event', async () => {
+    db.current.tables.promotion_campaigns = [{ id: 'camp_1', package: 'featured', status: 'pending_payment', payment_status: 'pending' }]
+    const payload = { ...event('evt_forged'), data: { object: { id: 'cs_x', object: 'checkout.session', payment_status: 'paid', metadata: { kind: 'promotion', campaign_id: 'camp_1' } } } }
+    expect((await stripeWebhook(stripeReq(payload, { secret: 'whsec_wrong' }))).status).toBe(400)
+    expect(db.current.tables.promotion_campaigns[0].payment_status).toBe('pending')
   })
 
   it('acknowledges unrelated event types without acting', async () => {

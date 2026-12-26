@@ -19,7 +19,8 @@ export const maxDuration = 60
 // Its signing secret goes in STRIPE_PROMOTE_WEBHOOK_SECRET. Stripe gives every
 // endpoint its own secret, so the STRIPE_WEBHOOK_SECRET fallback only works
 // where one secret signs everything (e.g. `stripe listen` in development).
-// Shop sessions are ignored here, and promotion sessions by the shop webhook.
+// Shop sessions are ignored here. The shop webhook also handles promotion sessions, so a
+// booking is recorded even where this endpoint has not been registered in Stripe.
 
 function promoteWebhookSecret(): string {
   const raw = process.env.STRIPE_PROMOTE_WEBHOOK_SECRET || process.env.STRIPE_WEBHOOK_SECRET || ''

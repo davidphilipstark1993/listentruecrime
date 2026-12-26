@@ -3,6 +3,7 @@ import type Stripe from 'stripe'
 import { getStripe, webhookSecret } from '@/lib/shop/stripe'
 import { finishWebhookEvent, claimWebhookEvent } from '@/lib/shop/webhook-events'
 import { isPromotionSession } from '@/lib/promotion/checkout'
+import { handlePromotionCheckoutExpired, handlePromotionCheckoutPaid } from '@/lib/promotion/payments'
 import {
   handleAsyncPaymentFailed, handleChargeRefunded, handleCheckoutExpired, handleCheckoutPaid, handleDispute, logEvent,
 } from '@/lib/shop/orders'
@@ -26,10 +27,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
-  // Promotion bookings (/promote-your-podcast) are handled by their own webhook;
-  // without this they would be reported as "payment for an unknown order".
+  // Promotion bookings (/promote-your-podcast) share this Stripe account. They are
+  // handled here as well as by /api/promote/webhooks/stripe, so a payment is recorded
+  // whichever endpoint Stripe calls; the handlers only ever apply a payment once.
   if (event.type.startsWith('checkout.session.') && isPromotionSession(event.data.object as Stripe.Checkout.Session)) {
-    return NextResponse.json({ received: true, ignored: 'promotion' })
+    const session = event.data.object as Stripe.Checkout.Session
+    try {
+      if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+        await handlePromotionCheckoutPaid(session)
+      } else if (event.type === 'checkout.session.expired') {
+        await handlePromotionCheckoutExpired(session)
+      }
+      return NextResponse.json({ received: true, handled: 'promotion' })
+    } catch (err) {
+      console.error(`Promotion ${event.type} failed:`, err)
+      return NextResponse.json({ error: 'Processing failed' }, { status: 500 }) // Stripe will retry
+    }
   }
 
   let claim: Awaited<ReturnType<typeof claimWebhookEvent>>
