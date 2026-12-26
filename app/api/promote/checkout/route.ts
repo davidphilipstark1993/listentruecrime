@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { BASE } from '@/lib/seo/config'
+import { prospectFromEnquiry } from '@/lib/crm/prospects'
 import { getStripe, stripeConfigured } from '@/lib/shop/stripe'
 import { buildCheckoutSessionParams, checkoutSchema, packageOrThrow, parsePodcastReference } from '@/lib/promotion/checkout'
 import { countIntroBookings, ensureIntroCoupon, featuredIntro, introSlotsLeft } from '@/lib/promotion/intro'
@@ -75,6 +76,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 })
   }
 
+  await prospectFromEnquiry(db, { id: enquiry.id, name: input.contact_name, email: input.email, podcast_name: input.podcast_name, podcast_website: ref.website, package_interest: pkg.id })
+
   const { data: campaign, error: campaignError } = await db
     .from('promotion_campaigns')
     .insert({
@@ -102,7 +105,11 @@ export async function POST(req: Request) {
       buildCheckoutSessionParams({ base: BASE, campaignId: campaign.id, input, introCouponId }),
       { idempotencyKey: `promote-checkout-${campaign.id}` },
     )
-    await db.from('promotion_campaigns').update({ stripe_checkout_session_id: session.id }).eq('id', campaign.id)
+    const { error: linkError } = await db.from('promotion_campaigns').update({ stripe_checkout_session_id: session.id }).eq('id', campaign.id)
+    if (linkError) {
+      await stripe.checkout.sessions.expire(session.id)
+      throw new Error(linkError.message)
+    }
     if (!session.url) throw new Error('Stripe returned no checkout URL')
     return NextResponse.json({ url: session.url })
   } catch (err) {

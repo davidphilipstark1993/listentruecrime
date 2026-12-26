@@ -1,0 +1,34 @@
+name: Daily operations
+
+# Checks payments against Stripe, closes finished campaigns, sends monthly
+# advertiser results and, on Mondays, the weekly report. The work happens on the
+# server; this only starts it. See REVENUE_OPERATIONS.md.
+
+on:
+  schedule:
+    # 07:10 UTC, after the 05:20 growth sync so the weekly report has fresh figures.
+    - cron: '10 7 * * *'
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: daily-operations
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Run daily operations
+        env:
+          SHOP_CRON_SECRET: ${{ secrets.SHOP_CRON_SECRET }}
+          SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          if [ -z "$SHOP_CRON_SECRET" ] || [ -z "$SITE_URL" ]; then
+            echo "SHOP_CRON_SECRET / NEXT_PUBLIC_SITE_URL not set"; exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 60 --retry-all-errors --max-time 90 -X POST \
+            -H "Authorization: Bearer $SHOP_CRON_SECRET" \
+            "${SITE_URL%/}/api/cron/operations"
