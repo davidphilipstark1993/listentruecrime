@@ -32,7 +32,7 @@ The database itself refuses to make a campaign Active without a verified, live p
 
 ## What runs by itself
 
-`daily-operations.yml`, 07:10 UTC. Safe to run again at any time.
+`daily-operations.yml`, asked for at 00:10, 03:10 and 06:10 UTC because GitHub starts scheduled jobs hours late. Safe to run again at any time.
 
 1. Compares pending bookings and subscriptions with Stripe, so a missed message is put right within a day.
 2. Completes campaigns a week after their last paid day (adverts stop on the day itself).

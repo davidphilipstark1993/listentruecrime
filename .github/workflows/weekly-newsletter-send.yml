@@ -6,12 +6,31 @@ on:
     # (UK). GitHub Actions cron is always UTC and doesn't observe daylight
     # saving, so the local run time drifts by an hour seasonally.
     - cron: '0 8 * * 0'
+    # GitHub starts these hours late (7 to 15 in Nov-Dec 2026), so also ask early.
+    # A run that starts before 08:00 waits for it. An issue is only sent once.
+    - cron: '10 1 * * 0'
   workflow_dispatch: {} # manual trigger for testing or a rerun
+
+concurrency:
+  group: weekly-newsletter-send
+  cancel-in-progress: false
 
 jobs:
   send:
     runs-on: ubuntu-latest
     steps:
+      - name: Wait until 08:00 UTC if started early
+        id: wait
+        if: github.event_name == 'schedule'
+        run: |
+          left=$(( $(date -u -d '08:00' +%s) - $(date -u +%s) ))
+          if [ "$left" -gt 18000 ]; then
+            echo "More than five hours early; the 08:00 run will do it."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "$left" -gt 0 ]; then
+            sleep "$left"
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -30,6 +49,7 @@ jobs:
       # (SendGrid if configured, otherwise Resend — see
       # lib/email/newsletter-campaign.ts and lib/email/adminNotify.ts).
       - name: Check this week's approved podcasts and send if ready
+        if: steps.wait.outputs.skip != 'true'
         run: npx tsx scripts/newsletter/weekly-send.ts
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

@@ -6,8 +6,10 @@ name: Daily operations
 
 on:
   schedule:
-    # 07:10 UTC, after the 05:20 growth sync so the weekly report has fresh figures.
-    - cron: '10 7 * * *'
+    # GitHub starts this repository's scheduled jobs 5 to 15 hours late (checked
+    # Dec 2026), so ask three times from just after midnight. The first to run
+    # does the work; repeats change nothing and send nothing twice.
+    - cron: '10 0,3,6 * * *'
   workflow_dispatch: {}
 
 permissions: {}
