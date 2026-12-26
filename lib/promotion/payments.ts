@@ -26,7 +26,8 @@ export async function handlePromotionCheckoutPaid(session: Stripe.Checkout.Sessi
   const reference = subscriptionId ?? paymentIntentId ?? session.id
   const db = createAdminClient()
 
-  const { data: current } = await db.from('promotion_campaigns').select('id, package, agreed_price_pence').eq('id', campaignId).maybeSingle()
+  const { data: current, error: readError } = await db.from('promotion_campaigns').select('id, package, agreed_price_pence').eq('id', campaignId).maybeSingle()
+  if (readError) throw new Error(`campaign lookup failed: ${readError.message}`) // Stripe retries; never mistake an outage for a missing booking
   if (!current) {
     await notifyAdmin('Promotion payment for an unknown booking',
       `Stripe Checkout ${session.id} was paid (${gbp(session.amount_total)}) but campaign ${campaignId} does not exist. Reconcile or refund in Stripe.`)
@@ -34,7 +35,7 @@ export async function handlePromotionCheckoutPaid(session: Stripe.Checkout.Sessi
   }
 
   const monthly = current.package === 'featured'
-  const { data: updated } = await db
+  const { data: updated, error: updateError } = await db
     .from('promotion_campaigns')
     .update({
       status: 'booked',
@@ -48,6 +49,7 @@ export async function handlePromotionCheckoutPaid(session: Stripe.Checkout.Sessi
     .eq('id', campaignId)
     .in('payment_status', ['pending', 'none', 'failed'])
     .select('id, name, enquiry_id, package, requested_start_on, agreed_price_pence')
+  if (updateError) throw new Error(`campaign update failed: ${updateError.message}`)
   if (!updated?.length) return 'duplicate'
   const campaign = updated[0]
 
