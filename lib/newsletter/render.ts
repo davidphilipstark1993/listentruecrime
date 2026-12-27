@@ -52,26 +52,139 @@ export interface NewsletterRenderInput {
   items: NewsletterRenderItem[]
 }
 
+// ─── Layout and colours ───────────────────────────────────────────────────────
+// Light, high-contrast layout: fluid up to 600px (with an Outlook ghost table),
+// 16px body copy, and a <style> block that narrows the padding, enlarges the
+// copy and stacks the artwork above the text on phones. Clients that ignore
+// <style> still get the inline styles, which read fine at any width.
+
+const C = {
+  page: '#f4f4f5',
+  card: '#ffffff',
+  border: '#e4e4e7',
+  text: '#18181b',
+  muted: '#52525b',
+  accent: '#be123c',
+  masthead: '#111111',
+  panel: '#fafafa',
+} as const
+
+const SERIF = 'Georgia,serif'
+const TEXT_STYLE = `color:${C.text};font-size:16px;line-height:1.65;margin:0 0 16px;`
+const KICKER_STYLE = `color:${C.accent};font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 8px;`
+const LINK_STYLE = `color:${C.accent};text-decoration:underline;`
+
+/** Marks the footer row, so send-time additions (lib/email/referral-promo.ts) can go just above it. */
+export const NEWSLETTER_FOOTER_MARKER = '<!-- ltc:footer -->'
+
+const MOBILE_CSS = `
+  body { margin:0 !important; padding:0 !important; -webkit-text-size-adjust:100%; }
+  a { color:${C.accent}; }
+  @media only screen and (max-width: 620px) {
+    .ltc-outer { padding:12px 8px !important; }
+    .ltc-px { padding-left:18px !important; padding-right:18px !important; }
+    .ltc-copy { font-size:17px !important; }
+    .ltc-art { display:block !important; width:auto !important; padding:0 0 12px !important; }
+    .ltc-stack { display:block !important; width:100% !important; }
+    .ltc-title { font-size:22px !important; }
+  }`
+
+// ─── Links in editor-written text ─────────────────────────────────────────────
+
+type Segment = { text: string } | { text: string; href: string }
+
+/**
+ * Amazon Associates forbids affiliate links in email (the same rule as
+ * safeBookshopPicks), so an Amazon URL typed into the copy is never linked:
+ * its label stays as plain text and the URL is dropped.
+ */
+function emailSafeHref(raw: string): string | null {
+  let url: URL
+  try { url = new URL(raw) } catch { return null }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+  const host = url.hostname.toLowerCase()
+  if (/(^|\.)amazon\.[a-z.]+$/.test(host) || /(^|\.)amzn\.[a-z]+$/.test(host) || host === 'a.co') return null
+  return url.toString()
+}
+
+const LINK_RE = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\s?\[(https?:\/\/[^\s\]]+)\]/g
+const MAX_LABEL = 90
+
+/** Where the label of a "Label [https://…]" link starts, searching back from `end` no further than `from`. */
+function labelStart(line: string, from: number, end: number, afterLink: boolean): number {
+  const before = line.slice(from, end)
+  // Sentence breaks, commas and semicolons end a label. A colon only does after an earlier link
+  // on the line ("[url]: description"), because titles often contain one.
+  const breaks = afterLink ? /(?:[.!?]\s|[,;:]\s*)/g : /(?:[.!?]\s|[,;]\s*)/g
+  let cut = 0
+  for (let m = breaks.exec(before); m; m = breaks.exec(before)) cut = m.index + m[0].length
+  // An unclosed bracket also ends one ("see (Foo [url])"); a closed one is part of the title ("The Lost (RNZ)").
+  const open = before.lastIndexOf('(')
+  if (open >= cut && before.indexOf(')', open) === -1) cut = open + 1
+  let s = from + cut
+  const lead = /^(?:\s*(?:[-–—*•]\s+)?)(?:(?:and|or|&)\s+)?/i.exec(line.slice(s, end))
+  if (lead) s += lead[0].length
+  return s
+}
+
+/** Splits one line into plain text and links: Markdown [label](url) and the house style "Label [url]". */
+function lineSegments(line: string): Segment[] {
+  const out: Segment[] = []
+  let from = 0
+  let afterLink = false
+  LINK_RE.lastIndex = 0
+  for (let m = LINK_RE.exec(line); m; m = LINK_RE.exec(line)) {
+    if (m[1] !== undefined) {
+      if (m.index > from) out.push({ text: line.slice(from, m.index) })
+      const href = emailSafeHref(m[2])
+      out.push(href ? { text: m[1], href } : { text: m[1] })
+    } else {
+      const href = emailSafeHref(m[3])
+      const s = labelStart(line, from, m.index, afterLink)
+      const label = line.slice(s, m.index).trim()
+      if (s > from) out.push({ text: line.slice(from, s) })
+      if (!label || label.length > MAX_LABEL) {
+        // No usable label: keep the text and show a short form of the address as the link.
+        if (label) out.push({ text: `${label} ` })
+        if (href) out.push({ text: href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), href })
+      } else {
+        out.push(href ? { text: label, href } : { text: label })
+      }
+    }
+    from = m.index + m[0].length
+    afterLink = true
+  }
+  if (from < line.length) out.push({ text: line.slice(from) })
+  return out
+}
+
+/** Escaped HTML for editor-written text, with its links made clickable. Newlines become <br />. */
+export function linkifiedHtml(text: string): string {
+  return text
+    .split('\n')
+    .map(line => lineSegments(line)
+      .map(s => ('href' in s ? `<a href="${escHtml(s.href)}" style="${LINK_STYLE}">${escHtml(s.text)}</a>` : escHtml(s.text)))
+      .join(''))
+    .join('<br />')
+}
+
 /** Blank line = new paragraph, single newline = line break. */
 function paragraphsHtml(text: string, style: string): string {
   return text
     .split(/\n{2,}/)
     .map(p => p.trim())
     .filter(Boolean)
-    .map(p => `<p style="${style}">${escHtml(p).replace(/\n/g, '<br />')}</p>`)
+    .map(p => `<p class="ltc-copy" style="${style}">${linkifiedHtml(p)}</p>`)
     .join('')
 }
-
-const TEXT_STYLE = 'color:#e5e5e5;font-size:15px;line-height:1.6;margin:0 0 14px;'
-const KICKER_STYLE = 'color:#be123c;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 8px;'
 
 function textBlockRow(kicker: string | null, text: string | null | undefined, opts: { accent?: boolean; top: number; bottom: number }): string {
   if (!text?.trim()) return ''
   const inner = `${kicker ? `<p style="${KICKER_STYLE}">${kicker}</p>` : ''}${paragraphsHtml(text, TEXT_STYLE)}`
   return `
       <tr>
-        <td style="padding:${opts.top}px 32px ${opts.bottom}px;">
-          ${opts.accent ? `<div style="border-left:3px solid #be123c;padding:2px 0 2px 16px;">${inner}</div>` : inner}
+        <td class="ltc-px" style="padding:${opts.top}px 32px ${opts.bottom}px;">
+          ${opts.accent ? `<div style="border-left:3px solid ${C.accent};padding:2px 0 2px 16px;">${inner}</div>` : inner}
         </td>
       </tr>`
 }
@@ -89,21 +202,24 @@ function safeBookshopPicks(input: NewsletterRenderInput): BookshopPick[] {
   )
 }
 
+const BOX_STYLE = `border:1px solid ${C.border};background:${C.panel};border-radius:10px;padding:20px 22px;`
+const SMALL_PRINT = `color:${C.muted};font-size:13px;line-height:1.5;`
+
 function bookshopRowHtml(input: NewsletterRenderInput): string {
   const picks = safeBookshopPicks(input)
   if (!picks.length) return ''
   const items = picks.map(p => `
-          <p style="margin:0 0 12px;">
-            <a href="${BASE}${escHtml(p.path)}" style="color:#ffffff;font-weight:700;font-size:15px;font-family:Georgia,serif;text-decoration:none;">${escHtml(p.title)} →</a>
-            <span style="display:block;color:#b4b4b4;font-size:13px;line-height:1.5;margin-top:2px;">${escHtml(p.description)}</span>
+          <p style="margin:0 0 14px;">
+            <a href="${BASE}${escHtml(p.path)}" style="color:${C.text};font-weight:700;font-size:17px;font-family:${SERIF};text-decoration:none;">${escHtml(p.title)} <span style="color:${C.accent};">→</span></a>
+            <span style="display:block;color:${C.muted};font-size:15px;line-height:1.55;margin-top:3px;">${escHtml(p.description)}</span>
           </p>`).join('')
   return `
       <tr>
-        <td style="padding:28px 32px 8px;">
-          <div style="border:1px solid #262626;border-radius:10px;padding:20px 22px;">
+        <td class="ltc-px" style="padding:28px 32px 8px;">
+          <div style="${BOX_STYLE}">
             <p style="${KICKER_STYLE}">Ad · From the bookshop</p>
             ${items}
-            <p style="color:#777;font-size:11px;line-height:1.5;margin:4px 0 0;">${escHtml(BOOKSHOP_DISCLOSURE)}</p>
+            <p style="${SMALL_PRINT}margin:4px 0 0;">${escHtml(BOOKSHOP_DISCLOSURE)}</p>
           </div>
         </td>
       </tr>`
@@ -111,24 +227,27 @@ function bookshopRowHtml(input: NewsletterRenderInput): string {
 
 const SPONSOR_NOTE = 'Paid placement. Sponsors have no say in our five picks, reviews or ratings.'
 
+/** 80×80 artwork beside the text; on phones the <style> block stacks it above. */
+function artAndText(img: string, text: string): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td class="ltc-art" width="80" valign="top" style="width:80px;padding-right:16px;">${img}</td>
+              <td class="ltc-stack" valign="top">${text}</td>
+            </tr></table>`
+}
+
 function sponsorRowHtml(s: NewsletterSponsor | null | undefined): string {
   if (!s) return ''
+  const text = `
+                <p style="color:${C.text};font-weight:700;font-size:19px;line-height:1.3;font-family:${SERIF};margin:0 0 6px;">${escHtml(s.title)}</p>
+                ${s.description ? `<p class="ltc-copy" style="color:${C.text};font-size:16px;line-height:1.65;margin:0 0 10px;">${escHtml(s.description)}</p>` : ''}
+                <a href="${escHtml(s.href)}" rel="sponsored" style="color:${C.accent};text-decoration:none;font-size:14px;font-weight:600;">${escHtml(s.buttonText)} →</a>`
   return `
       <tr>
-        <td style="padding:28px 32px 8px;">
-          <div style="border:1px solid #262626;border-radius:10px;padding:20px 22px;">
+        <td class="ltc-px" style="padding:28px 32px 8px;">
+          <div style="${BOX_STYLE}">
             <p style="${KICKER_STYLE}">Ad · Sponsored</p>
-            <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td width="80" valign="top" style="padding-right:16px;">
-                <img src="${escHtml(s.imageUrl)}" width="80" height="80" alt="" style="border-radius:10px;display:block;object-fit:cover;" />
-              </td>
-              <td valign="top">
-                <p style="color:#ffffff;font-weight:700;font-size:17px;font-family:Georgia,serif;margin:0 0 6px;">${escHtml(s.title)}</p>
-                ${s.description ? `<p style="color:#e5e5e5;font-size:14px;line-height:1.6;margin:0 0 10px;">${escHtml(s.description)}</p>` : ''}
-                <a href="${escHtml(s.href)}" rel="sponsored" style="color:#be123c;text-decoration:none;font-size:13px;font-weight:600;">${escHtml(s.buttonText)} →</a>
-              </td>
-            </tr></table>
-            <p style="color:#777;font-size:11px;line-height:1.5;margin:12px 0 0;">${SPONSOR_NOTE}</p>
+            ${artAndText(`<img src="${escHtml(s.imageUrl)}" width="80" height="80" alt="" style="border-radius:10px;display:block;width:80px;height:80px;object-fit:cover;" />`, text)}
+            <p style="${SMALL_PRINT}margin:12px 0 0;">${SPONSOR_NOTE}</p>
           </div>
         </td>
       </tr>`
@@ -136,45 +255,40 @@ function sponsorRowHtml(s: NewsletterSponsor | null | undefined): string {
 
 function listenLink(label: string, url: string | null): string {
   if (!url) return ''
-  return `<a href="${url}" style="color:#be123c;text-decoration:none;font-size:13px;font-weight:600;margin-right:14px;">${label} →</a>`
+  return `<a href="${escHtml(url)}" style="color:${C.accent};text-decoration:none;font-size:14px;font-weight:600;margin-right:16px;display:inline-block;line-height:2;">${label} →</a>`
 }
 
 function renderItemHtml(item: NewsletterRenderItem): string {
   const podcastUrl = item.slug ? `${BASE}/podcasts/${item.slug}` : item.websiteUrl ?? '#'
   const meta = [
-    item.hosts ? `Hosted by ${escHtml(item.hosts)}` : null,
+    item.hosts ? `Hosted by ${item.hosts}` : null,
     item.format,
     item.episodeCount != null ? `${item.episodeCount} episodes` : null,
     item.score != null ? `${item.score}/10` : null,
   ].filter(Boolean).join(' · ')
 
-  return `
-    <tr>
-      <td style="padding:28px 32px;border-bottom:1px solid #262626;">
-        <table width="100%" cellpadding="0" cellspacing="0" border="0">
-          <tr>
-            ${item.artworkUrl ? `
-            <td width="80" valign="top" style="padding-right:16px;">
-              <img src="${item.artworkUrl}" width="80" height="80" alt="${escHtml(item.title)}" style="border-radius:10px;display:block;" />
-            </td>` : ''}
-            <td valign="top">
-              <div style="display:inline-block;width:24px;height:24px;background:#be123c;border-radius:50%;text-align:center;line-height:24px;color:#fff;font-weight:700;font-size:12px;font-family:Georgia,serif;margin-bottom:6px;">
+  const text = `
+              <div style="display:inline-block;width:26px;height:26px;background:${C.accent};border-radius:50%;text-align:center;line-height:26px;color:#ffffff;font-weight:700;font-size:13px;font-family:${SERIF};margin-bottom:8px;">
                 ${item.position}
               </div>
-              <a href="${podcastUrl}" style="color:#ffffff;font-weight:700;font-size:17px;font-family:Georgia,serif;text-decoration:none;display:block;margin-bottom:4px;">
+              <a href="${escHtml(podcastUrl)}" style="color:${C.text};font-weight:700;font-size:19px;line-height:1.3;font-family:${SERIF};text-decoration:none;display:block;margin-bottom:4px;">
                 ${escHtml(item.title)}
               </a>
-              ${meta ? `<p style="color:#999;font-size:12px;margin:0 0 10px;">${escHtml(meta)}</p>` : ''}
-              <div style="color:#e5e5e5;font-size:14px;line-height:1.6;white-space:pre-line;margin-bottom:10px;">${escHtml(item.blurb)}</div>
+              ${meta ? `<p style="color:${C.muted};font-size:14px;line-height:1.5;margin:0 0 10px;">${escHtml(meta)}</p>` : ''}
+              <div class="ltc-copy" style="color:${C.text};font-size:16px;line-height:1.65;margin-bottom:10px;">${linkifiedHtml(item.blurb)}</div>
               <div>
                 ${listenLink('Apple Podcasts', item.appleUrl)}
                 ${listenLink('Spotify', item.spotifyUrl)}
                 ${listenLink('Listen', item.listenUrl)}
                 ${listenLink('Website', item.websiteUrl)}
-              </div>
-            </td>
-          </tr>
-        </table>
+              </div>`
+
+  return `
+    <tr>
+      <td class="ltc-px" style="padding:28px 32px;border-bottom:1px solid ${C.border};">
+        ${item.artworkUrl
+          ? artAndText(`<img src="${escHtml(item.artworkUrl)}" width="80" height="80" alt="${escHtml(item.title)}" style="border-radius:10px;display:block;width:80px;height:80px;" />`, text)
+          : text}
       </td>
     </tr>`
 }
@@ -187,50 +301,58 @@ export function renderNewsletterHtml(input: NewsletterRenderInput): string {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<meta name="x-apple-disable-message-reformatting" />
+<meta name="color-scheme" content="light" />
+<meta name="supported-color-schemes" content="light" />
 <title>${escHtml(input.title)}</title>
+<style>${MOBILE_CSS}
+</style>
 </head>
-<body style="margin:0;padding:0;background:#000000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000000;">
-  <tr><td align="center" style="padding:32px 16px;">
-    <table width="600" cellpadding="0" cellspacing="0" border="0" style="background:#000000;border:1px solid #1a1a1a;border-radius:12px;overflow:hidden;max-width:600px;">
+<body style="margin:0;padding:0;background:${C.page};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};">
+  <tr><td class="ltc-outer" align="center" style="padding:32px 16px;">
+    <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.card};border:1px solid ${C.border};border-radius:12px;overflow:hidden;">
       <tr>
-        <td style="background:#000000;padding:32px 32px 20px;text-align:center;">
+        <td class="ltc-px" style="background:${C.masthead};padding:28px 32px 20px;text-align:center;">
           <a href="${BASE}">
-            <img src="${BASE}/logo.png" width="72" height="72" alt="ListenTrueCrime" style="border-radius:50%;display:block;margin:0 auto 12px;" />
+            <img src="${BASE}/logo.png" width="64" height="64" alt="ListenTrueCrime" style="border-radius:50%;display:block;margin:0 auto 12px;" />
           </a>
-          <a href="${BASE}" style="color:#ffffff;font-family:Georgia,serif;font-size:22px;font-weight:700;text-decoration:none;letter-spacing:0.5px;">
+          <a href="${BASE}" style="color:#ffffff;font-family:${SERIF};font-size:22px;font-weight:700;text-decoration:none;letter-spacing:0.5px;">
             ListenTrueCrime
           </a>
-          <p style="color:#999;font-size:13px;margin:8px 0 0;">The true crime podcast database</p>
+          <p style="color:#d4d4d8;font-size:13px;margin:8px 0 0;">The true crime podcast database</p>
         </td>
       </tr>
       <tr>
-        <td style="background:#be123c;padding:28px 32px;text-align:center;">
-          <h1 style="color:#ffffff;font-family:Georgia,serif;font-size:24px;margin:0;font-weight:700;">
+        <td class="ltc-px" style="background:${C.accent};padding:24px 32px;text-align:center;">
+          <h1 class="ltc-title" style="color:#ffffff;font-family:${SERIF};font-size:24px;line-height:1.3;margin:0;font-weight:700;">
             ${escHtml(input.title)}
           </h1>
         </td>
       </tr>
       ${textBlockRow("Editor's note", input.editorsNote, { accent: true, top: 28, bottom: 4 })}
       ${textBlockRow(null, input.body ?? input.intro, { top: 24, bottom: 4 })}
-      <tr><td><table width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
+      <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
       ${sponsorRowHtml(input.sponsor)}
       ${textBlockRow('Wrapping up', input.conclusion, { top: 28, bottom: 8 })}
       ${bookshopRowHtml(input)}
+      ${NEWSLETTER_FOOTER_MARKER}
       <tr>
-        <td style="padding:20px 32px;text-align:center;">
-          <p style="color:#999;font-size:12px;margin:0 0 6px;">
+        <td class="ltc-px" style="padding:24px 32px;text-align:center;border-top:1px solid ${C.border};">
+          <p style="color:${C.muted};font-size:13px;line-height:1.5;margin:0 0 6px;">
             You're receiving this because you subscribed at listentruecrime.com.
           </p>
-          <p style="color:#777;font-size:11px;margin:0;">
+          <p style="color:${C.muted};font-size:13px;line-height:1.5;margin:0;">
             © ${new Date().getFullYear()} ListenTrueCrime &nbsp;·&nbsp;
-            <a href="${BASE}" style="color:#be123c;text-decoration:none;">Visit site</a>
+            <a href="${BASE}" style="color:${C.accent};text-decoration:none;">Visit site</a>
             &nbsp;·&nbsp;
-            <a href="%asm_group_unsubscribe_raw_url%" style="color:#be123c;text-decoration:none;">Unsubscribe</a>
+            <a href="%asm_group_unsubscribe_raw_url%" style="color:${C.accent};text-decoration:none;">Unsubscribe</a>
           </p>
         </td>
       </tr>
     </table>
+    <!--[if mso]></td></tr></table><![endif]-->
   </td></tr>
 </table>
 </body>
