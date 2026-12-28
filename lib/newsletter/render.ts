@@ -49,6 +49,8 @@ export interface NewsletterRenderInput {
   bookshopPicks?: BookshopPick[]
   /** Campaign sponsor, already checked by loadIssueSponsor (lib/promotion/newsletter-sponsor.ts). */
   sponsor?: NewsletterSponsor | null
+  /** The Site-Wide Sponsor's callout, shown before the five podcasts. */
+  siteSponsor?: NewsletterSponsor | null
   items: NewsletterRenderItem[]
 }
 
@@ -235,7 +237,7 @@ function artAndText(img: string, text: string): string {
             </tr></table>`
 }
 
-function sponsorRowHtml(s: NewsletterSponsor | null | undefined): string {
+function sponsorRowHtml(s: NewsletterSponsor | null | undefined, label = 'Ad · Sponsored'): string {
   if (!s) return ''
   const text = `
                 <p style="color:${C.text};font-weight:700;font-size:19px;line-height:1.3;font-family:${SERIF};margin:0 0 6px;">${escHtml(s.title)}</p>
@@ -245,7 +247,7 @@ function sponsorRowHtml(s: NewsletterSponsor | null | undefined): string {
       <tr>
         <td class="ltc-px" style="padding:28px 32px 8px;">
           <div style="${BOX_STYLE}">
-            <p style="${KICKER_STYLE}">Ad · Sponsored</p>
+            <p style="${KICKER_STYLE}">${label}</p>
             ${artAndText(`<img src="${escHtml(s.imageUrl)}" width="80" height="80" alt="" style="border-radius:10px;display:block;width:80px;height:80px;object-fit:cover;" />`, text)}
             <p style="${SMALL_PRINT}margin:12px 0 0;">${SPONSOR_NOTE}</p>
           </div>
@@ -333,6 +335,7 @@ export function renderNewsletterHtml(input: NewsletterRenderInput): string {
       </tr>
       ${textBlockRow("Editor's note", input.editorsNote, { accent: true, top: 28, bottom: 4 })}
       ${textBlockRow(null, input.body ?? input.intro, { top: 24, bottom: 4 })}
+      ${sponsorRowHtml(input.siteSponsor, 'Ad · Site sponsor')}
       <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
       ${sponsorRowHtml(input.sponsor)}
       ${textBlockRow('Wrapping up', input.conclusion, { top: 28, bottom: 8 })}
@@ -364,6 +367,11 @@ export function renderNewsletterPlainText(input: NewsletterRenderInput): string 
   if (input.editorsNote?.trim()) parts.push("EDITOR'S NOTE", input.editorsNote.trim(), '')
   const body = (input.body ?? input.intro)?.trim()
   if (body) parts.push(body, '')
+
+  if (input.siteSponsor) {
+    const s = input.siteSponsor
+    parts.push('SITE SPONSOR (Ad)', s.title, ...(s.description ? [s.description] : []), `${s.buttonText}: ${s.href}`, SPONSOR_NOTE, '')
+  }
 
   for (const item of input.items.sort((a, b) => a.position - b.position)) {
     const podcastUrl = item.slug ? `${BASE}/podcasts/${item.slug}` : item.websiteUrl ?? ''

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
-import { promotionPackages } from '@/lib/promotion/packages'
+import { promotionPackages, siteSponsorTier } from '@/lib/promotion/packages'
 import {
   CAMPAIGN_STATUSES, CAMPAIGN_STATUS_LABEL, PAYMENT_LABEL, PAYMENT_STATUSES, RENEWAL_CONSENTS, RENEWAL_LABEL,
   type PromotionCampaign,
@@ -28,6 +28,7 @@ export function CampaignForm({ id, enquiryId, initial }: { id?: string; enquiryI
     payment_status: initial.payment_status ?? 'none',
     payment_reference: initial.payment_reference ?? '',
     admin_notes: initial.admin_notes ?? '',
+    newsletter_issue_on: initial.newsletter_issue_on ?? '',
   })
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({})
   const [saving, setSaving] = useState(false)
@@ -86,7 +87,7 @@ export function CampaignForm({ id, enquiryId, initial }: { id?: string; enquiryI
         <div>
           {label('package', 'Package')}
           <select {...field('package')} value={v.package} onChange={e => set({ package: e.target.value as typeof v.package })}>
-            {promotionPackages.map(p => <option key={p.id} value={p.id}>{p.name} ({p.price})</option>)}
+            {[...promotionPackages, siteSponsorTier].map(p => <option key={p.id} value={p.id}>{p.name} ({p.price})</option>)}
           </select>
         </div>
         <div>
@@ -130,7 +131,12 @@ export function CampaignForm({ id, enquiryId, initial }: { id?: string; enquiryI
           <input type="date" {...field('renewal_consent_on')} value={v.renewal_consent_on} onChange={e => set({ renewal_consent_on: e.target.value })} />
           {err('renewal_consent_on')}
         </div>
-        <p className="text-2xs text-stone-subtle self-end pb-2">A record only. Campaigns never renew by themselves.</p>
+        <div>
+          {label('newsletter_issue_on', 'Newsletter issue (a Sunday)')}
+          <input type="date" {...field('newsletter_issue_on')} value={v.newsletter_issue_on} onChange={e => set({ newsletter_issue_on: e.target.value })} />
+          {err('newsletter_issue_on')}
+        </div>
+        <p className="text-2xs text-stone-subtle sm:col-span-3">Card subscriptions renew in Stripe and move the end date by themselves. Everything else ends on the agreed date.</p>
       </section>
 
       <section className="card p-5 grid sm:grid-cols-3 gap-4">

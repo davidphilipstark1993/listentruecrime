@@ -1,0 +1,36 @@
+name: Daily operations
+
+# Checks payments against Stripe, closes finished campaigns, sends monthly
+# advertiser results and, on Mondays, the weekly report. The work happens on the
+# server; this only starts it. See REVENUE_OPERATIONS.md.
+
+on:
+  schedule:
+    # GitHub starts this repository's scheduled jobs 5 to 15 hours late (checked
+    # Dec 2026), so ask three times from just after midnight. The first to run
+    # does the work; repeats change nothing and send nothing twice.
+    - cron: '10 0,3,6 * * *'
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: daily-operations
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Run daily operations
+        env:
+          SHOP_CRON_SECRET: ${{ secrets.SHOP_CRON_SECRET }}
+          SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          if [ -z "$SHOP_CRON_SECRET" ] || [ -z "$SITE_URL" ]; then
+            echo "SHOP_CRON_SECRET / NEXT_PUBLIC_SITE_URL not set"; exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 60 --retry-all-errors --max-time 90 -X POST \
+            -H "Authorization: Bearer $SHOP_CRON_SECRET" \
+            "${SITE_URL%/}/api/cron/operations"

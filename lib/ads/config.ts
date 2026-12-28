@@ -14,6 +14,8 @@ export const AD_LABEL = 'From our network'
 // editorial coverage.
 export const PROMOTED_LABEL = 'Ad · Promoted podcast'
 export const PROMOTED_NOTE = 'Promoted placement. It has no effect on our reviews, ratings or recommendations.'
+export const SPONSOR_LABEL = 'Ad · Site sponsor'
+export const SPONSOR_NOTE = 'Paid sponsor. Sponsors have no say in our reviews, ratings or recommendations.'
 export const PROMOTED_UTM_MEDIUM = 'promoted'
 
 // Hosts in the owner's network. Links to these are plain `noopener` links so

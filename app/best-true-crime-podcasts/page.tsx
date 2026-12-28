@@ -17,6 +17,7 @@ import { buildFAQSchema, buildBreadcrumbSchema } from '@/lib/seo/content'
 import { BASE, CURRENT_YEAR, ogDefaults } from '@/lib/seo/config'
 import { getAffiliateProductsForPage } from '@/lib/affiliates/queries'
 import { FurtherReading } from '@/components/affiliates/further-reading'
+import { AdSlot } from '@/components/ads/ad-slot'
 import { FeaturedThisMonth } from '@/components/promotion/featured-this-month'
 import { AudibleBanner } from '@/components/affiliates/audible-banner'
 import { ContextualShopStrip } from '@/components/shop/contextual-shop-strip'
@@ -475,6 +476,8 @@ export default async function BestTrueCrimePodcastsPage() {
         )}
 
         {/* Newsletter CTA */}
+        <AdSlot placement="sponsor_best" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-14" />
+
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 section-divider pt-16 mb-16">
           <div className="relative overflow-hidden rounded-2xl bg-ink-800 border border-white/[0.06] p-8 sm:p-12">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(190,18,60,0.1),transparent_60%)]" />

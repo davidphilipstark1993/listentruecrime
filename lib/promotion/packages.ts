@@ -102,6 +102,10 @@ export const promotionPackages: PromotionPackage[] = [
   },
 ]
 
+/** Everything a campaign can be sold as. Site-Wide Sponsor is agreed by enquiry, then paid online. */
+export type CampaignPackageId = PromotionPackageId | PromotionEnquiryTierId
+export const CAMPAIGN_PACKAGE_IDS = ['featured', 'newsletter', 'package', 'site_sponsor'] as const satisfies readonly CampaignPackageId[]
+
 export interface PromotionEnquiryTier {
   id: PromotionEnquiryTierId
   name: string
@@ -168,6 +172,15 @@ export const PROMOTE_CONTACT_PATH = '/promote-your-podcast/contact'
 
 export function getPromotionPackage(id: string): PromotionPackage | null {
   return promotionPackages.find(p => p.id === id) ?? null
+}
+
+/** Name, billing and the only amounts that may be charged for a campaign package. */
+export function campaignPackage(id: string): { id: CampaignPackageId; name: string; billing: 'monthly' | 'one_off'; minPence: number; maxPence: number } | null {
+  if (id === siteSponsorTier.id) {
+    return { id: siteSponsorTier.id, name: siteSponsorTier.name, billing: 'monthly', minPence: siteSponsorTier.schemaPrice.min * 100, maxPence: siteSponsorTier.schemaPrice.max * 100 }
+  }
+  const pkg = getPromotionPackage(id)
+  return pkg && { id: pkg.id, name: pkg.name, billing: pkg.billing, minPence: pkg.pricePence, maxPence: pkg.pricePence }
 }
 
 export function enquiryHref(interest?: PromotionInterest) {

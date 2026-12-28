@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CAMPAIGN_PACKAGE_IDS } from './packages'
 import { CAMPAIGN_STATUSES, PAYMENT_STATUSES, RENEWAL_CONSENTS } from './campaigns'
 
 // Validation for the admin campaign form. The form always sends every field,
@@ -28,7 +29,7 @@ export const campaignSchema = z
     name: z.string().trim().min(1, 'Enter a campaign name').max(200),
     /** Podcast listing: a slug, or the page's full address. */
     podcast: text(300).transform(v => v?.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop()?.toLowerCase() || null),
-    package: z.enum(['featured', 'newsletter', 'package']),
+    package: z.enum(CAMPAIGN_PACKAGE_IDS),
     status: z.enum(CAMPAIGN_STATUSES),
     starts_on: day,
     ends_on: day,
@@ -40,16 +41,18 @@ export const campaignSchema = z
     payment_status: z.enum(PAYMENT_STATUSES),
     payment_reference: text(200),
     admin_notes: text(5000),
+    newsletter_issue_on: day,
   })
   .superRefine((v, ctx) => {
     const fail = (path: string, message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message })
     if (v.starts_on && v.ends_on && v.ends_on < v.starts_on) fail('ends_on', 'The end date must not be before the start date')
     if (ACCEPTED.includes(v.status) && !v.accepted_on) fail('accepted_on', 'Record the date the podcast owner accepted before using this status')
     if (RUNNABLE.includes(v.status)) {
-      if (!v.podcast) fail('podcast', 'The podcast needs a listing before its campaign can run')
+      if (!v.podcast && v.package !== 'site_sponsor') fail('podcast', 'The podcast needs a listing before its campaign can run')
       if (!v.starts_on) fail('starts_on', 'Enter the agreed start date')
       if (!v.ends_on) fail('ends_on', 'Enter the agreed end date')
     }
+    if (v.newsletter_issue_on && new Date(`${v.newsletter_issue_on}T00:00:00Z`).getUTCDay() !== 0) fail('newsletter_issue_on', 'The newsletter goes out on Sundays: choose a Sunday')
     if (v.renewal_consent === 'given' && !v.renewal_consent_on) fail('renewal_consent_on', 'Record the date consent was given')
     if ((v.payment_status === 'invoiced' || v.payment_status === 'paid') && !v.payment_reference) {
       fail('payment_reference', 'Enter the invoice or payment reference')

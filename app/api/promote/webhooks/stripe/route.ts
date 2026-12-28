@@ -2,20 +2,15 @@ import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { getStripe } from '@/lib/shop/stripe'
 import { sanitizeEnv } from '@/lib/utils'
-import {
-  handlePromotionCheckoutExpired, handlePromotionCheckoutPaid, handlePromotionInvoiceFailed,
-  handlePromotionInvoicePaid, handlePromotionSubscriptionDeleted,
-} from '@/lib/promotion/payments'
+import { processPromotionEvent } from '@/lib/promotion/webhook'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-// Stripe → us, for self-serve promotion bookings only. Register it in Stripe as
-// its own endpoint (…/api/promote/webhooks/stripe) with these events:
-//   checkout.session.completed, checkout.session.async_payment_succeeded,
-//   checkout.session.expired, customer.subscription.deleted,
-//   invoice.payment_failed, invoice.paid
+// Stripe → us, for promotion bookings. Register it in Stripe as its own endpoint
+// (…/api/promote/webhooks/stripe) with the events in PROMOTION_EVENTS
+// (lib/promotion/webhook.ts).
 // Its signing secret goes in STRIPE_PROMOTE_WEBHOOK_SECRET. Stripe gives every
 // endpoint its own secret, so the STRIPE_WEBHOOK_SECRET fallback only works
 // where one secret signs everything (e.g. `stripe listen` in development).
@@ -43,27 +38,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    switch (event.type) {
-      case 'checkout.session.completed':
-      case 'checkout.session.async_payment_succeeded':
-        await handlePromotionCheckoutPaid(event.data.object as Stripe.Checkout.Session)
-        break
-      case 'checkout.session.expired':
-        await handlePromotionCheckoutExpired(event.data.object as Stripe.Checkout.Session)
-        break
-      case 'customer.subscription.deleted':
-        await handlePromotionSubscriptionDeleted(event.data.object as Stripe.Subscription)
-        break
-      case 'invoice.payment_failed':
-        await handlePromotionInvoiceFailed(event.data.object as Stripe.Invoice)
-        break
-      case 'invoice.paid':
-        await handlePromotionInvoicePaid(event.data.object as Stripe.Invoice)
-        break
-      default:
-        break
-    }
-    return NextResponse.json({ received: true })
+    return NextResponse.json({ received: true, result: await processPromotionEvent(event) })
   } catch (err) {
     console.error(`Promotion webhook ${event.type} failed:`, err)
     // 500 makes Stripe redeliver; the handlers are idempotent.

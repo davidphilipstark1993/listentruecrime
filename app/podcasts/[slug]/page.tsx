@@ -707,6 +707,9 @@ export default async function PodcastPage({ params }: Props) {
                 </TrackedLink>
               </div>
 
+              {/* Site-Wide Sponsor, when there is one */}
+              <AdSlot placement="sponsor_podcast" />
+
               {/* Cross-promotion (managed in /admin/ads) */}
               <AdSlot placement="podcast_review" fallback={<PromotePodcastBanner location="podcast_review" stacked />} />
 

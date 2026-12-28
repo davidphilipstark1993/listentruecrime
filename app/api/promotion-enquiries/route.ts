@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { CAMPAIGN_TIMING_VALUES, PROMOTION_INTEREST_VALUES, siteSponsorFallback } from '@/lib/promotion/packages'
+import { prospectFromEnquiry } from '@/lib/crm/prospects'
 import { sendPromotionEnquiryAdminEmail, sendPromotionEnquiryConfirmationEmail } from '@/lib/email/promotion-enquiry'
 
 // Public endpoint for /promote-your-podcast/contact. Saves the enquiry
@@ -91,6 +92,7 @@ export async function POST(req: Request) {
   if (insertError) console.error('Promotion enquiry insert error:', insertError.message)
 
   const record = { ...enquiry, id: saved?.id ?? '' }
+  if (saved?.id) await prospectFromEnquiry(supabase, record)
   const [adminSent] = await Promise.all([
     sendPromotionEnquiryAdminEmail(record, !insertError),
     sendPromotionEnquiryConfirmationEmail(record),

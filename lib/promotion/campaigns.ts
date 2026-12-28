@@ -1,4 +1,4 @@
-import type { PromotionPackageId } from './packages'
+import type { CampaignPackageId } from './packages'
 
 // Promotion campaigns: the rules shared by the admin, the public slots, the
 // tracking endpoint and the newsletter. Pure functions only, so every one of
@@ -23,7 +23,7 @@ export const RENEWAL_CONSENTS = ['not_asked', 'given', 'declined'] as const
 export type RenewalConsent = (typeof RENEWAL_CONSENTS)[number]
 export const RENEWAL_LABEL: Record<RenewalConsent, string> = { not_asked: 'Not asked', given: 'Consent given', declined: 'Declined' }
 
-export const PAYMENT_STATUSES = ['none', 'pending', 'invoiced', 'paid', 'failed', 'cancelled', 'waived'] as const
+export const PAYMENT_STATUSES = ['none', 'pending', 'invoiced', 'paid', 'failed', 'cancelled', 'waived', 'refunded', 'disputed'] as const
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
 export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
   none: 'Not invoiced',
@@ -33,6 +33,8 @@ export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
   failed: 'Payment failed',
   cancelled: 'Subscription cancelled',
   waived: 'No charge',
+  refunded: 'Refunded',
+  disputed: 'Disputed',
 }
 
 export interface PromotionCampaign {
@@ -42,7 +44,7 @@ export interface PromotionCampaign {
   name: string
   enquiry_id: string
   podcast_id: string | null
-  package: PromotionPackageId
+  package: CampaignPackageId
   status: CampaignStatus
   starts_on: string | null
   ends_on: string | null
@@ -58,6 +60,16 @@ export interface PromotionCampaign {
   stripe_checkout_session_id?: string | null
   stripe_subscription_id?: string | null
   requested_start_on?: string | null
+  /** Migration 053. */
+  stripe_customer_id?: string | null
+  stripe_payment_intent_id?: string | null
+  monthly_price_pence?: number | null
+  cancel_at_period_end?: boolean
+  current_period_end?: string | null
+  subscription_started_on?: string | null
+  cancelled_on?: string | null
+  newsletter_issue_on?: string | null
+  advertiser_token?: string
 }
 
 export type CampaignSchedule = Pick<PromotionCampaign, 'status' | 'starts_on' | 'ends_on'>
@@ -81,6 +93,19 @@ export function addDays(day: string, n: number): string {
   const d = new Date(`${day}T00:00:00Z`)
   d.setUTCDate(d.getUTCDate() + n)
   return d.toISOString().slice(0, 10)
+}
+
+/** The same day `n` months later, or the last day of a shorter month. */
+export function addCalendarMonths(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number)
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0))
+  last.setUTCDate(Math.min(d, last.getUTCDate()))
+  return last.toISOString().slice(0, 10)
+}
+
+/** Last day (inclusive) covered by `months` paid months from the start date. */
+export function paidThrough(startsOn: string, months: number): string {
+  return addDays(addCalendarMonths(startsOn, months), -1)
 }
 
 // ─── State ───────────────────────────────────────────────────────────────────

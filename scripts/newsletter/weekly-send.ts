@@ -69,6 +69,15 @@ async function main() {
     return
   }
 
+  if (!result.ok && result.reason === 'already_sending') {
+    console.log('Sending had already started — not sending again.')
+    await notifyAdmin(
+      'Newsletter needs checking — sending started but did not finish',
+      `Issue #${newsletter.issue_number} (${publicationDate}) started sending at ${result.since ?? 'an earlier time'} and never finished, so it has NOT been sent again: some subscribers may already have it.\n\nCheck the email provider's activity. If nobody received it, press "Approve for sending" in /admin/weekly-newsletter and send it.`
+    )
+    return
+  }
+
   if (result.ok) {
     console.log(`Sent to ${result.sentCount} subscribers. Campaign id: ${result.campaignId}`)
     await notifyAdmin(

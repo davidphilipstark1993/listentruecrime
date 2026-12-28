@@ -328,6 +328,10 @@ export interface Newsletter {
   updated_at: string
   /** Campaign advert in this issue's sponsored slot (migration 044). */
   sponsor_ad_id: string | null
+  /** Site-Wide Sponsor's callout, separate from the slot above (migration 053). */
+  site_sponsor_ad_id?: string | null
+  /** Set the moment sending starts, so one issue can never be sent twice (migration 053). */
+  sending_started_at?: string | null
 }
 
 export interface NewsletterPodcast {

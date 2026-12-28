@@ -20,10 +20,11 @@ interface OutgoingEmail {
   text: string
   html?: string
   replyTo?: string
+  headers?: Record<string, string>
 }
 
 /** Returns true if a provider accepted the message. Never throws. Also used by lib/email/promotion-booking.ts. */
-export async function sendEmail({ to, subject, text, html, replyTo }: OutgoingEmail): Promise<boolean> {
+export async function sendEmail({ to, subject, text, html, replyTo, headers }: OutgoingEmail): Promise<boolean> {
   const sendgridKey = process.env.SENDGRID_API_KEY ? sanitizeEnv(process.env.SENDGRID_API_KEY) : undefined
   const resendKey = process.env.RESEND_API_KEY ? sanitizeEnv(process.env.RESEND_API_KEY) : undefined
 
@@ -40,6 +41,7 @@ export async function sendEmail({ to, subject, text, html, replyTo }: OutgoingEm
           personalizations: [{ to: to.map(email => ({ email })) }],
           from: { email: fromEmail, name: fromName },
           ...(replyTo ? { reply_to: { email: replyTo } } : {}),
+          ...(headers ? { headers } : {}),
           subject,
           content,
         }),
@@ -62,6 +64,7 @@ export async function sendEmail({ to, subject, text, html, replyTo }: OutgoingEm
           text,
           ...(html ? { html } : {}),
           ...(replyTo ? { reply_to: replyTo } : {}),
+          ...(headers ? { headers } : {}),
         }),
       })
       if (!res.ok) console.error(`Promotion enquiry email (Resend) failed: ${res.status} ${await res.text()}`)

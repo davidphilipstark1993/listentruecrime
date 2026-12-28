@@ -114,7 +114,7 @@ const faqs = [
   },
   {
     q: 'Can I pay online?',
-    a: 'Yes. Each package has a Book & Pay Now button that takes you to a secure Stripe checkout. Featured Podcast is a monthly subscription you can cancel any time by email; newsletter and package bookings are one-off payments. We confirm dates with you before anything goes live, and refund in full if we can’t run your promotion.',
+    a: 'Yes. Each package has a Book & Pay Now button that takes you to a secure Stripe checkout. Featured Podcast is a monthly subscription you can cancel any time from your private page or by email; newsletter and package bookings are one-off payments. We confirm dates with you before anything goes live, and refund in full if we can’t run your promotion.',
   },
   {
     q: 'How long does promotion last?',

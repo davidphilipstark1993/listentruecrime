@@ -68,12 +68,14 @@ export async function POST(req: Request) {
         const newsletterCategory = categories.find(c => c.startsWith('newsletter-'))
         const newsletterId = newsletterCategory?.replace('newsletter-', '') ?? null
 
-        await supabase.from('newsletter_events').insert({
+        const { error } = await supabase.from('newsletter_events').upsert({
           newsletter_id: newsletterId,
           event_type: event.event,
           email,
           url: event.url ?? null,
-        })
+          sg_event_id: event.sg_event_id ?? null,
+        }, { onConflict: 'sg_event_id', ignoreDuplicates: true }) // SendGrid may deliver an event more than once
+        if (error) throw new Error(error.message)
       }
     } catch (err) {
       // One malformed/unexpected event should never drop the rest of the batch.

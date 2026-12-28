@@ -37,6 +37,7 @@ import { extractAffiliateSlugs, needsFallbackBooks, parseSlugList } from '@/lib/
 import { AffiliateProductCard } from '@/components/affiliates/affiliate-product-card'
 import { FurtherReading } from '@/components/affiliates/further-reading'
 import { AdSlot } from '@/components/ads/ad-slot'
+import { PROMOTED_GUIDE_CATEGORIES } from '@/lib/ads/placements'
 import { AffiliateLink } from '@/components/affiliates/affiliate-link'
 import { AffiliateDisclosure } from '@/components/affiliates/affiliate-disclosure'
 import { AudibleBanner } from '@/components/affiliates/audible-banner'
@@ -457,6 +458,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 headingAs="h2"
                 className="mt-10"
               />
+
+              {/* Paid podcast promotion: guides only, never case articles or anything about a real victim */}
+              {post.crossPromo !== false && PROMOTED_GUIDE_CATEGORIES.includes(post.category) && <AdSlot placement="promoted_guide" className="mt-10" />}
 
               {/* Cross-promotion (managed in /admin/ads) */}
               {post.crossPromo !== false && (

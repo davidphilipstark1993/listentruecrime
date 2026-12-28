@@ -24,6 +24,7 @@ import { DELETE as deleteAd, PATCH as patchAd } from '../ads/[id]/route'
 import { POST as track } from '../../ads/track/route'
 import { PATCH as patchIssue } from '../../newsletters/[id]/route'
 import { POST as approveIssue } from '../../newsletters/[id]/approve-for-sending/route'
+import { SHARED_SLOT_CAPACITY } from '@/lib/ads/placements'
 import { sendApprovedManualNewsletter } from '@/lib/newsletter/manualSend'
 
 const id = (n: number) => `${String(n).repeat(8)}-1111-4111-8111-111111111111`
@@ -110,15 +111,27 @@ describe('campaign records', () => {
 })
 
 describe('inventory', () => {
-  it('refuses a second advert in a taken slot', async () => {
+  // Fill every other place in the shared homepage slot over campaign ONE's dates
+  const fillHomepage = () => {
+    for (let i = 1; i < SHARED_SLOT_CAPACITY; i++) {
+      const cid = `other-${i}`
+      t().ads.push({ ...adBody, id: `ad-${i}`, archived_at: null, campaign_id: cid, campaign: { ...t().promotion_campaigns[0], id: cid, name: cid } })
+    }
+  }
+  it('lets campaigns share a slot, and refuses one more than it holds', async () => {
+    Object.assign(t().promotion_campaigns[1], { status: 'agreed', starts_on: '2027-01-20', ends_on: '2027-02-20' })
+    expect((await createAd(req(adBody))).status).toBe(200)
+    t().ads.pop()
+    fillHomepage()
     Object.assign(t().promotion_campaigns[1], { status: 'agreed', starts_on: '2027-01-20', ends_on: '2027-02-20' })
     const res = await createAd(req(adBody))
     expect(res.status).toBe(409)
-    expect((await res.json()).error).toContain('already taken')
+    expect((await res.json()).error).toContain('is full')
   })
   it('allows preparing an advert at offer stage, then refuses the dates if they clash', async () => {
     expect((await createAd(req(adBody))).status).toBe(200)
     Object.assign(t().ads.at(-1), { archived_at: null, campaign: t().promotion_campaigns[1] })
+    fillHomepage()
     expect((await saveCampaign(req({ ...form, status: 'agreed' }), p(TWO))).status).toBe(409)
     expect((await saveCampaign(req({ ...form, status: 'agreed', starts_on: '2027-02-01', ends_on: '2027-02-28' }), p(TWO))).status).toBe(200)
   })
@@ -187,5 +200,39 @@ describe('newsletter approval', () => {
   it('cannot change an issue that has gone out', async () => {
     t().newsletters[0].status = 'sent'
     expect((await patchIssue(req({ sponsor_ad_id: null }), p(ISSUE))).status).toBe(409)
+  })
+  it('sends each issue once, whoever presses send', async () => {
+    const [a, b] = await Promise.all([sendApprovedManualNewsletter(db.current.client, ISSUE), sendApprovedManualNewsletter(db.current.client, ISSUE)])
+    expect(send).toHaveBeenCalledTimes(1)
+    expect([a, b].filter(r => r.ok)).toHaveLength(1)
+  })
+  it('stays locked after an unclear failure, until someone approves it again', async () => {
+    send.mockRejectedValueOnce(new Error('socket hang up'))
+    await expect(sendApprovedManualNewsletter(db.current.client, ISSUE)).rejects.toThrow()
+    expect(await sendApprovedManualNewsletter(db.current.client, ISSUE)).toMatchObject({ ok: false, reason: 'already_sending' })
+    expect((await approveIssue(req(), p(ISSUE))).status).toBe(200)
+    expect(await sendApprovedManualNewsletter(db.current.client, ISSUE)).toMatchObject({ ok: true })
+  })
+  it('can simply be retried when the provider refused it', async () => {
+    send.mockRejectedValueOnce(new Error('SendGrid mail/send error 500: x'))
+    await expect(sendApprovedManualNewsletter(db.current.client, ISSUE)).rejects.toThrow()
+    expect(await sendApprovedManualNewsletter(db.current.client, ISSUE)).toMatchObject({ ok: true })
+  })
+  it('adds a booked promotion and the site sponsor at approval, and labels both', async () => {
+    Object.assign(t().newsletters[0], { status: 'review', sponsor_ad_id: null })
+    Object.assign(t().promotion_campaigns[0], { newsletter_issue_on: '2027-01-17' })
+    t().promotion_campaigns.push({ ...t().promotion_campaigns[0], id: 'brand', name: 'Brand', package: 'site_sponsor', newsletter_issue_on: null })
+    t().ads.push({ ...t().ads[1], id: 'brand-ad', title: 'Brand Game', campaign_id: 'brand', placements: ['sponsor_newsletter'] })
+    expect((await approveIssue(req(), p(ISSUE))).status).toBe(200)
+    expect(t().newsletters[0]).toMatchObject({ sponsor_ad_id: SPONSOR, site_sponsor_ad_id: 'brand-ad', status: 'approved' })
+    await sendApprovedManualNewsletter(db.current.client, ISSUE)
+    expect(sentHtml()).toContain('Ad · Site sponsor')
+    expect(sentHtml()).toContain('Ad · Sponsored')
+    expect(sentHtml()).toContain('utm_content=sponsor_newsletter')
+  })
+  it('drops a site sponsor that can no longer run instead of blocking approval', async () => {
+    Object.assign(t().newsletters[0], { status: 'review', site_sponsor_ad_id: 'gone' })
+    expect((await approveIssue(req(), p(ISSUE))).status).toBe(200)
+    expect(t().newsletters[0]).toMatchObject({ status: 'approved', site_sponsor_ad_id: null })
   })
 })

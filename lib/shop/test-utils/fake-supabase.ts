@@ -21,6 +21,12 @@ const UNIQUE: Record<string, string[][]> = {
   growth_daily: [['source', 'metric', 'date', 'dimension']],
   growth_breakdowns: [['source', 'window_key', 'dimension', 'key']],
   growth_weekly: [['week_start']],
+  // Revenue operations (migration 053)
+  promotion_payments: [['external_id']],
+  stripe_events: [['event_id']],
+  contact_suppressions: [['email']],
+  report_deliveries: [['report_key']],
+  ops_tokens: [['token_hash']],
 }
 
 const REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
@@ -131,6 +137,7 @@ export function createFakeDb() {
       is(c: string, v: any) { filters.push(r => (r[c] ?? null) === v); return q },
       in(c: string, v: any[]) { filters.push(r => v.includes(r[c])); return q },
       not(c: string, o: string, v: any) { filters.push(r => (o === 'is' ? (r[c] ?? null) !== v : !String(v).replace(/[()]/g, '').split(',').includes(r[c]))); return q },
+      like(c: string, v: string) { filters.push(r => typeof r[c] === 'string' && r[c].startsWith(v.replace(/%$/, ''))); return q }, // prefix patterns only
       gt(c: string, v: any) { filters.push(r => r[c] != null && r[c] > v); return q },
       gte(c: string, v: any) { filters.push(r => r[c] != null && r[c] >= v); return q },
       lt(c: string, v: any) { filters.push(r => r[c] != null && r[c] < v); return q },

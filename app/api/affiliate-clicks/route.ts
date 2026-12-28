@@ -5,8 +5,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { AFFILIATE_MARKETPLACE_VALUES, AFFILIATE_PROVIDER_IDS } from '@/lib/affiliates/providers'
 
 // Receives the sendBeacon() fired by <AffiliateLink> on click. Stores
-// only provider / product / page / placement / marketplace and the
-// server timestamp — no IP address, user agent, cookies or user ID.
+// only provider / product / page / placement / marketplace, the visitor's
+// country (two letters, from Vercel) and the server timestamp — no IP address, user agent, cookies or user ID.
 // Always answers 204 so a failed write never surfaces to the visitor.
 // `marketplace` is optional: clicks from before migration 040 (which
 // added the column) arrive without it, and the insert must still work.
@@ -20,8 +20,8 @@ const clickSchema = z.object({
 })
 
 export async function POST(req: Request) {
-  // Headers are only looked at to turn away crawlers and other sites; nothing
-  // from them is stored.
+  // Headers are only looked at to turn away crawlers and other sites, and for the
+  // country Vercel works out. Nothing else from them is stored.
   if (isBot(req.headers.get('user-agent')) || req.headers.get('sec-fetch-site') === 'cross-site') {
     return new NextResponse(null, { status: 204 })
   }
@@ -37,6 +37,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return new NextResponse(null, { status: 204 })
 
   const { provider, product_slug, placement, marketplace, page_path } = parsed.data
+  const country = req.headers.get('x-vercel-ip-country')?.toUpperCase() ?? ''
   const supabase = createAdminClient()
 
   let product_id: string | null = null
@@ -47,19 +48,20 @@ export async function POST(req: Request) {
 
   // If migration 040 hasn't been applied yet there is no marketplace
   // column — retry without it rather than dropping the click.
-  const insertRow = (withMarketplace: boolean) =>
+  const insertRow = (newColumns: boolean) =>
     supabase.from('affiliate_clicks').insert({
       provider,
       product_id,
       product_slug: product_slug ?? null,
       placement: placement ?? null,
-      ...(withMarketplace && marketplace ? { marketplace } : {}),
+      ...(newColumns && marketplace ? { marketplace } : {}),
+      ...(newColumns && /^[A-Z]{2}$/.test(country) ? { country } : {}),
       // Path only — strip any query string or fragment in case one slipped through
       page_path: page_path.split(/[?#]/)[0],
     })
 
   const { error } = await insertRow(true)
-  if (error && error.code === '42703') {
+  if (error && (error.code === '42703' || error.code === 'PGRST204')) {
     const retry = await insertRow(false)
     if (retry.error) console.error('Affiliate click insert error:', retry.error.message)
   } else if (error) {

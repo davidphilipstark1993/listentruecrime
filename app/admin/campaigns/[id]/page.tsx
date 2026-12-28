@@ -12,10 +12,16 @@ import { adStatus } from '@/lib/ads/schedule'
 import { formatCtr } from '@/lib/ads/stats'
 import type { Ad } from '@/lib/ads/types'
 import { CAMPAIGN_STATE_LABEL, campaignState, formatDay, formatPence, ukToday, type PromotionCampaign } from '@/lib/promotion/campaigns'
+import { ActionButton, ActionForm, CopyButton } from '@/components/admin/action-form'
+import { campaignPayments, isVerified } from '@/lib/promotion/ledger'
+import { advertiserLink } from '@/lib/promotion/payments'
+import { payable } from '@/lib/promotion/portal'
 import { UUID_RE } from '@/lib/promotion/ids'
 import { REPORT_NOTES, addMonths, byPlacement, getCampaignReport, monthRange } from '@/lib/promotion/report'
 
 export const dynamic = 'force-dynamic'
+
+const MONEY_LABEL = { payment: 'Payment', refund: 'Refund', dispute: 'Disputed', dispute_won: 'Dispute won' }
 
 type Row = PromotionCampaign & {
   podcast: { title: string; slug: string; is_published: boolean } | null
@@ -41,11 +47,12 @@ export default async function CampaignPage({ params, searchParams }: { params: {
   const current = ads.filter(a => !a.archived_at)
 
   const { month } = monthRange(searchParams.month)
+  const payments = await campaignPayments(admin, campaign.id).catch(() => null)
   const report = await getCampaignReport(admin, campaign.id, month).catch(() => null)
 
   // Things an admin would want to know before or while this runs
   const warnings = [
-    !campaign.podcast && 'No podcast listing is linked. Add the podcast to the directory first; the listing is free and separate from this campaign.',
+    !campaign.podcast && campaign.package !== 'site_sponsor' && 'No podcast listing is linked. Add the podcast to the directory first; the listing is free and separate from this campaign.',
     campaign.podcast && !campaign.podcast.is_published && 'The linked listing is not published.',
     ['scheduled', 'live'].includes(state) && !current.some(a => a.is_active) && 'No active adverts, so nothing is showing.',
     ['scheduled', 'live'].includes(state) && !campaign.is_trial && ['none', 'invoiced'].includes(campaign.payment_status) && 'No payment has been recorded.',
@@ -71,6 +78,30 @@ export default async function CampaignPage({ params, searchParams }: { params: {
         )}
         {warnings.map(w => <p key={w} className="text-xs text-amber-400 mt-2">{w}</p>)}
       </header>
+
+      <section className="card p-5 space-y-4">
+        <h2 className="text-sm font-medium text-stone">Payment and launch</h2>
+        {payments === null ? <p role="alert" className="text-sm text-amber-400">Payments could not be read.</p>
+          : payments.length ? (
+            <ul className="text-sm text-stone-muted">{payments.map(p => <li key={p.external_id} className="flex justify-between gap-4 border-t border-white/[0.05] py-2"><span>{formatDay(p.occurred_at.slice(0, 10))}: {MONEY_LABEL[p.kind]}{!isVerified(p) && ' (test, not counted)'}{p.note && `, ${p.note}`}</span><span className="tabular-nums text-stone">{p.kind === 'refund' || p.kind === 'dispute' ? '−' : ''}{formatPence(p.amount_pence)}</span></li>)}</ul>
+          ) : <p className="text-sm text-stone-muted">No money received yet.</p>}
+        <div className="flex flex-wrap gap-2">
+          {['booked', 'agreed'].includes(campaign.status) && (
+            <ActionButton endpoint={`/api/admin/campaigns/${campaign.id}/launch`} done="Launched. The advertiser has been emailed." className="btn-primary text-xs"
+              confirm={`Launch ${campaign.name}? Have you checked it suits the site? Its adverts go live on the start date and the advertiser is emailed.`}>Launch</ActionButton>
+          )}
+          {campaign.advertiser_token && <CopyButton text={advertiserLink(campaign.advertiser_token)}>Copy the advertiser’s private link</CopyButton>}
+        </div>
+        <p className="text-xs text-stone-subtle">The private link shows results and billing. {payable(campaign) !== null ? `It also lets them pay ${formatPence(payable(campaign)!)} by card now.` : 'For an unpaid offer with an agreed price it also takes the payment.'}</p>
+        <details>
+          <summary className="cursor-pointer text-sm text-stone-muted">Record a bank transfer</summary>
+          <div className="mt-4"><ActionForm endpoint={`/api/admin/campaigns/${campaign.id}/payment`} submit="Record transfer" done="Transfer recorded" resets fields={[
+            { name: 'amount_pence', label: 'Amount received (£)', type: 'pounds', required: true },
+            { name: 'received_on', label: 'Received on', type: 'date', required: true },
+            { name: 'reference', label: 'Bank reference', required: true, wide: true, help: 'Only once it is in the account. Card payments record themselves.' },
+          ]} /></div>
+        </details>
+      </section>
 
       <section>
         <div className="flex items-center justify-between gap-4 mb-3">

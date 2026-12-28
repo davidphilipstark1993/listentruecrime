@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getPlacement } from '@/lib/ads/placements'
 import { formatCtr } from '@/lib/ads/stats'
-import { SPONSOR_PLACEMENT } from './newsletter-sponsor'
+import { SITE_SPONSOR_PLACEMENT, SPONSOR_PLACEMENT } from './newsletter-sponsor'
 import { CAMPAIGN_STATE_LABEL, addDays, campaignState, ukToday, type PromotionCampaign } from './campaigns'
 
 // The monthly campaign report. Totals only: the events behind it hold no
@@ -57,24 +57,28 @@ export async function getCampaignReport(admin: SupabaseClient, campaignId: strin
 }
 
 async function newsletterRows(admin: SupabaseClient, titles: Map<string, string>, range: { from: string; to: string }): Promise<NewsletterRow[]> {
-  const { data: issues, error } = await admin
+  const sponsored = (column: 'sponsor_ad_id' | 'site_sponsor_ad_id') => admin
     .from('newsletters')
-    .select('id, issue_number, sent_at, sponsor_ad_id')
-    .in('sponsor_ad_id', Array.from(titles.keys()))
+    .select(`id, issue_number, sent_at, ad_id:${column}`)
+    .in(column, Array.from(titles.keys()))
     .eq('status', 'sent')
     .order('issue_number', { ascending: true })
-  if (error) throw new Error(error.message)
+  const [slot, site] = await Promise.all([sponsored('sponsor_ad_id'), sponsored('site_sponsor_ad_id')])
+  if (slot.error || site.error) throw new Error((slot.error ?? site.error)!.message)
+  type Issue = { id: string; issue_number: number; sent_at: string; ad_id: string; placement: string }
+  const tag = (rows: unknown, placement: string) => ((rows ?? []) as Issue[]).map(r => ({ ...r, placement }))
+  const issues = [...tag(slot.data, SPONSOR_PLACEMENT), ...tag(site.data, SITE_SPONSOR_PLACEMENT)]
 
-  const inMonth = (issues ?? []).filter(i => {
+  const inMonth = issues.filter(i => {
     const day = i.sent_at ? ukToday(new Date(i.sent_at)) : ''
     return day >= range.from && day <= range.to
   })
   return Promise.all(inMonth.map(async i => {
     const count = () => admin.from('newsletter_events').select('id', { count: 'exact', head: true }).eq('newsletter_id', i.id)
-    const [any, clicks] = await Promise.all([count(), count().eq('event_type', 'click').like('url', `%utm_content=${SPONSOR_PLACEMENT}%`)])
+    const [any, clicks] = await Promise.all([count(), count().eq('event_type', 'click').like('url', `%utm_content=${i.placement}%`)])
     if (any.error || clicks.error) throw new Error((any.error ?? clicks.error)!.message)
     // No events at all for an issue means the email provider isn't reporting them, not that nobody clicked
-    return { issue: i.issue_number as number, sentAt: i.sent_at as string, ad: titles.get(i.sponsor_ad_id as string) ?? 'Advert', clicks: any.count ? clicks.count ?? 0 : null }
+    return { issue: i.issue_number as number, sentAt: i.sent_at as string, ad: titles.get(i.ad_id) ?? 'Advert', clicks: any.count ? clicks.count ?? 0 : null }
   }))
 }
 

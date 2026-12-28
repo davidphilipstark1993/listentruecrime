@@ -6,7 +6,7 @@ import { isBot } from '@/lib/ads/track'
 // agent is only looked at to turn crawlers away, then forgotten.
 
 /** Sections never counted: private, technical or not pages at all. */
-const EXCLUDED_PREFIXES = ['/admin', '/api', '/_next', '/auth']
+const EXCLUDED_PREFIXES = ['/admin', '/api', '/_next', '/auth', '/advertiser']
 
 const MAX_PATH_LENGTH = 200
 const MAX_SEGMENTS = 6

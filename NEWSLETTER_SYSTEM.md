@@ -41,7 +41,7 @@ A podcast being in this week's newsletter does **not** automatically add it to t
 
 ### What happens Sunday morning
 
-The GitHub Action (`weekly-newsletter-send.yml`, 08:00 UTC Sunday — 8am GMT in winter / 9am BST in summer) runs `scripts/newsletter/weekly-send.ts`, which:
+The GitHub Action (`weekly-newsletter-send.yml`, 08:00 UTC Sunday — 8am GMT in winter / 9am BST in summer; asked for at 01:10 too because GitHub starts it hours late) runs `scripts/newsletter/weekly-send.ts`, which:
 
 - Finds this week's newsletter.
 - Checks: is it explicitly approved for sending, AND are exactly 5 podcasts approved?
