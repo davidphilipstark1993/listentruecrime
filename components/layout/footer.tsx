@@ -25,7 +25,8 @@ const FOOTER_LINKS = {
     { href: '/country/CA', label: 'Canadian True Crime' },
     { href: '/platform/Spotify', label: 'True Crime on Spotify' },
     { href: '/platform/apple-podcasts', label: 'True Crime on Apple Podcasts' },
-    { href: '/platform/Audible', label: 'True Crime on Audible' },
+    // Audible's platform page is noindex (under 10 shows), so the sitewide link goes to the indexable guide.
+    { href: '/blog/best-true-crime-audiobooks-on-audible', label: 'True Crime on Audible' },
   ],
   site: [
     { href: '/about', label: 'About' },

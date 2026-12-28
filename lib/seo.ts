@@ -1,6 +1,8 @@
 import { SOCIAL_PROFILES } from '@/lib/seo/social-profiles'
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://listentruecrime.com'
+// One cleaned value for the whole site: the production env var carries a stray
+// trailing backslash-n, which leaked into breadcrumb and ItemList URLs on /best/*.
+import { BASE } from '@/lib/seo/config'
 
 export { BASE }
 

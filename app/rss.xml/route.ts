@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://listentruecrime.com'
+import { BASE } from '@/lib/seo/config'
 
 export async function GET() {
   const supabase = createClient(
