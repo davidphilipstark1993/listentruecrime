@@ -99,10 +99,10 @@ export function BookAndPay({ pkg }: { pkg: Pick<PromotionPackage, 'id' | 'name' 
 
   return (
     <form onSubmit={submit} className="space-y-3" aria-label={`Book ${pkg.name}`}>
-      {input('podcast_name', 'Podcast name', { maxLength: 200, autoComplete: 'off' })}
-      {input('podcast_ref', 'Podcast website or ListenTrueCrime page', {
+      {input('podcast_name', 'Podcast or brand name', { maxLength: 200, autoComplete: 'off' })}
+      {input('podcast_ref', 'Website or ListenTrueCrime page', {
         maxLength: 500, value: podcastRef, onChange: (e: { target: { value: string } }) => setPodcastRef(e.target.value),
-        placeholder: 'yourpodcast.com or your LTC page', autoComplete: 'url',
+        placeholder: 'yourwebsite.com or your LTC page', autoComplete: 'url',
       })}
       {input('contact_name', 'Your name', { maxLength: 120, autoComplete: 'name' })}
       {input('email', 'Email', { type: 'email', maxLength: 254, autoComplete: 'email' })}

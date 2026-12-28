@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * The paid "Featured this month" slot near the top of the busiest pages. It shows the
- * live campaign advert for `placement`; while the slot is unsold it says so and links to
- * the booking page. Always labelled as paid.
+ * live campaign advert for `placement`; while the slot is unsold it invites
+ * bookings and links to the booking page. Always labelled as paid.
  */
 export function FeaturedThisMonth({ placement, location, className }: { placement: string; location: string; className?: string }) {
   const price = getPromotionPackage('featured')?.price
@@ -21,9 +21,9 @@ export function FeaturedThisMonth({ placement, location, className }: { placemen
         placement={placement}
         fallback={
           <div className="card p-5">
-            <p className="text-stone text-sm font-medium leading-snug">This slot is open for a podcast</p>
+            <p className="text-stone text-sm font-medium leading-snug">Feature your true crime podcast or brand</p>
             <p className="text-stone-muted text-xs leading-relaxed mt-1">
-              Make a true crime show? Book a paid, clearly labelled feature{price ? ` for ${price}` : ''}. It never affects our reviews, ratings or rankings.
+              Make a true crime show? Book a paid, clearly labelled feature{price ? ` for ${price}` : ''}. Brands can ask about sponsorship. It never affects our reviews, ratings or rankings.
             </p>
           </div>
         }
