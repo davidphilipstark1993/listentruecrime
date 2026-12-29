@@ -49,7 +49,7 @@ export function PromotionEnquiryForm({ initialInterest }: EnquiryFormProps) {
     const clientErrors: FieldErrors = {}
     if (!get('name')) clientErrors.name = ['Enter your name']
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get('email'))) clientErrors.email = ['Enter a valid email address']
-    if (!get('podcast_name')) clientErrors.podcast_name = ['Enter your podcast name']
+    if (!get('podcast_name')) clientErrors.podcast_name = ['Enter your podcast or brand name']
     if (!interest) clientErrors.package_interest = ['Choose what you are interested in']
     if (form.get('consent') !== 'on') clientErrors.consent = ['Please confirm we can use these details to reply']
     if (Object.keys(clientErrors).length) {
@@ -151,22 +151,22 @@ export function PromotionEnquiryForm({ initialInterest }: EnquiryFormProps) {
       </div>
 
       <div>
-        <label htmlFor="enquiry-podcast_name" className={labelClass}>Podcast name</label>
-        <input id="enquiry-podcast_name" name="podcast_name" type="text" maxLength={200} required className="input-base" {...errorProps('podcast_name')} />
+        <label htmlFor="enquiry-podcast_name" className={labelClass}>Podcast or brand name</label>
+        <input id="enquiry-podcast_name" name="podcast_name" type="text" maxLength={200} required placeholder="Your podcast, publisher, studio, platform or event" className="input-base" {...errorProps('podcast_name')} />
         {fieldError('podcast_name')}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor="enquiry-podcast_website" className={labelClass}>
-            Podcast website <span className="text-stone-subtle font-normal">(optional)</span>
+            Website <span className="text-stone-subtle font-normal">(optional)</span>
           </label>
           <input id="enquiry-podcast_website" name="podcast_website" type="url" inputMode="url" placeholder="https://" maxLength={500} className="input-base" {...errorProps('podcast_website')} />
           {fieldError('podcast_website')}
         </div>
         <div>
           <label htmlFor="enquiry-rss_feed" className={labelClass}>
-            RSS feed <span className="text-stone-subtle font-normal">(optional)</span>
+            RSS feed <span className="text-stone-subtle font-normal">(optional, podcasts only)</span>
           </label>
           <input id="enquiry-rss_feed" name="rss_feed" type="url" inputMode="url" placeholder="https://" maxLength={500} className="input-base" {...errorProps('rss_feed')} />
           {fieldError('rss_feed')}
