@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { trackEvent } from '@/lib/consent/client'
 import { cn } from '@/lib/utils'
-import { deriveUsAmazonUrl, getAffiliateProvider, isUsTimeZone } from '@/lib/affiliates/providers'
+import { getAffiliateProvider, isUsTimeZone, resolveUsAmazonUrl } from '@/lib/affiliates/providers'
 
 // Outbound affiliate link. The href is the affiliate URL exactly as
 // supplied — a plain <a>, no redirect or cloaking, so the destination is
@@ -15,22 +15,34 @@ import { deriveUsAmazonUrl, getAffiliateProvider, isUsTimeZone } from '@/lib/aff
 //
 // Statically cached pages (articles) are rendered once for everyone with
 // the UK link, so the server can't know the visitor's country. After
-// hydration, a UK Amazon book link is swapped for its Amazon.com
-// equivalent when the browser's time zone is a US one and an Amazon.com
-// tag is configured (NEXT_PUBLIC_AMAZON_US_TAG). Only print-book ISBNs
-// are swapped (see deriveUsAmazonUrl); everything else keeps the UK link.
+// hydration, a UK Amazon link is swapped for an Amazon.com URL when the
+// browser's time zone is a US one and an Amazon.com tag is configured
+// (NEXT_PUBLIC_AMAZON_US_TAG). The US URL is a stored US ASIN when one
+// exists, otherwise a tagged amazon.com search — never the UK ASIN.
 
 /** The Amazon.com link to serve this browser instead of `href`, if any. Never throws. */
-function usLinkForBrowser(provider: string, href: string, marketplace: string): string | null {
-  if (provider !== 'amazon' || marketplace !== 'uk') return null
+function usLinkForBrowser(
+  provider: string,
+  href: string,
+  marketplace: string,
+  usHref?: string | null,
+  title?: string | null,
+  creator?: string | null,
+): string | null {
+  if ((provider !== 'amazon' && provider !== 'audible') || marketplace !== 'uk') return null
   const tag = process.env.NEXT_PUBLIC_AMAZON_US_TAG
-  if (!tag) return null
   try {
     if (!isUsTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone)) return null
   } catch {
     return null
   }
-  return deriveUsAmazonUrl(href, tag.trim().replace(/^"+|"+$/g, ''))
+  if (usHref) return usHref
+  return resolveUsAmazonUrl({
+    ukUrl: href,
+    usTag: tag?.trim().replace(/^"+|"+$/g, ''),
+    title,
+    creator,
+  })
 }
 
 interface AffiliateLinkProps {
@@ -43,6 +55,12 @@ interface AffiliateLinkProps {
   placement?: string
   /** Marketplace the href belongs to (migration 039). Defaults to the UK link. */
   marketplace?: string
+  /** Precomputed Amazon.com URL for US visitors (stored ASIN or tagged search). */
+  usHref?: string | null
+  /** Product title, used to build a US search fallback when usHref is missing. */
+  title?: string | null
+  /** Author or creator, used with title for the US search fallback. */
+  creator?: string | null
   variant?: 'button' | 'text'
   className?: string
   children?: ReactNode
@@ -82,14 +100,17 @@ function trackAffiliateClick(params: { provider: string; product?: string; place
   }
 }
 
-export function AffiliateLink({ provider, href, label, product, placement, marketplace = 'uk', variant = 'button', className, children }: AffiliateLinkProps) {
+export function AffiliateLink({
+  provider, href, label, product, placement, marketplace = 'uk', usHref, title, creator,
+  variant = 'button', className, children,
+}: AffiliateLinkProps) {
   const text = children ?? label ?? getAffiliateProvider(provider)?.defaultLinkText ?? 'View retailer'
   // Server render and first client render use the given link, so hydration matches.
   const [link, setLink] = useState({ href, marketplace })
   useEffect(() => {
-    const us = usLinkForBrowser(provider, href, marketplace)
+    const us = usLinkForBrowser(provider, href, marketplace, usHref, title, creator)
     setLink(us ? { href: us, marketplace: 'us' } : { href, marketplace })
-  }, [provider, href, marketplace])
+  }, [provider, href, marketplace, usHref, title, creator])
 
   return (
     <a

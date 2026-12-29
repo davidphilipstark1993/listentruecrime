@@ -52,8 +52,10 @@ stays on "Close match". Payment and tax details must be complete in each
 portal, and new accounts can be withdrawn without 3 qualifying sales in
 180 days.
 
-`affiliate_product_links` (migration 039) can hold per-store links, but no
-page uses them. Leave it empty unless OneLink stops being enough.
+`affiliate_product_links` (migration 039) holds per-store links. US visitors
+on a US time zone are sent to Amazon.com: a stored US ASIN when one exists,
+otherwise a tagged Amazon.com search for the title and author. UK ASINs are
+never copied onto amazon.com, because UK edition codes often 404 there.
 
 ## Caching: why a shelf can look empty after a script
 

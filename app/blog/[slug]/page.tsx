@@ -105,7 +105,7 @@ function makeAffiliateProduct(products: Map<string, PublicAffiliateProduct>) {
     if (!product) return null
     if (variant === 'link') {
       return (
-        <AffiliateLink provider={product.provider} href={product.affiliate_url} product={product.slug} placement="article-inline-link" variant="text" className="text-[length:inherit]">
+        <AffiliateLink provider={product.provider} href={product.affiliate_url} product={product.slug} placement="article-inline-link" variant="text" className="text-[length:inherit]" marketplace={product.marketplace} usHref={product.us_affiliate_url} title={product.title} creator={product.creator}>
           {children ?? product.link_text ?? undefined}
         </AffiliateLink>
       )
@@ -196,8 +196,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // The inline Audible membership box (a subscription, not a book) doesn't
   // count as the article having books.
   // Always the UK links: this page is statically cached for everyone, so it
-  // can't read the visitor's country. AffiliateLink swaps in an Amazon.com
-  // link in US browsers instead (see components/affiliates/affiliate-link.tsx).
+  // can't read the visitor's country. AffiliateLink swaps in a tagged
+  // Amazon.com URL in US browsers instead (see components/affiliates/affiliate-link.tsx).
   const fallbackAffiliates = needsFallbackBooks(inlineAffiliates.values(), sectionAffiliates.length)
   if (fallbackAffiliates) sectionAffiliates = await getFallbackAffiliateProducts('uk', 3, inlineAffiliates.keys())
   const affiliateProviders = disclosedProviders([...Array.from(inlineAffiliates.values()), ...sectionAffiliates])

@@ -27,6 +27,9 @@ export function AudiobookLine({ audiobook, placement, className }: { audiobook: 
         product={audiobook.slug}
         placement={placement}
         marketplace={audiobook.marketplace}
+        usHref={audiobook.us_affiliate_url}
+        title={audiobook.title}
+        creator={audiobook.creator}
         variant="text"
         className="text-xs"
       />
@@ -56,6 +59,9 @@ export function AffiliateProductBody({ product, placement, compact = false }: { 
           product={product.slug}
           placement={placement}
           marketplace={product.marketplace}
+          usHref={product.us_affiliate_url}
+          title={product.title}
+          creator={product.creator}
           variant="text"
           className={compact ? 'text-xs' : undefined}
         />

@@ -102,10 +102,11 @@ describe('resolveMarketplaceLinks for US visitors', () => {
   })
   afterEach(() => vi.unstubAllEnvs())
 
-  it('derives an amazon.com link from a UK ISBN link when a US tag is set', async () => {
+  it('sends US visitors to a tagged amazon.com search, never the UK ASIN', async () => {
     vi.stubEnv('NEXT_PUBLIC_AMAZON_US_TAG', ' "ltc-us-20\\n" ')
-    const [p] = await resolveMarketplaceLinks([row('in-cold-blood')], 'us')
-    expect(p.affiliate_url).toBe('https://www.amazon.com/dp/0141182571?tag=ltc-us-20')
+    const [p] = await resolveMarketplaceLinks([row('in-cold-blood', { title: 'In Cold Blood', creator: 'Truman Capote' })], 'us')
+    expect(p.affiliate_url).toBe('https://www.amazon.com/s?k=In%20Cold%20Blood%20Truman%20Capote&tag=ltc-us-20')
+    expect(p.affiliate_url).not.toContain('0141182571')
     expect(p.marketplace).toBe('us')
   })
 
@@ -116,20 +117,20 @@ describe('resolveMarketplaceLinks for US visitors', () => {
     expect(p.marketplace).toBe('uk')
   })
 
-  it('keeps the UK link for URLs it cannot safely convert', async () => {
+  it('never copies a UK Kindle, search or short-link ASIN onto amazon.com', async () => {
     vi.stubEnv('NEXT_PUBLIC_AMAZON_US_TAG', 'ltc-us-20')
-    const urls = [
-      'https://www.amazon.co.uk/gp/search?keywords=true+crime&tag=stark0e5-21', // no ASIN
-      'https://www.amazon.co.uk/dp/B0CX12ABCD?tag=stark0e5-21', // Kindle/Audible ASIN, marketplace-specific
-      'https://amzn.eu/d/abc123', // short link
-      'https://www.amazon.com/dp/0141182571?tag=other-20', // not a UK link
+    const products = [
+      row('search', { title: 'True Crime', affiliate_url: 'https://www.amazon.co.uk/gp/search?keywords=true+crime&tag=stark0e5-21' }),
+      row('kindle', { title: 'Kindle Title', creator: 'A Writer', affiliate_url: 'https://www.amazon.co.uk/dp/B0CX12ABCD?tag=stark0e5-21' }),
+      row('short', { title: 'Short Link Book', affiliate_url: 'https://amzn.eu/d/abc123' }),
     ]
-    const out = await resolveMarketplaceLinks(urls.map((u, i) => row(`p${i}`, { affiliate_url: u })), 'us')
-    expect(out.map(p => p.affiliate_url)).toEqual(urls)
-    expect(out.every(p => p.marketplace === 'uk')).toBe(true)
+    const out = await resolveMarketplaceLinks(products, 'us')
+    expect(out.every(p => p.marketplace === 'us')).toBe(true)
+    expect(out.every(p => p.affiliate_url.startsWith('https://www.amazon.com/s?'))).toBe(true)
+    expect(out.some(p => p.affiliate_url.includes('B0CX12ABCD'))).toBe(false)
   })
 
-  it('prefers a stored marketplace link over a derived one', async () => {
+  it('prefers a stored US ASIN over a search fallback', async () => {
     vi.stubEnv('NEXT_PUBLIC_AMAZON_US_TAG', 'ltc-us-20')
     result = { data: [{ product_id: 'id-in-cold-blood', affiliate_url: 'https://www.amazon.com/dp/0679745580?tag=stored-20' }], error: null }
     const [p] = await resolveMarketplaceLinks([row('in-cold-blood')], 'us')
@@ -137,10 +138,12 @@ describe('resolveMarketplaceLinks for US visitors', () => {
     expect(p.marketplace).toBe('us')
   })
 
-  it('never derives links for UK visitors', async () => {
+  it('keeps UK visitors on amazon.co.uk and attaches a US search URL', async () => {
     vi.stubEnv('NEXT_PUBLIC_AMAZON_US_TAG', 'ltc-us-20')
-    const [p] = await resolveMarketplaceLinks([row('in-cold-blood')], 'uk')
+    const [p] = await resolveMarketplaceLinks([row('in-cold-blood', { title: 'In Cold Blood', creator: 'Truman Capote' })], 'uk')
     expect(p.affiliate_url).toContain('amazon.co.uk')
+    expect(p.marketplace).toBe('uk')
+    expect(p.us_affiliate_url).toBe('https://www.amazon.com/s?k=In%20Cold%20Blood%20Truman%20Capote&tag=ltc-us-20')
   })
 })
 

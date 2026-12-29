@@ -54,12 +54,12 @@ export function newPageTitle(newestIso: string | null | undefined): string {
 }
 
 export const NEW_PAGE_DESCRIPTION_FALLBACK =
-  'New true crime podcasts added to our directory, newest first, each with a Binge Factor score, our verdict and where to start.'
+  'New true crime podcasts added to our directory, newest first, each with a Binge Factor score, listener ratings and where to start.'
 
 /** Names the three newest shows when that fits in 160 characters; otherwise generic copy. */
 export function newPageDescription(names: string[]): string {
   if (names.length < 3) return NEW_PAGE_DESCRIPTION_FALLBACK
-  const d = `New true crime podcasts, newest first: ${joinNames(names.slice(0, 3))}. Each with a Binge Factor score, our verdict and where to start.`
+  const d = `New true crime podcasts, newest first: ${joinNames(names.slice(0, 3))}. Each with a Binge Factor score, listener ratings and where to start.`
   return d.length <= 160 ? d : NEW_PAGE_DESCRIPTION_FALLBACK
 }
 

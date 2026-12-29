@@ -35,8 +35,8 @@ export function bestOfMeta(page: BestOfPage, names: string[]): BestOfMeta {
   if (count >= 3) {
     const lead = `${page.h1}: ${joinNames(names.slice(0, 3))}`
     const tails = [
-      ` lead our ranking of ${count} shows, scored for binge factor and community ratings.`,
-      ` lead our ranking of ${count} shows, scored for binge factor.`,
+      ` lead our ranking of ${count} shows, with Binge Factor scores and listener ratings.`,
+      ` lead our ranking of ${count} shows, scored for Binge Factor.`,
       ` lead our ranked list of ${count} shows.`,
     ]
     const fit = tails.map(t => lead + t).find(d => d.length <= MAX_DESCRIPTION)

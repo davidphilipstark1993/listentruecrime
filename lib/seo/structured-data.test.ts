@@ -9,6 +9,7 @@ describe('Organization.sameAs', () => {
     for (const u of SOCIAL_PROFILES) expect(new URL(u).protocol).toBe('https:')
     expect(new Set(SOCIAL_PROFILES).size).toBe(SOCIAL_PROFILES.length)
     expect(SOCIAL_PROFILES).toContain('https://www.instagram.com/listentruecrime')
+    expect(SOCIAL_PROFILES).toContain('https://x.com/ListenTrueCrime')
   })
   it('is on the shared Organization schema', () => {
     expect(organizationSchema.sameAs).toEqual([...SOCIAL_PROFILES])

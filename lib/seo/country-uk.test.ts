@@ -9,7 +9,7 @@ describe('/country/UK copy', () => {
   it('has the agreed title, H1 and dynamic-count description', () => {
     expect(uk.title).toBe('UK True Crime Podcasts: Reviewed British Shows')
     expect(uk.h1).toBe('UK true crime podcasts, reviewed')
-    expect(uk.metaDescription).toBe('{count} true crime podcasts in our UK directory. Explore editorial verdicts, listener ratings where available, and our guide to British true crime.')
+    expect(uk.metaDescription).toBe('{count} UK true crime podcasts with Binge Factor scores, editorial verdicts and listener ratings. Plus our guide to British true crime.')
     expect(uk.metaDescription).not.toMatch(/\b92\b/)
   })
 

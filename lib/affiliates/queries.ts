@@ -3,8 +3,8 @@ import type { AffiliateProduct } from '@/lib/types/database'
 import { sanitizeEnv } from '@/lib/utils'
 import {
   AUDIOBOOK_SLUG_SUFFIX,
-  deriveUsAmazonUrl,
   marketplaceFromCountry,
+  resolveUsAmazonUrl,
   type AffiliateMarketplace,
   type AffiliatePageType,
 } from '@/lib/affiliates/providers'
@@ -39,6 +39,11 @@ export type PublicAffiliateProduct = PublicRow & {
   affiliate_url: string
   /** Marketplace the resolved affiliate_url belongs to ('uk' unless a link exists for the visitor's marketplace). */
   marketplace: AffiliateMarketplace
+  /**
+   * Amazon.com URL for US visitors on statically cached pages. A stored US
+   * ASIN when one exists, otherwise a tagged amazon.com search. Never a UK ASIN.
+   */
+  us_affiliate_url?: string | null
   /** Live audiobook edition of this book, when one exists (see AUDIOBOOK_SLUG_SUFFIX). */
   audiobook?: PublicAffiliateProduct
 }
@@ -70,45 +75,78 @@ export function amazonUsTag(): string | null {
   return tag || null
 }
 
+async function storedLinksFor(
+  productIds: string[],
+  marketplace: AffiliateMarketplace,
+): Promise<Map<string, string>> {
+  if (!productIds.length) return new Map()
+  try {
+    const supabase = affiliateClient()
+    const { data, error } = await supabase
+      .from('affiliate_product_links')
+      .select('product_id, affiliate_url')
+      .in('product_id', productIds)
+      .eq('marketplace', marketplace)
+    if (!error && data) {
+      return new Map((data as { product_id: string; affiliate_url: string }[]).map(l => [l.product_id, l.affiliate_url]))
+    }
+  } catch {
+    // Links table unavailable: fall through to search/UK links
+  }
+  return new Map()
+}
+
+function withUsUrl(
+  product: PublicAffiliateProduct,
+  storedUsUrl: string | undefined,
+  usTag: string | null,
+): PublicAffiliateProduct {
+  if (product.provider !== 'amazon' && product.provider !== 'audible') return product
+  const us = resolveUsAmazonUrl({
+    ukUrl: product.affiliate_url,
+    usTag,
+    storedUsUrl,
+    title: product.title,
+    creator: product.creator,
+  })
+  return us ? { ...product, us_affiliate_url: us } : product
+}
+
 /**
  * Swaps in the visitor's marketplace link where one exists (migration
  * 039). Stored affiliate_product_links rows always win. For the US with
- * no stored row, a link is derived from the UK URL when
- * NEXT_PUBLIC_AMAZON_US_TAG is set and the product is a print book
- * (ISBN-10 — see deriveUsAmazonUrl). Otherwise the product keeps its UK
- * URL and marketplace 'uk'. Fails soft — if the links table isn't there
- * yet (migration not applied), stored links are skipped.
+ * no stored row, US visitors get a tagged amazon.com search for the
+ * title and author — never the UK ASIN copied onto amazon.com.
+ * UK visitors keep the amazon.co.uk URL; a US URL is still attached so
+ * statically cached pages can swap after hydration. Fails soft — if the
+ * links table isn't there yet (migration not applied), stored links are
+ * skipped.
  */
 export async function resolveMarketplaceLinks(
   products: PublicRow[],
   marketplace: AffiliateMarketplace,
 ): Promise<PublicAffiliateProduct[]> {
   const base = products.filter(isRenderable).map(p => ({ ...p, marketplace: 'uk' as AffiliateMarketplace }))
-  if (marketplace === 'uk' || base.length === 0) return base
+  if (base.length === 0) return base
 
-  let stored = new Map<string, string>()
-  try {
-    const supabase = affiliateClient()
-    const { data, error } = await supabase
-      .from('affiliate_product_links')
-      .select('product_id, affiliate_url')
-      .in('product_id', base.map(p => p.id))
-      .eq('marketplace', marketplace)
-    if (!error && data) {
-      stored = new Map((data as { product_id: string; affiliate_url: string }[]).map(l => [l.product_id, l.affiliate_url]))
+  const usTag = amazonUsTag()
+  const ids = base.map(p => p.id)
+  // Stored US links are used even when the env tag is missing: the pasted
+  // Associates URL already carries its own tag.
+  const storedUs = (usTag || marketplace === 'us') ? await storedLinksFor(ids, 'us') : new Map<string, string>()
+  const withUs = base.map(p => withUsUrl(p, storedUs.get(p.id), usTag))
+
+  if (marketplace === 'uk') return withUs
+
+  const stored = marketplace === 'us' ? storedUs : await storedLinksFor(ids, marketplace)
+  return withUs.map(p => {
+    if (marketplace === 'us') {
+      const storedUrl = stored.get(p.id)
+      if (storedUrl) return { ...p, affiliate_url: storedUrl, marketplace: 'us', us_affiliate_url: storedUrl }
+      if (p.us_affiliate_url) return { ...p, affiliate_url: p.us_affiliate_url, marketplace: 'us' }
     }
-  } catch {
-    // Links table unavailable: fall through to derived/UK links
-  }
-
-  const usTag = marketplace === 'us' ? amazonUsTag() : null
-  return base.map(p => {
     const url = stored.get(p.id)
     if (url) return { ...p, affiliate_url: url, marketplace }
-    if (usTag && p.provider === 'amazon') {
-      const derived = deriveUsAmazonUrl(p.affiliate_url, usTag)
-      if (derived) return { ...p, affiliate_url: derived, marketplace }
-    }
     return p
   })
 }

@@ -33,8 +33,8 @@ const INLINE_NEWSLETTER_AFTER = 3
 const YEAR = CURRENT_YEAR
 const PAGE_URL = `${BASE}/best-true-crime-podcasts`
 const PICK_COUNT = BEST_PICKS.length
-const HUB_TITLE = `${PICK_COUNT} Best True Crime Podcasts (${YEAR}), Ranked & Reviewed`
-const HUB_DESCRIPTION_FALLBACK = `The best true crime podcasts of ${YEAR}, ranked. Cover art, our verdict, episode count and where to start for every show.`
+const HUB_TITLE = `${PICK_COUNT} Best True Crime Podcasts (${YEAR}): Ranked Reviews`
+const HUB_DESCRIPTION_FALLBACK = `The best true crime podcasts of ${YEAR}, ranked by Binge Factor and listener ratings. Verdict, episode count and where to start for every show.`
 
 export const revalidate = 3600
 
@@ -59,7 +59,7 @@ async function getPicks(): Promise<PagePodcast[]> {
 export async function generateMetadata(): Promise<Metadata> {
   const names = (await getPicks()).slice(0, 3).map(p => p.title)
   const described = names.length === 3
-    ? `The best true crime podcasts of ${YEAR}, ranked: ${names.join(", ")} and more, with our verdict and where to start for each.`
+    ? `Best true crime podcasts of ${YEAR}, ranked: ${names.join(', ')} and more. Binge Factor scores, listener ratings and where to start.`
     : null
   const description = described && described.length <= 160 ? described : HUB_DESCRIPTION_FALLBACK
   return {
