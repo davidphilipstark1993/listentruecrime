@@ -337,7 +337,7 @@ export default async function PromoteYourPodcastPage() {
                 aria-labelledby={`package-${pkg.id}`}
               >
                 <h3 id={`package-${pkg.id}`} className="font-serif text-xl text-stone mb-1">{pkg.name}</h3>
-                <p className="text-stone text-2xl font-semibold tabular-nums mb-3">{pkg.price}</p>
+                <p className="text-stone text-2xl font-semibold tabular-nums mb-3">{pkg.price} <span className="text-stone-muted text-base font-normal whitespace-nowrap">({pkg.usd})</span></p>
                 {intro && pkg.intro && (
                   <p className="flex items-start gap-2 rounded-lg border border-crimson/30 bg-crimson/10 px-3 py-2 text-stone text-xs leading-relaxed mb-4">
                     <Sparkles size={13} className="text-crimson shrink-0 mt-0.5" aria-hidden="true" />
@@ -376,7 +376,7 @@ export default async function PromoteYourPodcastPage() {
               <div>
                 <p className="text-2xs text-crimson font-semibold uppercase tracking-widest mb-2">Top tier</p>
                 <h3 id="package-site-sponsor" className="font-serif text-xl sm:text-2xl text-stone mb-1">{siteSponsorTier.name}</h3>
-                <p className="text-stone text-2xl font-semibold tabular-nums mb-3">{siteSponsorTier.price}</p>
+                <p className="text-stone text-2xl font-semibold tabular-nums mb-3">{siteSponsorTier.price} <span className="text-stone-muted text-base font-normal whitespace-nowrap">({siteSponsorTier.usd})</span></p>
                 <p className="text-stone-muted text-sm leading-relaxed mb-3">{siteSponsorTier.summary}</p>
                 <p className="text-stone-subtle text-sm leading-relaxed mb-6">{siteSponsorTier.audience}</p>
                 <TrackedLink
@@ -400,7 +400,8 @@ export default async function PromoteYourPodcastPage() {
           </article>
 
           <p className="text-stone-subtle text-xs mt-6 max-w-3xl">
-            Prices are in GBP. Payment is taken securely by Stripe; we never see your card details. We confirm
+            Prices are in GBP and checkout bills in GBP. US dollar amounts are approximate; your bank sets the final
+            rate. Payment is taken securely by Stripe; we never see your card details. We confirm
             start dates with you before anything goes live, and refund in full if we can’t run your promotion.
           </p>
         </section>

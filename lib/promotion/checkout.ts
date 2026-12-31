@@ -59,8 +59,8 @@ export function checkoutSchema(now: Date = new Date()) {
   return z
     .object({
       package: z.enum(['featured', 'newsletter', 'package']),
-      podcast_name: z.string().trim().min(1, 'Enter your podcast’s name').max(200),
-      podcast_ref: z.string().trim().min(1, 'Enter your podcast’s website or ListenTrueCrime page').max(500),
+      podcast_name: z.string().trim().min(1, 'Enter your podcast or brand name').max(200),
+      podcast_ref: z.string().trim().min(1, 'Enter your website or ListenTrueCrime page').max(500),
       contact_name: z.string().trim().min(1, 'Enter your name').max(120),
       email: z.string().trim().toLowerCase().email('Enter a valid email address').max(254),
       start_date: z
