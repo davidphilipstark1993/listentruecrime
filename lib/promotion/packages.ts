@@ -6,6 +6,10 @@
 // Each package can be booked and paid online (Stripe Checkout, see
 // lib/promotion/checkout.ts) or discussed first through the enquiry form.
 // `pricePence` is what Stripe charges; `price` is only the label.
+//
+// Billing is always in GBP. `approxUsd` is a rounded display-only guide for
+// US visitors (about half of organic clicks) at roughly $1.26–$1.27 to the
+// pound; it never reaches Stripe. Revisit it if the rate moves noticeably.
 
 export type PromotionPackageId = 'featured' | 'newsletter' | 'package'
 /** Enquiry-only tiers: no Book & Pay button, priced per brief. */
@@ -20,6 +24,8 @@ export interface PromotionPackage {
   schemaPrice: { amount: number; from: boolean; unit?: 'MONTH' }
   /** Amount charged by Stripe Checkout, in pence (GBP). */
   pricePence: number
+  /** Approximate US dollar equivalent of `price`, display only (e.g. '$62'). */
+  approxUsd: string
   /** 'monthly' is a Stripe subscription; 'one_off' a single payment. */
   billing: 'monthly' | 'one_off'
   summary: string
@@ -32,7 +38,7 @@ export interface PromotionPackage {
    * (as a one-off Stripe discount) only while fewer than `slots` intro
    * bookings have been taken; see lib/promotion/intro.ts.
    */
-  intro?: { pricePence: number; price: string; slots: number; badge: string }
+  intro?: { pricePence: number; price: string; approxUsd: string; slots: number; badge: string }
 }
 
 export const promotionPackages: PromotionPackage[] = [
@@ -42,6 +48,7 @@ export const promotionPackages: PromotionPackage[] = [
     price: '£49 / month',
     schemaPrice: { amount: 49, from: false, unit: 'MONTH' },
     pricePence: 4900,
+    approxUsd: '$62',
     billing: 'monthly',
     summary: 'Ongoing visibility for your show in the places listeners go looking for something new.',
     includes: [
@@ -57,8 +64,9 @@ export const promotionPackages: PromotionPackage[] = [
     intro: {
       pricePence: 2900,
       price: '£29',
+      approxUsd: '$37',
       slots: 3,
-      badge: 'Intro Offer: £29 for your first month (first 3 indie shows), then £49/mo — cancel anytime.',
+      badge: 'Intro Offer: £29 (approx. $37) for your first month (first 3 indie shows), then £49/mo — cancel anytime.',
     },
   },
   {
@@ -67,6 +75,7 @@ export const promotionPackages: PromotionPackage[] = [
     price: '£75',
     schemaPrice: { amount: 75, from: false },
     pricePence: 7500,
+    approxUsd: '$95',
     billing: 'one_off',
     summary: 'A single promotional slot in the weekly ListenTrueCrime newsletter.',
     includes: [
@@ -86,6 +95,7 @@ export const promotionPackages: PromotionPackage[] = [
     price: '£149',
     schemaPrice: { amount: 149, from: false },
     pricePence: 14900,
+    approxUsd: '$188',
     billing: 'one_off',
     summary: 'A planned campaign combining site placement and newsletter exposure.',
     includes: [
@@ -107,6 +117,8 @@ export interface PromotionEnquiryTier {
   name: string
   price: string
   schemaPrice: { min: number; max: number; unit: 'MONTH' }
+  /** Approximate US dollar equivalent of `price`, display only. */
+  approxUsd: string
   summary: string
   audience: string
   includes: string[]
@@ -119,6 +131,7 @@ export const siteSponsorTier: PromotionEnquiryTier = {
   name: 'Site-Wide Sponsor',
   price: '£250–£350 / month',
   schemaPrice: { min: 250, max: 350, unit: 'MONTH' },
+  approxUsd: '$315–$440',
   summary: 'One sponsor across the whole site and every Sunday newsletter for a month.',
   audience: 'For true crime podcast networks, podcast PR agencies, murder-mystery box and game brands, true crime publishers and events.',
   includes: [

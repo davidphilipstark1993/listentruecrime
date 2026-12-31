@@ -13,7 +13,7 @@ import { hubText } from '@/lib/adsense/content'
 import { Footer } from '@/components/layout/footer'
 import { CATEGORIES } from '@/lib/types/database'
 import type { Podcast, RatingStats } from '@/lib/types/database'
-import { getPodcastCount, roundedPodcastCount } from '@/lib/podcast-count'
+import { exactPodcastCount, getPodcastCount } from '@/lib/podcast-count'
 import { getPostBySlug } from '@/lib/blog'
 import { POPULAR_GUIDES } from '@/lib/seo/popular-guides'
 import { stripHtml } from '@/lib/utils'
@@ -151,7 +151,9 @@ export default async function HomePage() {
     getRecentReviews(),
     getPodcastCount(),
   ])
-  const podcastCountLabel = roundedPodcastCount(podcastCount)
+  // Exact live count, refreshed with the page (revalidate = 3600), so each
+  // newly published show is reflected without a code change.
+  const podcastCountLabel = exactPodcastCount(podcastCount)
 
   // Optional guides that don't exist yet (still with the editorial team) —
   // this list picks them up automatically once they're published, with no

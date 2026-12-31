@@ -24,7 +24,7 @@ const optionalUrl = z
 const enquirySchema = z.object({
   name: z.string().trim().min(1, 'Enter your name').max(100),
   email: z.string().trim().toLowerCase().email('Enter a valid email address').max(254),
-  podcast_name: z.string().trim().min(1, 'Enter your podcast name').max(200),
+  podcast_name: z.string().trim().min(1, 'Enter your podcast or brand name').max(200),
   podcast_website: optionalUrl,
   rss_feed: optionalUrl,
   package_interest: z.enum(PROMOTION_INTEREST_VALUES, { errorMap: () => ({ message: 'Choose what you are interested in' }) }),
