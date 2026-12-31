@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -123,8 +124,8 @@ export default async function NewTrueCrimePodcastsPage() {
                 return (
                   <li key={p.id} className="card p-4 flex gap-4">
                     {p.image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={p.image_url} alt={`${p.title} artwork`} width={72} height={72} loading="lazy" className="w-[72px] h-[72px] rounded-lg object-cover shrink-0" />
+                      // next/image: resized and served from our domain, not the host's full-size original
+                      <Image src={p.image_url} alt={`${p.title} artwork`} width={72} height={72} sizes="72px" className="w-[72px] h-[72px] rounded-lg object-cover shrink-0" />
                     )}
                     <div className="min-w-0">
                       <h3 className="text-stone font-semibold">

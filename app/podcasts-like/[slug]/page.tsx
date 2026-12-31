@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink, Headphones, Star } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
+// Cookie-free anon client: reading cookies would make every request dynamic and defeat ISR.
+import { supabasePublic } from '@/lib/supabase/public'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -32,7 +33,7 @@ interface Props {
 type PodcastWithStats = Podcast & { rating_stats: RatingStats | null }
 
 async function getSourcePodcast(slug: string): Promise<PodcastWithStats | null> {
-  const supabase = await createClient()
+  const supabase = supabasePublic
   const { data, error } = await supabase
     .from('podcasts')
     .select(`*, rating_stats:podcast_rating_stats(*)`)
@@ -47,7 +48,7 @@ async function getSourcePodcast(slug: string): Promise<PodcastWithStats | null> 
 }
 
 async function getRecommendations(podcast: PodcastWithStats): Promise<PodcastWithStats[]> {
-  const supabase = await createClient()
+  const supabase = supabasePublic
   const slugs: string[] = podcast.if_you_liked_this ?? []
   const results: PodcastWithStats[] = []
 
@@ -101,7 +102,7 @@ async function getRecommendations(podcast: PodcastWithStats): Promise<PodcastWit
 
 // Hand-picked recommendations, in the editorial order. Unpublished slugs drop out.
 async function getEditorialPicks(editorial: PodcastsLikeEditorial): Promise<PodcastWithStats[]> {
-  const supabase = await createClient()
+  const supabase = supabasePublic
   const slugs = editorial.picks.map(p => p.slug)
   const { data } = await supabase
     .from('podcasts')

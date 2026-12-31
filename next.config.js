@@ -29,6 +29,8 @@ const nextConfig = {
       { protocol: 'https', hostname: '**.mzstatic.com' },
       { protocol: 'https', hostname: '**.scdn.co' },
       { protocol: 'https', hostname: '**.spotify.com' },
+      // Spotify's Megaphone artwork CDN (megaphone-images.spotifycdn.com)
+      { protocol: 'https', hostname: '**.spotifycdn.com' },
       { protocol: 'https', hostname: '**.buzzsprout.com' },
       { protocol: 'https', hostname: '**.podtrac.com' },
       { protocol: 'https', hostname: '**.acast.com' },
@@ -41,6 +43,8 @@ const nextConfig = {
       { protocol: 'https', hostname: '**.squarespace.com' },
       { protocol: 'https', hostname: '**.podbean.com' },
       { protocol: 'https', hostname: '**.spreaker.com' },
+      // Spreaker's artwork CDN (RSS itunes:image URLs)
+      { protocol: 'https', hostname: 'd3wo5wojvuv7l.cloudfront.net' },
       { protocol: 'https', hostname: '**.blubrry.com' },
       { protocol: 'https', hostname: 'cdn.galaxy.ai' },
       { protocol: 'https', hostname: '**.omnycontent.com' },
