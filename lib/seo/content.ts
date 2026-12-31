@@ -29,6 +29,7 @@ export interface PageSeoContent {
 export const CATEGORY_SEO: Record<string, PageSeoContent> = {
   'cold-cases': {
     h1: 'Best Cold Case Podcasts',
+    metaDescription: 'Best cold case podcasts, reviewed with Binge Factor scores and listener ratings. Unsolved murders and disappearances worth a weekend binge.',
     intro: [
       'Cold case podcasts dive into mysteries that have stumped investigators for decades — unsolved murders, vanished victims, and killers who evaded justice. These shows pair obsessive research with compelling storytelling to give long-ignored cases a fresh hearing.',
       'The best cold case podcasts combine original document sourcing, interviews with surviving witnesses, and forensic analysis to build the kind of detailed picture that professional investigators sometimes miss. Many have directly contributed to cases being reopened.',
@@ -65,6 +66,7 @@ export const CATEGORY_SEO: Record<string, PageSeoContent> = {
 
   'missing-persons': {
     h1: 'Best Missing Persons Podcasts',
+    metaDescription: 'Best missing persons podcasts, with Binge Factor scores and listener ratings. Investigations into disappearances that still need answers.',
     intro: [
       'Missing persons podcasts investigate the disappearances that shook communities — cases where someone walked out the door and never came home. These shows give a voice to the voiceless, amplify tip lines, and pressure law enforcement to keep looking.',
       'Unlike murder cases where a body confirms the worst, missing persons cases carry a particular psychological weight — the absence of answers that haunts families for years. The best missing persons podcasts treat victims with dignity while relentlessly pursuing the truth.',
@@ -176,6 +178,7 @@ export const CATEGORY_SEO: Record<string, PageSeoContent> = {
 
   'courtroom': {
     h1: 'Best Courtroom & Trial True Crime Podcasts',
+    metaDescription: 'Best courtroom and trial podcasts, scored for Binge Factor with listener ratings. Landmark cases, wrongful convictions and verdicts.',
     intro: [
       'Courtroom and trial podcasts explore the machinery of justice — from opening arguments to verdict, from wrongful conviction to exoneration. These shows illuminate how the legal system works, where it fails, and the human stories at the centre of every case.',
       'The best courtroom podcasts translate dense legal procedure into gripping narrative without losing accuracy. They shine a light on wrongful convictions, prosecutorial misconduct, and the gap between legal truth and actual truth.',
@@ -211,6 +214,7 @@ export const CATEGORY_SEO: Record<string, PageSeoContent> = {
 
   'fraud-scams': {
     h1: 'Best Fraud & Scam True Crime Podcasts',
+    metaDescription: 'Best fraud and scam podcasts, reviewed with Binge Factor scores and listener ratings. Con artists, corporate crime and Ponzi schemes.',
     intro: [
       'Fraud and scam podcasts investigate the con artists, Ponzi schemers, and corporate criminals who cause devastation without ever picking up a weapon. These shows are as gripping as any murder mystery — and often more financially educational.',
       'From Elizabeth Holmes and Theranos to Anna Delvey and Bernie Madoff, the most audacious frauds have inspired some of the best podcast storytelling. These shows ask how smart people get conned, and how fraudsters keep going until they can\'t.',
@@ -246,6 +250,7 @@ export const CATEGORY_SEO: Record<string, PageSeoContent> = {
 
   'uk-crime': {
     h1: 'Best UK True Crime Podcasts',
+    metaDescription: 'Best UK true crime podcasts, with Binge Factor scores and listener ratings. British cases, investigations and courtroom stories.',
     intro: [
       'UK true crime podcasts bring British perspective and expertise to some of the country\'s most disturbing and fascinating cases — from Victorian murders to contemporary gang crime, from miscarriages of justice to serial killers who hid in plain sight.',
       'The best UK true crime podcasts benefit from access to British court records, police sources, and a journalism tradition that takes a particular interest in criminal justice reform. Many have broken significant new ground on cases that the mainstream media had long since forgotten.',
@@ -282,6 +287,7 @@ export const CATEGORY_SEO: Record<string, PageSeoContent> = {
 
   'australian-crime': {
     h1: 'Best Australian True Crime Podcasts',
+    metaDescription: 'Best Australian true crime podcasts, with Binge Factor scores and listener ratings, including Casefile and The Teacher\'s Pet.',
     intro: [
       'Australian true crime podcasts have produced some of the most compelling shows in the global genre. From the bush to the suburbs, Australian crime stories carry a distinctive atmosphere — isolation, frontier justice, and communities where everyone knows everyone but secrets still fester.',
       'Shows like Casefile, Teacher\'s Pet, and Who the Hell is Hamish? have put Australian true crime on the global map. The country\'s unique legal environment, its colonial history, and its particular brand of investigative journalism have created a fertile landscape for the genre.',
@@ -359,6 +365,7 @@ export const CATEGORY_SEO: Record<string, PageSeoContent> = {
 
   'binge-worthy': {
     h1: 'Best Binge-Worthy True Crime Podcasts',
+    metaDescription: 'Binge-worthy true crime podcasts rated 8/10 or higher for Binge Factor, with listener ratings and a clear place to start.',
     intro: [
       'These are the true crime podcasts we rate 8/10 or higher for binge factor: our editorial score for how hard a show is to stop listening to. The list mixes finished limited series with long-running weekly shows, so it includes podcasts you could binge for months as well as ones you can finish in a weekend.',
       'If you want a complete story you can start on Friday and finish by Sunday, our guide to the best true crime podcasts to binge in a weekend picks nine finished series and says how long each one takes.',
@@ -395,7 +402,7 @@ export const CATEGORY_SEO: Record<string, PageSeoContent> = {
 export const COUNTRY_SEO: Record<string, PageSeoContent> = {
   US: {
     h1: 'Best American True Crime Podcasts',
-    metaDescription: 'The best American true crime podcasts, expert-reviewed and community-rated, from NPR classics like Serial to the latest investigative hits.',
+    metaDescription: 'Best American true crime podcasts, with Binge Factor scores and listener ratings, from Serial to the latest investigative hits.',
     intro: [
       'American true crime podcasts form the backbone of the global genre. From the NPR-produced Serial that launched a podcast revolution to the grassroots investigations that have reopened cold cases, the US produces more true crime content than any other country — and some of the finest.',
       'American crime podcasts reflect the country\'s complex relationship with justice — a system capable of both extraordinary dedication and extraordinary failure. The best American shows use individual cases to explore larger systemic questions about race, policing, and the gap between law and justice.',
@@ -432,7 +439,7 @@ export const COUNTRY_SEO: Record<string, PageSeoContent> = {
   UK: {
     h1: 'UK true crime podcasts, reviewed',
     title: 'UK True Crime Podcasts: Reviewed British Shows',
-    metaDescription: '{count} true crime podcasts in our UK directory. Explore editorial verdicts, listener ratings where available, and our guide to British true crime.',
+    metaDescription: '{count} UK true crime podcasts with Binge Factor scores, editorial verdicts and listener ratings. Plus our guide to British true crime.',
     intro: [
       'Explore {count} true crime podcasts in our UK directory, including Untold: The Daniel Morgan Murder, They Walk Among Us and RedHanded. Read our editorial verdicts and check community scores for research, accuracy and storytelling where ratings are available (see how we review). Looking for where to start? Our guide to British true crime podcasts walks through the essentials.',
     ],
@@ -481,7 +488,7 @@ export const COUNTRY_SEO: Record<string, PageSeoContent> = {
   },
   AU: {
     h1: 'Best Australian True Crime Podcasts',
-    metaDescription: 'The best Australian true crime podcasts, expert-reviewed and community-rated, including award-winning shows like Casefile and Teachers Pet.',
+    metaDescription: 'Best Australian true crime podcasts, with Binge Factor scores and listener ratings, including Casefile and The Teacher\'s Pet.',
     intro: [
       'Australia has produced some of the world\'s finest true crime podcasts, with shows like Casefile and Teacher\'s Pet earning global audiences and major awards. Australian crime stories carry a distinctive atmosphere — the country\'s unique geography, colonial history, and tight-knit communities create the conditions for cases that feel both intimate and vast.',
       'The Australian true crime podcast scene is defined by rigorous research and a commitment to justice. Several Australian shows have contributed directly to cases being reopened, charges being brought, and families finally getting answers after decades of silence.',
@@ -517,7 +524,7 @@ export const COUNTRY_SEO: Record<string, PageSeoContent> = {
   },
   CA: {
     h1: 'Best Canadian True Crime Podcasts',
-    metaDescription: 'The best Canadian true crime podcasts, expert-reviewed and community-rated, covering cold cases and the missing and murdered Indigenous women crisis.',
+    metaDescription: 'Best Canadian true crime podcasts, with Binge Factor scores and listener ratings, covering cold cases and MMIWG investigations.',
     intro: [
       'Canadian true crime podcasts explore a country often seen as peaceful but with its own profound criminal history — serial killers, Indigenous missing and murdered women, and cold cases spanning vast, remote landscapes. Canadian shows often bring a nuanced social perspective that connects individual crimes to systemic issues.',
       'The Canadian true crime podcast community is growing rapidly, with a particular focus on the ongoing crisis of missing and murdered Indigenous women and girls (MMIWG), historic cold cases, and the country\'s unique legal environment.',
@@ -872,7 +879,7 @@ export const COUNTRY_SEO: Record<string, PageSeoContent> = {
 export const PLATFORM_SEO: Record<string, PageSeoContent> = {
   'Spotify': {
     h1: 'Best True Crime Podcasts on Spotify',
-    metaDescription: 'The best true crime podcasts on Spotify, expert-reviewed and community-rated, including exclusive shows and premium content.',
+    metaDescription: 'Best true crime podcasts on Spotify, with Binge Factor scores and listener ratings, including exclusives and chart hits.',
     intro: [
       'Spotify has become one of the most important platforms for true crime podcast listeners, hosting both free and premium content from the world\'s leading producers. With exclusive deals, high-quality audio, and a recommendation algorithm that knows what you like, Spotify has transformed how people discover crime podcasts.',
       'Many of the best-reviewed shows on ListenTrueCrime are available on Spotify, including both Spotify-exclusive productions and shows available across all platforms. Our community\'s highest-rated Spotify true crime podcasts are listed below.',
@@ -907,7 +914,7 @@ export const PLATFORM_SEO: Record<string, PageSeoContent> = {
   },
   'Apple Podcasts': {
     h1: 'Best True Crime Podcasts on Apple Podcasts',
-    metaDescription: 'The best true crime podcasts on Apple Podcasts, expert-reviewed and community-rated, covering the full catalogue of the genre.',
+    metaDescription: 'Best true crime podcasts on Apple Podcasts, with Binge Factor scores and listener ratings across the full catalogue.',
     intro: [
       'Apple Podcasts is one of the oldest and most comprehensive podcast platforms, home to the full catalogue of true crime podcasts from the genre\'s earliest days. From the shows that defined the genre to the latest independent productions, Apple Podcasts remains a key destination for serious crime podcast listeners.',
       'Apple Podcasts\' curated sections and community ratings make it one of the best places to discover new true crime shows. Our highest-rated podcasts available on Apple Podcasts are listed below.',
@@ -942,7 +949,7 @@ export const PLATFORM_SEO: Record<string, PageSeoContent> = {
   },
   'Audible': {
     h1: 'Best True Crime Podcasts on Audible',
-    metaDescription: 'The best true crime podcasts and audio documentaries on Audible, expert-reviewed and community-rated for production quality and depth.',
+    metaDescription: 'Best true crime podcasts and audio documentaries on Audible, with Binge Factor scores and listener ratings.',
     intro: [
       'Audible has become a major destination for premium true crime audio content, hosting both traditional audiobooks and podcast-style productions with the high production values that the platform is known for. Many of the most in-depth true crime investigations are available exclusively or first on Audible.',
       'Audible\'s true crime catalogue includes both professionally narrated audiobooks and original podcast series produced specifically for the platform. Our community\'s top-rated Audible true crime content is listed below.',

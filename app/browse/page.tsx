@@ -60,10 +60,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   // Directory focus: /best-true-crime-podcasts owns "best true crime podcasts", so
   // this page targets the full catalogue rather than a ranked list.
   const total = roundedPodcastCount(await getPodcastCount())
-  const title = `All True Crime Podcasts: Search & Filter ${total} Shows${pageNum > 1 ? ` (Page ${pageNum})` : ''}`
+  const title = `True Crime Podcast Directory: ${total} Reviews${pageNum > 1 ? ` (Page ${pageNum})` : ''}`
   const description = pageNum > 1
-    ? `Page ${pageNum} of our directory of ${total} true crime podcasts. Filter by case type, country, platform, format and binge score.`
-    : `Search all ${total} true crime podcasts we have reviewed. Filter by case type, country, platform, format and binge score to find your next listen.`
+    ? `Page ${pageNum} of ${total} reviewed true crime podcasts, with Binge Factor scores and listener ratings. Filter by case type, country, platform and format.`
+    : `Search ${total} curated true crime podcast reviews. Compare Binge Factor scores and listener ratings, then filter by case type, country, platform and format.`
 
   return {
     title: { absolute: title },

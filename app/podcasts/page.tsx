@@ -15,8 +15,8 @@ export const revalidate = 3600
 
 type Row = { slug: string; title: string; country: string | null; case_types: string[] | null }
 
-const TITLE = 'All True Crime Podcasts A–Z'
-const DESCRIPTION = 'Every true crime podcast we have reviewed, from A to Z — jump to a letter and open any show for its review, binge score and where to listen.'
+const TITLE = 'True Crime Podcast Reviews A–Z'
+const DESCRIPTION = 'Every true crime podcast we have reviewed, A to Z. Open any show for its Binge Factor score, listener ratings and where to start listening.'
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -203,33 +203,129 @@ export function requiredStatementsFor(providerIds: string[]): string[] {
   return Array.from(new Set(statements))
 }
 
-// ─── Derived US links ────────────────────────────────────────────────────────
-// LTC's product URLs are amazon.co.uk links. When an Amazon.com Associates
-// tag is configured (NEXT_PUBLIC_AMAZON_US_TAG), a US link can be derived
-// for print books: an ISBN-10 is the same product on every Amazon
-// marketplace. Kindle, Audible and other Amazon-assigned ASINs (B0…) are
-// usually marketplace-specific, so deriving those would send US readers to
-// a dead page — they keep their UK link until a real US link is stored in
-// affiliate_product_links.
+// ─── US Amazon links ─────────────────────────────────────────────────────────
+// LTC's product URLs are amazon.co.uk links. A UK ASIN or ISBN-10 is not a
+// safe Amazon.com product code: UK editions often 404 on amazon.com. When an
+// Amazon.com Associates tag is configured (NEXT_PUBLIC_AMAZON_US_TAG), US
+// visitors get:
+//   1. a stored amazon.com link from affiliate_product_links, when one exists
+//      (the per-region US ASIN);
+//   2. otherwise a tagged amazon.com search for the title and author.
+// UK ASINs are never copied onto amazon.com.
 
-const UK_DP_PATH = /^\/(?:[^/]+\/)?(?:dp|gp\/product)\/([A-Za-z0-9]{10})(?:[/?]|$)/
-const ISBN10 = /^\d{9}[\dX]$/
+const AMAZON_TAG = /^[A-Za-z0-9-]+$/
 
-/** The Amazon.com equivalent of an amazon.co.uk ISBN-10 link, or null when none can be derived safely. */
-export function deriveUsAmazonUrl(ukUrl: string, usTag: string | null | undefined): string | null {
-  const tag = usTag?.trim()
-  if (!tag || !/^[A-Za-z0-9-]+$/.test(tag)) return null
-  let url: URL
+/** Trim quotes/whitespace from an Associates tag, or null when it is unusable. */
+export function cleanAmazonTag(tag: string | null | undefined): string | null {
+  const cleaned = tag?.trim().replace(/^"+|"+$/g, '').trim() ?? ''
+  return cleaned && AMAZON_TAG.test(cleaned) ? cleaned : null
+}
+
+function amazonHost(raw: string): string | null {
   try {
-    url = new URL(ukUrl)
+    const url = new URL(raw)
+    if (url.protocol !== 'https:') return null
+    return url.hostname.toLowerCase()
   } catch {
     return null
   }
-  const host = url.hostname.toLowerCase()
-  if (url.protocol !== 'https:' || (host !== 'amazon.co.uk' && host !== 'www.amazon.co.uk')) return null
-  const asin = url.pathname.match(UK_DP_PATH)?.[1]?.toUpperCase()
-  if (!asin || !ISBN10.test(asin)) return null
-  return `https://www.amazon.com/dp/${asin}?tag=${encodeURIComponent(tag)}`
+}
+
+export function isAmazonComUrl(raw: string): boolean {
+  const host = amazonHost(raw)
+  return host === 'amazon.com' || host === 'www.amazon.com'
+}
+
+export function isAmazonUkUrl(raw: string): boolean {
+  const host = amazonHost(raw)
+  return host === 'amazon.co.uk' || host === 'www.amazon.co.uk'
+}
+
+/** Title and author/creator, collapsed to a single Amazon search query. */
+export function productSearchQuery(title?: string | null, creator?: string | null): string {
+  return [title, creator]
+    .map(part => part?.replace(/\s+/g, ' ').trim())
+    .filter((part): part is string => Boolean(part))
+    .join(' ')
+}
+
+/** Tagged Amazon search URL, or null when the query or tag is missing. */
+export function amazonSearchUrl(
+  marketplace: 'us' | 'uk',
+  query: string,
+  tag: string | null | undefined,
+): string | null {
+  const cleanedTag = cleanAmazonTag(tag)
+  const q = query.replace(/\s+/g, ' ').trim()
+  if (!cleanedTag || !q) return null
+  const host = marketplace === 'us' ? 'www.amazon.com' : 'www.amazon.co.uk'
+  return `https://${host}/s?k=${encodeURIComponent(q)}&tag=${encodeURIComponent(cleanedTag)}`
+}
+
+function taggedAmazonComUrl(raw: string, tag: string): string | null {
+  if (!isAmazonComUrl(raw)) return null
+  try {
+    const url = new URL(raw)
+    if (!url.searchParams.get('tag')) url.searchParams.set('tag', tag)
+    return url.href
+  } catch {
+    return null
+  }
+}
+
+function isUkAudibleUrl(raw: string): boolean {
+  if (!isAmazonUkUrl(raw)) return false
+  try {
+    const path = new URL(raw).pathname.toLowerCase()
+    return path.includes('/audible') || path.includes('/hz/audible')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Amazon.com destination for a UK product. Prefers a stored US link, then a
+ * tagged Audible.com trial page for UK Audible URLs, then a tagged search
+ * for the title and author. Never reuses a UK ASIN on amazon.com.
+ */
+export function resolveUsAmazonUrl(opts: {
+  ukUrl: string
+  usTag: string | null | undefined
+  storedUsUrl?: string | null
+  title?: string | null
+  creator?: string | null
+}): string | null {
+  const tag = cleanAmazonTag(opts.usTag)
+  const stored = opts.storedUsUrl?.trim()
+  if (stored && isAmazonComUrl(stored)) {
+    if (tag) {
+      const tagged = taggedAmazonComUrl(stored, tag)
+      if (tagged) return tagged
+    }
+    try {
+      const url = new URL(stored)
+      if (url.searchParams.get('tag')) return url.href
+    } catch {
+      // Fall through to search / Audible when the stored URL is unusable.
+    }
+  }
+
+  if (!tag) return null
+
+  if (isUkAudibleUrl(opts.ukUrl)) {
+    return `https://www.amazon.com/hz/audible/mlp?tag=${encodeURIComponent(tag)}`
+  }
+
+  return amazonSearchUrl('us', productSearchQuery(opts.title, opts.creator), tag)
+}
+
+/**
+ * @deprecated UK ISBN-10s are not safe Amazon.com ASINs. Kept so older
+ * call sites fail closed: this no longer copies a UK product code onto
+ * amazon.com. Use resolveUsAmazonUrl instead.
+ */
+export function deriveUsAmazonUrl(_ukUrl: string, _usTag: string | null | undefined): string | null {
+  return null
 }
 
 // IANA zones used in the United States. Used only on statically cached

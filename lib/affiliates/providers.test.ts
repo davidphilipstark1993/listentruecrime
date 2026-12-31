@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   affiliateUrlWarning,
+  amazonSearchUrl,
+  deriveUsAmazonUrl,
+  isUsTimeZone,
   marketplaceFromCountry,
   requiredStatementsFor,
+  resolveUsAmazonUrl,
   validateAffiliateUrl,
   validateMarketplaceUrl,
 } from './providers'
@@ -169,5 +173,56 @@ describe('affiliateProductLinkSchema', () => {
 
   it('rejects unknown marketplaces', () => {
     expect(affiliateProductLinkSchema.safeParse({ marketplace: 'nz', affiliate_url: 'https://www.amazon.com.au/dp/1' }).success).toBe(false)
+  })
+})
+
+describe('resolveUsAmazonUrl', () => {
+  const uk = 'https://www.amazon.co.uk/dp/0141182571?tag=stark0e5-21'
+
+  it('never copies a UK ISBN or ASIN onto amazon.com', () => {
+    const url = resolveUsAmazonUrl({ ukUrl: uk, usTag: 'ltc-us-20', title: 'In Cold Blood', creator: 'Truman Capote' })
+    expect(url).toBe('https://www.amazon.com/s?k=In%20Cold%20Blood%20Truman%20Capote&tag=ltc-us-20')
+    expect(url).not.toContain('/dp/')
+    expect(deriveUsAmazonUrl(uk, 'ltc-us-20')).toBeNull()
+  })
+
+  it('uses a stored US ASIN when one is supplied', () => {
+    expect(resolveUsAmazonUrl({
+      ukUrl: uk,
+      usTag: 'ltc-us-20',
+      storedUsUrl: 'https://www.amazon.com/dp/0679745580?tag=stored-20',
+      title: 'In Cold Blood',
+    })).toBe('https://www.amazon.com/dp/0679745580?tag=stored-20')
+  })
+
+  it('tags a stored US URL that arrived without a tag', () => {
+    expect(resolveUsAmazonUrl({
+      ukUrl: uk,
+      usTag: 'ltc-us-20',
+      storedUsUrl: 'https://www.amazon.com/dp/0679745580',
+    })).toBe('https://www.amazon.com/dp/0679745580?tag=ltc-us-20')
+  })
+
+  it('sends UK Audible pages to the tagged Amazon.com trial page', () => {
+    expect(resolveUsAmazonUrl({
+      ukUrl: 'https://www.amazon.co.uk/hz/audible/mlp?tag=stark0e5-21',
+      usTag: 'ltc-us-20',
+      title: 'Audible membership',
+    })).toBe('https://www.amazon.com/hz/audible/mlp?tag=ltc-us-20')
+  })
+
+  it('returns null without a usable US tag', () => {
+    expect(resolveUsAmazonUrl({ ukUrl: uk, usTag: '', title: 'In Cold Blood' })).toBeNull()
+    expect(amazonSearchUrl('us', 'In Cold Blood', 'bad tag')).toBeNull()
+  })
+})
+
+describe('isUsTimeZone', () => {
+  it('recognises US zones and rejects UK ones', () => {
+    expect(isUsTimeZone('America/New_York')).toBe(true)
+    expect(isUsTimeZone('America/Los_Angeles')).toBe(true)
+    expect(isUsTimeZone('Pacific/Honolulu')).toBe(true)
+    expect(isUsTimeZone('Europe/London')).toBe(false)
+    expect(isUsTimeZone('America/Toronto')).toBe(false)
   })
 })

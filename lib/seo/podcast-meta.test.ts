@@ -4,7 +4,7 @@ import { buildPodcastMeta, fitSentences, generatedDescription } from './podcast-
 const base = {
   title: 'Example', short_description: null, description: null, host_name: null, producer: null,
   format_type: null, seo_title: null, meta_description: null, og_title: null, og_description: null,
-  canonical_url: null, noindex: false,
+  canonical_url: null, noindex: false, binge_factor: null, rating_stats: null,
 }
 
 describe('buildPodcastMeta', () => {
@@ -38,6 +38,24 @@ describe('buildPodcastMeta', () => {
   it('keeps an ordinary short_description unchanged', () => {
     const m = buildPodcastMeta({ ...base, short_description: 'Covers one Florida case in forensic detail.', description: 'Long text.' }, 'x', 'https://x.test')
     expect(m.description).toBe('Covers one Florida case in forensic detail.')
+  })
+  it('adds Binge Factor and listener ratings when those scores exist', () => {
+    const m = buildPodcastMeta({
+      ...base,
+      title: 'Bear Brook',
+      binge_factor: 9,
+      short_description: 'A forensic cold-case investigation with a scientific payoff.',
+      rating_stats: { podcast_id: '1', rating_count: 12, avg_overall: 4.6, avg_storytelling: null, avg_research: null, avg_host_quality: null, avg_production: null, avg_binge_factor: null, avg_factual_accuracy: null },
+    }, 'bear-brook', 'https://x.test')
+    expect(m.title).toBe('Bear Brook Review: Binge Factor 9/10')
+    expect(m.description).toContain('Binge Factor 9/10')
+    expect(m.description).toContain('listener rating 4.6/5')
+    expect(m.description.length).toBeLessThanOrEqual(160)
+  })
+  it('does not invent a listener rating when nobody has rated the show', () => {
+    const m = buildPodcastMeta({ ...base, title: 'Bear Brook', binge_factor: 9 }, 'bear-brook', 'https://x.test')
+    expect(m.description).toContain('Binge Factor 9/10')
+    expect(m.description).not.toContain('listener rating')
   })
 })
 

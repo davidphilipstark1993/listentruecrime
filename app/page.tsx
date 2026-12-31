@@ -24,8 +24,8 @@ import { PromotePodcastBanner } from '@/components/promotion/promote-podcast-ban
 
 // The homepage owns the head term "true crime podcasts"; /best-true-crime-podcasts
 // owns "best" (and "top"/"good"), /new-true-crime-podcasts owns "new".
-const HOME_TITLE = 'True Crime Podcasts: Reviews & Ratings | ListenTrueCrime'
-const HOME_DESCRIPTION = 'Find your next true crime podcast: research-based verdicts, a Binge Factor score out of 10 and community ratings. Browse by case type, country or what\'s new.'
+const HOME_TITLE = 'True Crime Podcast Reviews & Binge Scores | ListenTrueCrime'
+const HOME_DESCRIPTION = 'Curated true crime podcast reviews with Binge Factor scores out of 10 and listener ratings. Find your next show by case type, country or what\'s new.'
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,

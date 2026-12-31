@@ -4,6 +4,7 @@ import { NewsletterForm } from '@/components/newsletter/newsletter-form'
 import { ConsentSettingsButton } from '@/components/consent/consent-settings-button'
 import { shopEnabled } from '@/lib/shop/config'
 import { OTHER_PROJECTS } from '@/lib/site/other-projects'
+import { SOCIAL_LINKS } from '@/lib/seo/social-profiles'
 
 const FOOTER_LINKS = {
   discover: [
@@ -100,6 +101,20 @@ export function Footer() {
             <p className="text-stone-subtle text-sm md:text-xs leading-relaxed mb-3 md:mb-4">
               A place to discover, rate, and discuss true crime podcasts. Research-based guides and listener ratings.
             </p>
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-0 mb-3 md:mb-4">
+              {SOCIAL_LINKS.map(link => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center min-h-[44px] min-w-[44px] px-1 md:min-h-0 md:min-w-0 md:px-0 text-stone-subtle hover:text-stone text-sm md:text-xs transition-colors"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
             <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-1 md:space-y-1.5">
               {(showShop ? [...FOOTER_LINKS.shop.slice(0, 1), ...FOOTER_LINKS.site] : FOOTER_LINKS.site).map(link => (
                 <li key={link.href}>
